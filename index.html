@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Route Planner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -33,7 +36,7 @@
       --danger: #ef4444;
       --violet: #a78bfa;
       --radius: 12px;
-      --font: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     }
 
     body[data-theme="light"] {
@@ -366,10 +369,67 @@
     }
     .route-controls {
       display: grid;
-      grid-template-columns: repeat(3, minmax(130px, 1fr)) 1.6fr auto auto;
+      grid-template-columns: repeat(3, minmax(135px, 1fr)) 1.6fr auto;
       gap: 10px;
       margin-bottom: 10px;
-      align-items: end;
+      align-items: center;
+    }
+    .search-inline-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+    }
+    .search-inline-wrap .search-input {
+      width: 100%;
+      height: 38px;
+      min-width: 0;
+      padding-right: 40px;
+      border-radius: 9px;
+      font-family: inherit;
+    }
+    .search-loop-btn {
+      position: absolute;
+      right: 5px;
+      width: 28px;
+      height: 28px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: color 0.15s, background 0.15s;
+    }
+    .search-loop-btn:hover {
+      color: var(--accent);
+      background: var(--accent-bg);
+    }
+    .icon-action-btn {
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s, box-shadow 0.15s;
+    }
+    .icon-action-btn:hover {
+      border-color: var(--accent-border);
+      color: var(--accent);
+      box-shadow: var(--accent-glow);
+    }
+    .color-mode-actions {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
     .color-mode-bar {
       display: flex;
@@ -450,27 +510,59 @@
     .ms-wrap { position: relative; }
     .ms-btn {
       width: 100%;
+      height: 38px;
       background: var(--bg);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 8px 10px;
-      border-radius: 8px;
-      font-size: 0.84rem;
+      padding: 0;
+      border-radius: 9px;
+      font-size: 0.83rem;
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
+      align-items: stretch;
+      overflow: hidden;
       cursor: pointer;
       text-align: left;
+      transition: border-color 0.16s, box-shadow 0.16s;
     }
-    .ms-btn:hover, .ms-btn.has-val { border-color: var(--accent-border); }
+    .ms-btn:hover, .ms-btn.has-val {
+      border-color: var(--accent-border);
+      box-shadow: 0 0 0 1px var(--accent-bg), var(--accent-glow);
+    }
+    .ms-tag {
+      background: var(--accent);
+      color: var(--accent-fg);
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      padding: 0 11px;
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
     .ms-btn .ms-text {
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
       flex: 1;
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      color: var(--text);
+      font-weight: 500;
     }
-    .ms-btn.has-val .ms-text { color: var(--accent); font-weight: 600; }
+    .ms-btn.has-val .ms-text {
+      color: var(--accent);
+      font-weight: 500;
+    }
+    .ms-caret {
+      display: inline-flex;
+      align-items: center;
+      padding-right: 10px;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
     .ms-menu {
       position: absolute;
       top: calc(100% + 4px);
@@ -1212,23 +1304,15 @@
             <div class="page-title"><span class="title-bar" style="background:#06b6d4"></span> Route Center</div>
           </div>
           <div style="display:flex; gap:8px; align-items:center;">
-            <button class="btn btn-sm" id="toggleNavModeBtn" type="button" title="Aktifkan mode klik titik untuk hitung jalur & estimasi">Mode Navigasi</button>
             <button class="btn btn-sm btn-primary" id="openSingleRitBtn" type="button">Single Rit</button>
             <button class="btn btn-sm" id="resetRouteFiltersBtn" type="button">Reset Filter</button>
-            <button class="btn btn-sm" id="toggleFullscreenBtn" type="button" title="Layar penuh peta (tekan Esc untuk keluar)">
-              <svg id="fsIcon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;">
-                <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
-              </svg>
-              <span id="fsLabel">Fullscreen</span>
-            </button>
           </div>
         </div>
 
         <div class="route-controls">
           <div class="filter-group">
-            <label>BY LOG</label>
             <div class="ms-wrap" id="msLog">
-              <button type="button" class="ms-btn" id="msLogBtn"><span class="ms-text">Semua LOG</span><span>▾</span></button>
+              <button type="button" class="ms-btn" id="msLogBtn"><span class="ms-tag">BY LOG</span><span class="ms-text">Semua LOG</span><span class="ms-caret"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button>
               <div class="ms-menu" id="msLogMenu">
                 <input type="search" class="ms-search" id="msLogSearch" placeholder="Cari LOG..." />
                 <div class="ms-actions">
@@ -1240,9 +1324,8 @@
             </div>
           </div>
           <div class="filter-group">
-            <label>BY JWK</label>
             <div class="ms-wrap" id="msJwk">
-              <button type="button" class="ms-btn" id="msJwkBtn"><span class="ms-text">Semua JWK</span><span>▾</span></button>
+              <button type="button" class="ms-btn" id="msJwkBtn"><span class="ms-tag">BY JWK</span><span class="ms-text">Semua JWK</span><span class="ms-caret"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button>
               <div class="ms-menu" id="msJwkMenu">
                 <input type="search" class="ms-search" id="msJwkSearch" placeholder="Cari JWK..." />
                 <div class="ms-actions">
@@ -1254,9 +1337,8 @@
             </div>
           </div>
           <div class="filter-group">
-            <label>BY RIT</label>
             <div class="ms-wrap" id="msRit">
-              <button type="button" class="ms-btn" id="msRitBtn"><span class="ms-text">Semua Rit</span><span>▾</span></button>
+              <button type="button" class="ms-btn" id="msRitBtn"><span class="ms-tag">BY RIT</span><span class="ms-text">Semua Rit</span><span class="ms-caret"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button>
               <div class="ms-menu" id="msRitMenu">
                 <input type="search" class="ms-search" id="msRitSearch" placeholder="Cari RIT..." />
                 <div class="ms-actions">
@@ -1267,19 +1349,41 @@
               </div>
             </div>
           </div>
-          <div class="filter-group">
-            <label for="routeSearch">Cari nama tempat atau koordinat</label>
-            <input class="search-input" id="routeSearch" type="search" style="width:100%; min-width:0;" placeholder="Nama toko, kode, atau -6.23, 106.83" />
+          <div class="search-inline-wrap">
+            <input class="search-input" id="routeSearch" type="search" placeholder="Cari toko, tempat, atau koordinat..." />
+            <button class="search-loop-btn" id="routeSearchBtn" type="button" title="Cari">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/>
+              </svg>
+            </button>
           </div>
-          <button class="btn btn-primary" id="routeSearchBtn" type="button">CARI</button>
-          <button class="btn btn-success" id="openSearchListBtn" type="button">CARI LIST</button>
+          <button class="icon-action-btn" id="openSearchListBtn" type="button" title="Cari List (Koordinat / Kode Toko / RIT)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="4" y1="5" x2="17" y2="5"/>
+              <line x1="4" y1="9" x2="12" y2="9"/>
+              <line x1="4" y1="13" x2="8" y2="13"/>
+              <line x1="4" y1="17" x2="7" y2="17"/>
+              <line x1="4" y1="21" x2="9" y2="21"/>
+              <circle cx="15.5" cy="15.5" r="4"/>
+              <line x1="18.5" y1="18.5" x2="21.5" y2="21.5"/>
+            </svg>
+          </button>
         </div>
 
         <div class="color-mode-bar">
-          <strong>Warna Titik:</strong>
-          <label class="radio-pill"><input type="radio" name="routeColorMode" value="log" checked /> By LOG</label>
-          <label class="radio-pill"><input type="radio" name="routeColorMode" value="jwk" /> By JWK</label>
-          <label class="radio-pill"><input type="radio" name="routeColorMode" value="rute" /> By Rute</label>
+          <strong>Color by:</strong>
+          <label class="radio-pill"><input type="radio" name="routeColorMode" value="log" checked /> LOG</label>
+          <label class="radio-pill"><input type="radio" name="routeColorMode" value="jwk" /> JWK</label>
+          <label class="radio-pill"><input type="radio" name="routeColorMode" value="rute" /> RIT</label>
+          <div class="color-mode-actions">
+            <button class="btn btn-sm" id="toggleNavModeBtn" type="button" title="Aktifkan mode klik titik untuk hitung jalur & estimasi">Mode Navigasi</button>
+            <button class="btn btn-sm" id="toggleFullscreenBtn" type="button" title="Layar penuh peta (tekan Esc untuk keluar)">
+              <svg id="fsIcon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;">
+                <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+              </svg>
+              <span id="fsLabel">Fullscreen</span>
+            </button>
+          </div>
         </div>
 
         <div class="nav-panel" id="navPanel">
