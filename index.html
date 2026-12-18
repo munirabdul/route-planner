@@ -402,6 +402,48 @@
       outline: none;
     }
     .search-list-textarea:focus { border-color: var(--primary); }
+    .single-rit-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      margin-top: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .single-rit-table th {
+      width: 42%;
+      background: var(--surface-2);
+      color: var(--text);
+      text-align: left;
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border);
+      font-weight: 600;
+    }
+    .single-rit-table td {
+      background: var(--bg);
+      color: var(--heading);
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border);
+      font-weight: 600;
+      text-align: center;
+    }
+    .single-rit-table tr:last-child th,
+    .single-rit-table tr:last-child td { border-bottom: none; }
+    .single-rit-table tr.row-additional th {
+      background: #991b1b;
+      color: #fff;
+    }
+    .single-rit-table tr.row-additional td {
+      color: #f87171;
+    }
+    .single-rit-table td.val-over { color: #f87171; }
+    .single-rit-table td.val-ok { color: #4ade80; }
+    .sr-search-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
     #routeMap {
       flex: 1;
       width: 100%;
@@ -791,6 +833,16 @@
         </span>
         <span>Cost</span>
       </button>
+      <button class="nav-btn" data-tab="armada" type="button">
+        <span class="nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="1" y="6" width="14" height="10" rx="1.5"/>
+            <path d="M15 9h4l3 3v4h-7V9z"/>
+            <circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>
+          </svg>
+        </span>
+        <span>Armada</span>
+      </button>
       <button class="nav-btn" data-tab="route" type="button">
         <span class="nav-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -942,13 +994,37 @@
         <div class="pagination-bar" id="pgCost"></div>
       </section>
 
+      <!-- TAB: ARMADA -->
+      <section class="panel hidden" id="tab-armada">
+        <div class="page-header">
+          <div>
+            <div class="page-title"><span class="title-bar"></span> Armada</div>
+            <p class="page-sub"><span id="armadaCount">0</span> tipe unit tersimpan · Kapasitas muat maksimal (Qty, Tate, Amount)</p>
+          </div>
+          <div class="toolbar">
+            <input type="search" class="search-input" id="searchArmada" placeholder="Cari tipe unit..." />
+            <button class="btn btn-primary" id="addArmadaBtn" type="button">+ Tambah Tipe</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead id="theadArmada"></thead>
+            <tbody id="tbodyArmada"></tbody>
+          </table>
+        </div>
+      </section>
+
       <!-- TAB: ROUTE CENTER -->
       <section class="panel route-panel hidden" id="tab-route">
         <div class="page-header" style="margin-bottom:12px;">
           <div>
             <div class="page-title"><span class="title-bar" style="background:#06b6d4"></span> Route Center</div>
           </div>
-          <button class="btn btn-sm" id="resetRouteFiltersBtn" type="button">Reset Filter</button>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <button class="btn btn-sm btn-primary" id="openSingleRitBtn" type="button">Single Rit</button>
+            <button class="btn btn-sm" id="cleanRouteMarkersBtn" type="button" title="Kosongkan titik filter/database tanpa menghapus hasil Cari / Cari List">Clean</button>
+            <button class="btn btn-sm" id="resetRouteFiltersBtn" type="button">Reset Filter</button>
+          </div>
         </div>
 
         <div class="route-controls">
@@ -1108,6 +1184,30 @@
     </div>
   </div>
 
+  <!-- MODAL: SINGLE RIT DETAIL -->
+  <div class="modal-backdrop" id="singleRitModal">
+    <div class="modal modal-sm" style="max-width:560px;">
+      <div class="modal-header">
+        <h2>Single Rit — Analisis Rute</h2>
+        <button class="btn btn-sm" id="closeSingleRitModal" type="button">Tutup</button>
+      </div>
+      <div class="modal-body">
+        <div class="sr-search-row">
+          <input class="search-input" id="singleRitInput" list="singleRitDatalist" style="flex:1; min-width:0;" placeholder="Ketik kode RIT, contoh: E2AD103" />
+          <datalist id="singleRitDatalist"></datalist>
+          <button class="btn btn-primary" id="runSingleRitBtn" type="button">Cek</button>
+        </div>
+        <div id="singleRitResult" style="margin-top:8px;">
+          <p class="page-sub" style="margin-top:12px;">Masukkan kode RIT untuk melihat ringkasan toko, channel (MM/MTI/GT), SO, load %, dan additional.</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-success" id="showSingleRitMapBtn" type="button" style="margin-right:auto;" disabled>Tampilkan di Peta</button>
+        <button class="btn" id="closeSingleRitFooterBtn" type="button">Tutup</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script>
@@ -1135,7 +1235,8 @@
       { key: 'status', label: 'Status', type: 'text' },
       { key: 'new_kode_dc', label: 'New Kode DC', type: 'text' },
       { key: 'latitude', label: 'Latitude', type: 'number', decimalComma: true, nullable: true, aliases: ['Lat'] },
-      { key: 'longitude', label: 'Longitude', type: 'number', decimalComma: true, nullable: true, aliases: ['Lng', 'Lon', 'Long'] }
+      { key: 'longitude', label: 'Longitude', type: 'number', decimalComma: true, nullable: true, aliases: ['Lng', 'Lon', 'Long'] },
+      { key: 'channel', label: 'Channel', type: 'text', aliases: ['CHANNEL', 'Ch'] }
     ];
 
     const SALES_FIELDS = [
@@ -1164,6 +1265,25 @@
       { key: 'invoice', label: 'INVOICE', type: 'text' }
     ];
 
+
+    const ARMADA_FIELDS = [
+      { key: 'unit', label: 'Unit', type: 'text' },
+      { key: 'max_qty', label: 'Max Qty', type: 'number' },
+      { key: 'max_tate', label: 'Max Tate', type: 'number', decimalComma: true },
+      { key: 'max_amount', label: 'Max Amount', type: 'number', currency: true }
+    ];
+
+    const DEFAULT_ARMADA = [
+      { id: -1, unit: 'BLIND VAN', max_qty: 812, max_tate: 8, max_amount: 7000000 },
+      { id: -2, unit: 'L300', max_qty: 2320, max_tate: 15, max_amount: 20000000 },
+      { id: -3, unit: 'CDE', max_qty: 2900, max_tate: 18, max_amount: 25000000 },
+      { id: -4, unit: 'CD LONG', max_qty: 3480, max_tate: 21, max_amount: 30000000 },
+      { id: -5, unit: 'CDD', max_qty: 8120, max_tate: 44, max_amount: 70000000 },
+      { id: -6, unit: 'CDD LONG', max_qty: 6960, max_tate: 50, max_amount: 60000000 },
+      { id: -7, unit: 'WB KECIL', max_qty: 17400, max_tate: 106, max_amount: 150000000 },
+      { id: -8, unit: 'WB', max_qty: 20880, max_tate: 120, max_amount: 180000000 }
+    ];
+
     // =====================================================
     // 2. STATE & HELPER
     // =====================================================
@@ -1175,6 +1295,8 @@
       customers: [],
       sales: [],
       costs: [],
+      armada: [...DEFAULT_ARMADA],
+      armadaUsingFallback: true,
       activeTable: null,
       editingId: null,
       csvTable: null,
@@ -1294,6 +1416,7 @@
     function getFields(tableName) {
       if (tableName === 'customers') return CUSTOMER_FIELDS;
       if (tableName === 'sales') return SALES_FIELDS;
+      if (tableName === 'armada') return ARMADA_FIELDS;
       return COST_FIELDS;
     }
 
@@ -1350,15 +1473,23 @@
       }
       try {
         $('dashSyncText').textContent = 'Memuat seluruh data dari Supabase...';
-        const [custData, salesData, costData] = await Promise.all([
+        const [custData, salesData, costData, armadaRes] = await Promise.all([
           fetchAllRows('customers'),
           fetchAllRows('sales'),
-          fetchAllRows('costs')
+          fetchAllRows('costs'),
+          sb.from('armada').select('*').order('max_amount', { ascending: true })
         ]);
 
         state.customers = custData;
         state.sales = salesData;
         state.costs = costData;
+        if (!armadaRes.error && Array.isArray(armadaRes.data) && armadaRes.data.length > 0) {
+          state.armada = armadaRes.data;
+          state.armadaUsingFallback = false;
+        } else {
+          state.armada = [...DEFAULT_ARMADA];
+          state.armadaUsingFallback = true;
+        }
         $('dashSyncText').textContent = `Data tersinkron dari Supabase (${new Date().toLocaleTimeString('id-ID')})`;
         renderAll();
       } catch (err) {
@@ -1378,6 +1509,8 @@
         renderTable('sales', SALES_FIELDS, $('theadSales'), $('tbodySales'), $('searchSales').value, $('salesCount'), $('pgSales'));
       } else if (state.activeTab === 'cost') {
         renderCostTable();
+      } else if (state.activeTab === 'armada') {
+        renderArmadaTable();
       } else if (state.activeTab === 'route') {
         updateRouteCascadingFilters();
       }
@@ -1397,6 +1530,36 @@
         el.innerHTML = `<option value="">${label}</option>` + uniques.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
         if (uniques.includes(current)) el.value = current;
       });
+    }
+
+    function renderArmadaTable() {
+      const theadEl = $('theadArmada');
+      const tbodyEl = $('tbodyArmada');
+      theadEl.innerHTML = `<tr><th>Aksi</th>${ARMADA_FIELDS.map(f => `<th>${escapeHtml(f.label)}</th>`).join('')}</tr>`;
+
+      const q = ($('searchArmada').value || '').trim().toLowerCase();
+      const rows = state.armada.filter(r => !q || String(r.unit || '').toLowerCase().includes(q));
+      $('armadaCount').textContent = rows.length.toLocaleString('id-ID');
+
+      if (!rows.length) {
+        tbodyEl.innerHTML = `<tr><td colspan="${ARMADA_FIELDS.length + 1}" class="empty-state">Tidak ada tipe armada yang cocok.</td></tr>`;
+        return;
+      }
+
+      tbodyEl.innerHTML = rows.map(row => `
+        <tr>
+          <td>
+            <div class="actions-cell">
+              <button class="btn btn-sm" type="button" onclick="openEdit('armada', ${row.id})">Edit</button>
+              <button class="btn btn-sm btn-danger" type="button" onclick="deleteRow('armada', ${row.id})">Hapus</button>
+            </div>
+          </td>
+          <td><strong>${escapeHtml(row.unit || '')}</strong></td>
+          <td>${Number(row.max_qty || 0).toLocaleString('id-ID')}</td>
+          <td>${Number(row.max_tate || 0).toLocaleString('id-ID', { maximumFractionDigits: 2 })}</td>
+          <td>${formatRupiah(row.max_amount)}</td>
+        </tr>
+      `).join('');
     }
 
     function renderCostTable() {
@@ -1596,7 +1759,7 @@
       state.activeTable = tableName;
       state.editingId = row ? row.id : null;
 
-      const labelName = tableName === 'customers' ? 'Custommer' : (tableName === 'sales' ? 'Sales' : 'Cost');
+      const labelName = tableName === 'customers' ? 'Custommer' : (tableName === 'sales' ? 'Sales' : (tableName === 'armada' ? 'Armada' : 'Cost'));
       $('formModalTitle').textContent = row ? `Edit ${labelName}` : `Tambah ${labelName}`;
 
       const fields = getFields(tableName);
@@ -1616,6 +1779,10 @@
     }
 
     window.openEdit = (tableName, id) => {
+      if (tableName === 'armada' && state.armadaUsingFallback) {
+        showToast('Jalankan SQL pembuatan tabel armada di Supabase terlebih dulu untuk menyimpan perubahan.', 'err');
+        return;
+      }
       const row = state[tableName].find(r => r.id === id);
       if (row) openFormModal(tableName, row);
     };
@@ -1676,7 +1843,7 @@
       }
       state.csvTable = tableName;
       state.csvRows = [];
-      const labelName = tableName === 'customers' ? 'Custommer' : (tableName === 'sales' ? 'Sales' : 'Cost');
+      const labelName = tableName === 'customers' ? 'Custommer' : (tableName === 'sales' ? 'Sales' : (tableName === 'armada' ? 'Armada' : 'Cost'));
       $('csvModalTitle').textContent = `Upload CSV — ${labelName}`;
       $('csvFileInput').value = '';
       $('csvPreviewArea').classList.add('hidden');
@@ -1860,8 +2027,8 @@
     function initRouteMap() {
       if (routeMap || typeof L === 'undefined') return;
       routeMap = L.map('routeMap', {
-        center: [-7.0, 110.0],
-        zoom: 7,
+        center: [-2.5, 118.0],
+        zoom: 5,
         zoomControl: true,
         preferCanvas: true
       });
@@ -1885,9 +2052,9 @@
         )
       ]);
 
-      satelliteLayer.addTo(routeMap);
+      darkLayer.addTo(routeMap);
       L.control.layers(
-        { 'Satelit': satelliteLayer, 'Peta Jalan': streetLayer, 'Dark Mode': darkLayer },
+        { 'Dark Mode': darkLayer, 'Satelit': satelliteLayer, 'Peta Jalan': streetLayer },
         null,
         { position: 'topright' }
       ).addTo(routeMap);
@@ -1949,7 +2116,14 @@
       const availRits = [...new Set(byLogJwk.map(c => String(c.rute || '').trim()).filter(Boolean))].sort();
       selRit = setSelectOptions(ritEl, 'Semua Rit', availRits, (changed === 'log' || changed === 'jwk') ? '' : selRit);
 
-      renderRouteMarkers();
+      // Default CLEAN: hanya tampilkan titik saat user memilih filter (LOG / JWK / RIT)
+      if (!selLog && !selJwk && !selRit) {
+        if (routeMarkersLayer) routeMarkersLayer.clearLayers();
+        $('routeLegend').innerHTML = '';
+        $('routeCountInfo').textContent = 'Peta bersih — pilih filter LOG / JWK / RIT atau gunakan Cari / Cari List / Single Rit';
+      } else {
+        renderRouteMarkers();
+      }
     }
 
     function renderRouteMarkers() {
@@ -2228,6 +2402,126 @@
     }
 
     // =====================================================
+    // 6C. SINGLE RIT — RINGKASAN RUTE, CHANNEL, SO & ARMADA
+    // =====================================================
+    let lastSingleRitCode = '';
+
+    function populateSingleRitDatalist() {
+      const rutes = [...new Set(state.customers.map(c => String(c.rute || '').trim().toUpperCase()).filter(Boolean))].sort();
+      $('singleRitDatalist').innerHTML = rutes.map(r => `<option value="${escapeHtml(r)}"></option>`).join('');
+    }
+
+    function openSingleRitModal() {
+      populateSingleRitDatalist();
+      $('singleRitModal').classList.add('open');
+      $('singleRitInput').focus();
+    }
+
+    function runSingleRit() {
+      const code = ($('singleRitInput').value || '').trim().toUpperCase();
+      if (!code) {
+        showToast('Masukkan kode RIT terlebih dulu.', 'err');
+        return;
+      }
+      lastSingleRitCode = code;
+
+      // 1. Data dari tabel customers
+      const custRows = state.customers.filter(c => String(c.rute || '').trim().toUpperCase() === code);
+      const ruteName = (custRows.find(c => c.rit_name)?.rit_name || '').trim() || '-';
+      let mm = 0, mti = 0, gt = 0;
+      custRows.forEach(c => {
+        const ch = String(c.channel || '').trim().toUpperCase();
+        if (ch === 'MM') mm++;
+        else if (ch === 'MTI') mti++;
+        else if (ch === 'GT') gt++;
+      });
+      const totalToko = custRows.length;
+
+      // 2. Data dari tabel sales (group per delivery_date)
+      const salesRows = state.sales.filter(s => String(s.rit || '').trim().toUpperCase() === code);
+      const byDate = {};
+      salesRows.forEach(s => {
+        const dt = String(s.delivery_date || '').trim() || 'no-date';
+        if (!byDate[dt]) byDate[dt] = { amount: 0, outlets: new Set() };
+        byDate[dt].amount += Number(s.sum_total_amount || 0);
+        const oid = String(s.outlet_id || s.outlet_name || '').trim();
+        if (oid) byDate[dt].outlets.add(oid);
+      });
+      const dayStats = Object.values(byDate);
+      const maxJmlAktual = dayStats.length ? Math.max(...dayStats.map(d => d.outlets.size)) : 0;
+      const maxSO = dayStats.length ? Math.max(...dayStats.map(d => d.amount)) : 0;
+      const minSO = dayStats.length ? Math.min(...dayStats.map(d => d.amount)) : 0;
+      const avgSO = dayStats.length ? dayStats.reduce((a, d) => a + d.amount, 0) / dayStats.length : 0;
+
+      // 3. Data dari tabel costs (regular unit/depo + additional per bulan)
+      const costMatches = state.costs.filter(co => String(co.rute || '').trim().toUpperCase().includes(code));
+      const regCosts = costMatches.filter(co => !/addi?tional/i.test(String(co.jenis || '')));
+      const addCosts = costMatches.filter(co => /addi?tional/i.test(String(co.jenis || '')));
+
+      // Ambil Unit & Depo paling sering muncul
+      const modeVal = (arr, key) => {
+        const cnt = {};
+        arr.forEach(x => {
+          const v = String(x[key] || '').trim();
+          if (v) cnt[v] = (cnt[v] || 0) + 1;
+        });
+        const sorted = Object.entries(cnt).sort((a, b) => b[1] - a[1]);
+        return sorted.length ? sorted[0][0] : '';
+      };
+
+      const depo = modeVal(regCosts, 'jenis') || modeVal(custRows, 'dc') || modeVal(custRows, 'new_kode_dc') || '-';
+      const unit = modeVal(regCosts, 'tipe_unit') || modeVal(costMatches, 'tipe_unit') || '-';
+
+      // 4. Max Loading dari tabel armada berdasarkan Unit
+      const armadaRow = state.armada.find(a => String(a.unit || '').trim().toUpperCase() === unit.toUpperCase());
+      const maxLoading = armadaRow ? Number(armadaRow.max_amount || 0) : 0;
+
+      const maxLoadPct = maxLoading > 0 ? (maxSO / maxLoading) * 100 : null;
+      const avgLoadPct = maxLoading > 0 ? (avgSO / maxLoading) * 100 : null;
+
+      // 5. Ringkasan Additional per bulan & tahun
+      const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      const addByMonth = {};
+      addCosts.forEach(ac => {
+        const m = String(ac.tanggal || '').match(/^(\d{4})-(\d{2})/);
+        const key = m ? `${m[1]}-${m[2]}` : 'lainnya';
+        addByMonth[key] = (addByMonth[key] || 0) + Math.max(1, Number(ac.ritase || 1));
+      });
+      const addKeys = Object.keys(addByMonth).sort();
+      const addSummary = addKeys.length
+        ? addKeys.map(k => {
+            if (k === 'lainnya') return `${addByMonth[k]}x Additional`;
+            const [yr, mo] = k.split('-');
+            return `${monthNames[parseInt(mo, 10) - 1]} ${yr} ${addByMonth[k]}x Additional`;
+          }).join(' · ')
+        : 'Tidak ada Additional';
+
+      const fmtPct = (v) => v === null ? '-' : `${v.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`;
+
+      $('singleRitResult').innerHTML = `
+        <table class="single-rit-table">
+          <tr><th>Rute</th><td>${escapeHtml(code)}</td></tr>
+          <tr><th>Rute name</th><td>${escapeHtml(ruteName)}</td></tr>
+          <tr><th>MM</th><td>${mm.toLocaleString('id-ID')}</td></tr>
+          <tr><th>MTI</th><td>${mti.toLocaleString('id-ID')}</td></tr>
+          <tr><th>GT</th><td>${gt.toLocaleString('id-ID')}</td></tr>
+          <tr><th>Total</th><td>${totalToko.toLocaleString('id-ID')}</td></tr>
+          <tr><th>Max Jml Aktual</th><td class="${maxJmlAktual > 0 && maxJmlAktual < totalToko ? 'val-over' : ''}">${maxJmlAktual.toLocaleString('id-ID')}</td></tr>
+          <tr><th>Depo</th><td>${escapeHtml(depo)}</td></tr>
+          <tr><th>Unit</th><td>${escapeHtml(unit)}</td></tr>
+          <tr><th>Max Loading</th><td>${maxLoading > 0 ? formatRupiah(maxLoading) : '-'}</td></tr>
+          <tr><th>Max SO</th><td>${dayStats.length ? formatRupiah(maxSO) : '-'}</td></tr>
+          <tr><th>Avg SO</th><td>${dayStats.length ? formatRupiah(Math.round(avgSO)) : '-'}</td></tr>
+          <tr><th>Min SO</th><td>${dayStats.length ? formatRupiah(minSO) : '-'}</td></tr>
+          <tr><th>Max Load %</th><td class="${maxLoadPct !== null && maxLoadPct > 100 ? 'val-over' : 'val-ok'}">${fmtPct(maxLoadPct)}</td></tr>
+          <tr><th>Avg Load %</th><td class="${avgLoadPct !== null && avgLoadPct > 100 ? 'val-over' : 'val-ok'}">${fmtPct(avgLoadPct)}</td></tr>
+          <tr class="${addKeys.length ? 'row-additional' : ''}"><th>Additional</th><td>${escapeHtml(addSummary)}</td></tr>
+        </table>
+      `;
+      $('showSingleRitMapBtn').disabled = custRows.length === 0;
+    }
+
+    // =====================================================
     // 7. NAVIGASI & EVENT LISTENER
     // =====================================================
     function switchTab(tab) {
@@ -2235,7 +2529,7 @@
       document.querySelectorAll('.nav-btn[data-tab]').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.tab === tab);
       });
-      ['dashboard', 'custommer', 'sales', 'cost', 'route'].forEach(name => {
+      ['dashboard', 'custommer', 'sales', 'cost', 'armada', 'route'].forEach(name => {
         $(`tab-${name}`).classList.toggle('hidden', name !== tab);
       });
       if (tab === 'custommer') {
@@ -2244,6 +2538,8 @@
         renderTable('sales', SALES_FIELDS, $('theadSales'), $('tbodySales'), $('searchSales').value, $('salesCount'), $('pgSales'));
       } else if (tab === 'cost') {
         renderCostTable();
+      } else if (tab === 'armada') {
+        renderArmadaTable();
       } else if (tab === 'route') {
         initRouteMap();
         setTimeout(() => {
@@ -2295,6 +2591,40 @@
       showToast('Pin hasil pencarian dibersihkan.');
     });
     $('routeSearch').addEventListener('keydown', (e) => { if (e.key === 'Enter') handleRouteSearch(); });
+    $('addArmadaBtn').addEventListener('click', () => {
+      if (state.armadaUsingFallback) {
+        showToast('Jalankan SQL pembuatan tabel armada di Supabase terlebih dulu.', 'err');
+        return;
+      }
+      openFormModal('armada');
+    });
+    $('searchArmada').addEventListener('input', debounce(renderArmadaTable));
+    $('openSingleRitBtn').addEventListener('click', openSingleRitModal);
+    $('closeSingleRitModal').addEventListener('click', () => $('singleRitModal').classList.remove('open'));
+    $('closeSingleRitFooterBtn').addEventListener('click', () => $('singleRitModal').classList.remove('open'));
+    $('runSingleRitBtn').addEventListener('click', runSingleRit);
+    $('singleRitInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') runSingleRit(); });
+    $('showSingleRitMapBtn').addEventListener('click', () => {
+      if (!lastSingleRitCode) return;
+      $('routeLog').value = '';
+      $('routeJwk').value = '';
+      updateRouteCascadingFilters();
+      const ritEl = $('routeRit');
+      const match = [...ritEl.options].find(o => o.value.toUpperCase() === lastSingleRitCode);
+      if (match) {
+        ritEl.value = match.value;
+        $('singleRitModal').classList.remove('open');
+        renderRouteMarkers();
+      } else {
+        showToast('Rute tidak ditemukan di dropdown filter.', 'err');
+      }
+    });
+    $('cleanRouteMarkersBtn').addEventListener('click', () => {
+      if (routeMarkersLayer) routeMarkersLayer.clearLayers();
+      $('routeLegend').innerHTML = '';
+      $('routeCountInfo').textContent = 'Titik database dibersihkan (hasil Cari / Cari List tetap tampil)';
+      showToast('Titik database dikosongkan. Pin Cari / Cari List tetap aman.');
+    });
     $('resetRouteFiltersBtn').addEventListener('click', () => {
       $('routeLog').value = '';
       $('routeJwk').value = '';
