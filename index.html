@@ -277,11 +277,50 @@
     }
     .route-controls {
       display: grid;
-      grid-template-columns: repeat(3, minmax(140px, 1fr)) 1.6fr auto;
+      grid-template-columns: repeat(3, minmax(130px, 1fr)) 1.6fr auto auto;
       gap: 10px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       align-items: end;
     }
+    .color-mode-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 10px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .color-mode-bar strong { color: var(--text); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.03em; }
+    .radio-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      color: var(--text);
+      font-size: 0.8rem;
+      transition: 0.15s;
+    }
+    .radio-pill:hover { border-color: var(--primary); }
+    .radio-pill input { accent-color: var(--primary); cursor: pointer; }
+    .search-list-textarea {
+      width: 100%;
+      min-height: 200px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px;
+      border-radius: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.84rem;
+      resize: vertical;
+      outline: none;
+    }
+    .search-list-textarea:focus { border-color: var(--primary); }
     #routeMap {
       flex: 1;
       width: 100%;
@@ -799,19 +838,21 @@
             <input class="search-input" id="routeSearch" type="search" style="width:100%; min-width:0;" placeholder="Nama toko, kode, atau -6.23, 106.83" />
           </div>
           <button class="btn btn-primary" id="routeSearchBtn" type="button">CARI</button>
+          <button class="btn btn-success" id="openSearchListBtn" type="button">CARI LIST</button>
+        </div>
+
+        <div class="color-mode-bar">
+          <strong>Warna Titik:</strong>
+          <label class="radio-pill"><input type="radio" name="routeColorMode" value="log" checked /> By LOG</label>
+          <label class="radio-pill"><input type="radio" name="routeColorMode" value="jwk" /> By JWK</label>
+          <label class="radio-pill"><input type="radio" name="routeColorMode" value="rute" /> By Rute</label>
         </div>
 
         <div id="routeMap"></div>
 
         <div class="route-status-bar">
           <span id="routeCountInfo">0 titik di peta</span>
-          <div class="legend-inline">
-            <span class="legend-item"><span class="legend-dot" style="background:#ef4444"></span> AD</span>
-            <span class="legend-item"><span class="legend-dot" style="background:#3b82f6"></span> DS</span>
-            <span class="legend-item"><span class="legend-dot" style="background:#10b981"></span> TS</span>
-            <span class="legend-item"><span class="legend-dot" style="background:#f59e0b"></span> YI</span>
-            <span class="legend-item"><span class="legend-dot" style="background:#a855f7"></span> Lainnya</span>
-          </div>
+          <div class="legend-inline" id="routeLegend"></div>
         </div>
       </section>
     </main>
@@ -911,6 +952,30 @@
     </div>
   </div>
 
+  <!-- MODAL: CARI LIST (KOORDINAT / KODE TOKO) -->
+  <div class="modal-backdrop" id="searchListModal">
+    <div class="modal modal-sm" style="max-width:600px;">
+      <div class="modal-header">
+        <h2>Cari List — Koordinat / Kode Toko</h2>
+        <button class="btn btn-sm" id="closeSearchListModal" type="button">Tutup</button>
+      </div>
+      <div class="modal-body">
+        <p class="page-sub" style="margin-bottom:10px;">
+          Tempel 1 item per baris (langsung dari Excel juga bisa). Mendukung:
+          <strong>koordinat</strong> (<code>lat, lng</code>, <code>lat[tab]lng</code>, <code>lat lng</code>, atau terbalik <code>lng, lat</code>)
+          maupun <strong>Kode Toko</strong> (contoh: <code>2J1N</code>, <code>KG54</code>, <code>M2T4MLG</code>).
+        </p>
+        <textarea id="searchListInput" class="search-list-textarea" placeholder="-7.4130998573936&#9;111.44278719602266&#10;-7.314972413415603, 111.90066042923073&#10;2J1N&#10;2J2N&#10;KG54"></textarea>
+        <div id="searchListResult" class="csv-summary hidden" style="margin-top:12px;"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-danger" id="clearSearchPinsBtn" type="button" style="margin-right:auto;">Bersihkan Pin</button>
+        <button class="btn" id="cancelSearchListBtn" type="button">Batal</button>
+        <button class="btn btn-primary" id="runSearchListBtn" type="button">Tampilkan di Peta</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script>
@@ -971,6 +1036,8 @@
     // 2. STATE & HELPER
     // =====================================================
     const CONFIG_KEY = 'pointrack_supabase_config';
+    const DEFAULT_SUPABASE_URL = 'https://ezshbaadtcshorsaxlpn.supabase.co';
+    const DEFAULT_SUPABASE_KEY = 'sb_publishable_BJKTvOqrwG0YGsXpvVRZ7A_YdeIeX3_';
     let sb = null;
     let state = {
       customers: [],
@@ -1090,10 +1157,10 @@
 
     function getSavedConfig() {
       try {
-        return JSON.parse(localStorage.getItem(CONFIG_KEY) || 'null');
-      } catch {
-        return null;
-      }
+        const saved = JSON.parse(localStorage.getItem(CONFIG_KEY) || 'null');
+        if (saved && saved.url && saved.key) return saved;
+      } catch {}
+      return { url: DEFAULT_SUPABASE_URL, key: DEFAULT_SUPABASE_KEY };
     }
 
     function initSupabase() {
@@ -1548,13 +1615,58 @@
     let routeMarkersLayer = null;
     let searchPinLayer = null;
 
-    function getLogColor(logVal) {
-      const k = String(logVal || '').trim().toUpperCase();
-      if (k === 'AD') return '#ef4444';
-      if (k === 'DS') return '#3b82f6';
-      if (k === 'TS') return '#10b981';
-      if (k === 'YI') return '#f59e0b';
-      return '#a855f7';
+    const PALETTE = [
+      '#ef4444', '#3b82f6', '#10b981', '#f59e0b', '#a855f7',
+      '#06b6d4', '#ec4899', '#84cc16', '#f97316', '#14b8a6',
+      '#6366f1', '#eab308', '#f43f5e', '#22c55e', '#0ea5e9', '#d946ef'
+    ];
+
+    function getRouteColorMode() {
+      const checked = document.querySelector('input[name="routeColorMode"]:checked');
+      return checked ? checked.value : 'log';
+    }
+
+    function hashString(str) {
+      let h = 0;
+      const s = String(str || '').trim().toUpperCase();
+      for (let i = 0; i < s.length; i++) {
+        h = (h * 31 + s.charCodeAt(i)) >>> 0;
+      }
+      return h;
+    }
+
+    function getMarkerColor(customer, mode) {
+      if (mode === 'log') {
+        const k = String(customer.logteam || '').trim().toUpperCase();
+        if (k === 'AD') return '#ef4444';
+        if (k === 'DS') return '#3b82f6';
+        if (k === 'TS') return '#10b981';
+        if (k === 'YI') return '#f59e0b';
+        return '#a855f7';
+      }
+      const val = mode === 'jwk' ? customer.grup : customer.rute;
+      const key = String(val || '').trim().toUpperCase();
+      if (!key) return '#64748b';
+      return PALETTE[hashString(key) % PALETTE.length];
+    }
+
+    // Parse 1 pasangan koordinat fleksibel: spasi, tab, koma, dan otomatis balik jika lng, lat
+    function parseLatLngPair(text) {
+      const s = String(text || '').trim();
+      if (!s) return null;
+      const m = s.match(/^(-?\d+(?:\.\d+)?)[\s,;\t]+(-?\d+(?:\.\d+)?)$/);
+      if (!m) return null;
+      let a = parseFloat(m[1]);
+      let b = parseFloat(m[2]);
+      if (!Number.isFinite(a) || !Number.isFinite(b)) return null;
+      // Jika angka pertama > 90 (atau < -90) dan angka kedua valid lat -> berarti dibalik (lng, lat)
+      if (Math.abs(a) > 90 && Math.abs(b) <= 90 && Math.abs(a) <= 180) {
+        return { lat: b, lng: a, swapped: true };
+      }
+      if (Math.abs(a) <= 90 && Math.abs(b) <= 180) {
+        return { lat: a, lng: b, swapped: false };
+      }
+      return null;
     }
 
     function initRouteMap() {
@@ -1647,6 +1759,8 @@
         return true;
       });
 
+      const colorMode = getRouteColorMode();
+      const legendMap = new Map();
       const validPoints = [];
       filtered.forEach(c => {
         const lat = Number(c.latitude);
@@ -1654,7 +1768,7 @@
         if (c.latitude === null || c.longitude === null || c.latitude === '' || c.longitude === '') return;
         if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return;
 
-        const color = getLogColor(c.logteam);
+        const color = getMarkerColor(c, colorMode);
         const marker = L.circleMarker([lat, lng], {
           radius: 7,
           fillColor: color,
@@ -1677,12 +1791,24 @@
           </div>
         `);
         marker.addTo(routeMarkersLayer);
+        const legKey = colorMode === 'log'
+          ? (String(c.logteam || '').trim() || 'Lainnya')
+          : (colorMode === 'jwk' ? (String(c.grup || '').trim() || 'Tanpa JWK') : (String(c.rute || '').trim() || 'Tanpa Rute'));
+        if (!legendMap.has(legKey)) legendMap.set(legKey, color);
         validPoints.push([lat, lng]);
       });
 
       const missingCoord = filtered.length - validPoints.length;
       $('routeCountInfo').textContent = `${validPoints.length.toLocaleString('id-ID')} titik di peta dari ${filtered.length.toLocaleString('id-ID')} custommer terfilter` +
         (missingCoord > 0 ? ` (${missingCoord.toLocaleString('id-ID')} belum ada koordinat)` : '');
+
+      const legendEntries = [...legendMap.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+      const maxLegend = 14;
+      const shown = legendEntries.slice(0, maxLegend);
+      const extra = legendEntries.length - shown.length;
+      $('routeLegend').innerHTML = shown.map(([label, col]) =>
+        `<span class="legend-item"><span class="legend-dot" style="background:${col}"></span> ${escapeHtml(label)}</span>`
+      ).join('') + (extra > 0 ? `<span class="legend-item">+${extra} lainnya</span>` : '');
 
       if (validPoints.length === 1) {
         routeMap.setView(validPoints[0], 14);
@@ -1691,7 +1817,7 @@
       }
     }
 
-    function handleRouteSearch() {
+    async function handleRouteSearch() {
       initRouteMap();
       if (!routeMap) return;
       searchPinLayer.clearLayers();
@@ -1701,19 +1827,22 @@
         return;
       }
 
-      // Cek apakah input berupa koordinat (mis: -6.2297, 106.8295)
-      const coordMatch = q.match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/);
-      if (coordMatch) {
-        const lat = parseFloat(coordMatch[1]);
-        const lng = parseFloat(coordMatch[2]);
-        if (Math.abs(lat) <= 90 && Math.abs(lng) <= 180) {
-          L.marker([lat, lng]).bindPopup(`<strong>Koordinat Pencarian</strong><br/>${lat}, ${lng}`).addTo(searchPinLayer).openPopup();
-          routeMap.setView([lat, lng], 15);
-          return;
-        }
+      // 1. Cek koordinat fleksibel (tab / spasi / koma / dibalik lng, lat)
+      const coord = parseLatLngPair(q);
+      if (coord) {
+        const gmaps = `https://www.google.com/maps?q=${coord.lat},${coord.lng}`;
+        L.circleMarker([coord.lat, coord.lng], {
+          radius: 10, fillColor: '#facc15', color: '#0f172a', weight: 2.5, fillOpacity: 0.98
+        }).bindPopup(
+          `<strong>Koordinat Pencarian</strong>${coord.swapped ? ' <em>(lng, lat dibalik otomatis)</em>' : ''}<br/>` +
+          `${coord.lat.toFixed(6)}, ${coord.lng.toFixed(6)}<br/>` +
+          `<a href="${gmaps}" target="_blank" rel="noopener">Buka di Google Maps ↗</a>`
+        ).addTo(searchPinLayer).openPopup();
+        routeMap.setView([coord.lat, coord.lng], 15);
+        return;
       }
 
-      // Cari berdasarkan kode / nama toko / alamat / rute
+      // 2. Cari di tabel customers (kode / nama toko / alamat / rute)
       const ql = q.toLowerCase();
       const matches = state.customers.filter(c => {
         const text = `${c.kode || ''} ${c.nama_toko || ''} ${c.toko || ''} ${c.alamat || ''} ${c.rute || ''}`.toLowerCase();
@@ -1725,23 +1854,129 @@
         const lat = Number(c.latitude);
         const lng = Number(c.longitude);
         if (c.latitude === null || c.longitude === null || !Number.isFinite(lat) || !Number.isFinite(lng)) return;
-        const pin = L.circleMarker([lat, lng], {
-          radius: 10,
-          fillColor: '#facc15',
-          color: '#0f172a',
-          weight: 2.5,
-          fillOpacity: 0.95
-        }).bindPopup(`<strong>${escapeHtml(c.nama_toko || c.toko || '-')}</strong><br/>Kode: ${escapeHtml(c.kode || '-')} · RIT: ${escapeHtml(c.rute || '-')}`);
-        pin.addTo(searchPinLayer);
+        L.circleMarker([lat, lng], {
+          radius: 10, fillColor: '#facc15', color: '#0f172a', weight: 2.5, fillOpacity: 0.95
+        }).bindPopup(`<strong>${escapeHtml(c.nama_toko || c.toko || '-')}</strong><br/>Kode: ${escapeHtml(c.kode || '-')} · RIT: ${escapeHtml(c.rute || '-')}`).addTo(searchPinLayer);
         pts.push([lat, lng]);
       });
 
       if (pts.length === 1) {
         routeMap.setView(pts[0], 16);
-      } else if (pts.length > 1) {
+        return;
+      }
+      if (pts.length > 1) {
         routeMap.fitBounds(pts, { padding: [40, 40], maxZoom: 15 });
-      } else {
-        showToast('Tidak ditemukan toko berkoordinat atau format koordinat tidak valid.', 'err');
+        return;
+      }
+
+      // 3. Fallback: cari nama lokasi/tempat umum via Nominatim Geocoding (mis. "stasiun cikarang")
+      try {
+        showToast(`Mencari lokasi "${q}"...`);
+        const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=id&q=${encodeURIComponent(q)}`;
+        const resp = await fetch(url, { headers: { 'Accept-Language': 'id' } });
+        const data = await resp.json();
+        if (Array.isArray(data) && data.length > 0) {
+          const item = data[0];
+          const lat = parseFloat(item.lat);
+          const lng = parseFloat(item.lon);
+          const gmaps = `https://www.google.com/maps?q=${lat},${lng}`;
+          L.circleMarker([lat, lng], {
+            radius: 11, fillColor: '#facc15', color: '#0f172a', weight: 2.5, fillOpacity: 0.98
+          }).bindPopup(
+            `<strong>${escapeHtml(item.display_name || q)}</strong><br/>` +
+            `${lat.toFixed(6)}, ${lng.toFixed(6)}<br/>` +
+            `<a href="${gmaps}" target="_blank" rel="noopener">Buka di Google Maps ↗</a>`
+          ).addTo(searchPinLayer).openPopup();
+          routeMap.setView([lat, lng], 15);
+          showToast('Lokasi ditemukan.', 'ok');
+        } else {
+          showToast(`Lokasi atau toko "${q}" tidak ditemukan.`, 'err');
+        }
+      } catch (err) {
+        showToast('Pencarian lokasi online gagal: ' + err.message, 'err');
+      }
+    }
+
+    function runSearchList() {
+      initRouteMap();
+      if (!routeMap) return;
+      searchPinLayer.clearLayers();
+
+      const raw = $('searchListInput').value || '';
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      if (!lines.length) {
+        showToast('Tempel minimal 1 koordinat atau kode toko terlebih dulu.', 'err');
+        return;
+      }
+
+      // Indeks kode toko -> customer
+      const byKode = new Map();
+      state.customers.forEach(c => {
+        const k = String(c.kode || '').trim().toUpperCase();
+        if (k) byKode.set(k, c);
+      });
+
+      const pts = [];
+      const notFound = [];
+      let coordHits = 0;
+      let kodeHits = 0;
+
+      lines.forEach((line, idx) => {
+        const num = idx + 1;
+        const coord = parseLatLngPair(line);
+        if (coord) {
+          const gmaps = `https://www.google.com/maps?q=${coord.lat},${coord.lng}`;
+          L.circleMarker([coord.lat, coord.lng], {
+            radius: 10, fillColor: '#facc15', color: '#0f172a', weight: 2.5, fillOpacity: 0.96
+          }).bindPopup(
+            `<strong>#${num} · Koordinat List</strong>${coord.swapped ? ' <em>(lng, lat dibalik)</em>' : ''}<br/>` +
+            `${coord.lat.toFixed(6)}, ${coord.lng.toFixed(6)}<br/>` +
+            `<a href="${gmaps}" target="_blank" rel="noopener">Buka di Google Maps ↗</a>`
+          ).addTo(searchPinLayer);
+          pts.push([coord.lat, coord.lng]);
+          coordHits++;
+          return;
+        }
+
+        const cust = byKode.get(line.toUpperCase());
+        if (cust) {
+          const lat = Number(cust.latitude);
+          const lng = Number(cust.longitude);
+          if (cust.latitude !== null && cust.longitude !== null && Number.isFinite(lat) && Number.isFinite(lng)) {
+            const gmaps = `https://www.google.com/maps?q=${lat},${lng}`;
+            L.circleMarker([lat, lng], {
+              radius: 11, fillColor: '#facc15', color: '#0f172a', weight: 2.5, fillOpacity: 0.98
+            }).bindPopup(
+              `<strong>#${num} · ${escapeHtml(cust.nama_toko || cust.toko || cust.kode)}</strong><br/>` +
+              `Kode: <strong>${escapeHtml(cust.kode || '-')}</strong><br/>` +
+              `LOG: ${escapeHtml(cust.logteam || '-')} · JWK: ${escapeHtml(cust.grup || '-')} · RIT: ${escapeHtml(cust.rute || '-')}<br/>` +
+              `${lat.toFixed(6)}, ${lng.toFixed(6)}<br/>` +
+              `<a href="${gmaps}" target="_blank" rel="noopener">Buka di Google Maps ↗</a>`
+            ).addTo(searchPinLayer);
+            pts.push([lat, lng]);
+            kodeHits++;
+          } else {
+            notFound.push(`${line} (tanpa koordinat)`);
+          }
+        } else {
+          notFound.push(line);
+        }
+      });
+
+      const resEl = $('searchListResult');
+      resEl.classList.remove('hidden');
+      resEl.innerHTML =
+        `<div>Ditemukan: <strong>${pts.length} titik</strong> (${coordHits} koordinat, ${kodeHits} kode toko) dari ${lines.length} baris.</div>` +
+        (notFound.length ? `<div>Tidak ditemukan: <em>${escapeHtml(notFound.join(', '))}</em></div>` : '');
+
+      if (pts.length === 1) {
+        routeMap.setView(pts[0], 15);
+      } else if (pts.length > 1) {
+        routeMap.fitBounds(pts, { padding: [44, 44], maxZoom: 15 });
+      }
+      if (pts.length > 0) {
+        $('searchListModal').classList.remove('open');
+        showToast(`${pts.length} titik list ditampilkan di peta.`, 'ok');
       }
     }
 
@@ -1788,7 +2023,23 @@
     $('routeLog').addEventListener('change', () => updateRouteCascadingFilters('log'));
     $('routeJwk').addEventListener('change', () => updateRouteCascadingFilters('jwk'));
     $('routeRit').addEventListener('change', () => updateRouteCascadingFilters('rit'));
+    document.querySelectorAll('input[name="routeColorMode"]').forEach(r => {
+      r.addEventListener('change', renderRouteMarkers);
+    });
     $('routeSearchBtn').addEventListener('click', handleRouteSearch);
+    $('openSearchListBtn').addEventListener('click', () => {
+      $('searchListResult').classList.add('hidden');
+      $('searchListModal').classList.add('open');
+    });
+    $('closeSearchListModal').addEventListener('click', () => $('searchListModal').classList.remove('open'));
+    $('cancelSearchListBtn').addEventListener('click', () => $('searchListModal').classList.remove('open'));
+    $('runSearchListBtn').addEventListener('click', runSearchList);
+    $('clearSearchPinsBtn').addEventListener('click', () => {
+      if (searchPinLayer) searchPinLayer.clearLayers();
+      $('searchListInput').value = '';
+      $('searchListResult').classList.add('hidden');
+      showToast('Pin hasil pencarian dibersihkan.');
+    });
     $('routeSearch').addEventListener('keydown', (e) => { if (e.key === 'Enter') handleRouteSearch(); });
     $('resetRouteFiltersBtn').addEventListener('click', () => {
       $('routeLog').value = '';
