@@ -92,7 +92,11 @@
 
     .topbar-accent {
       height: 3px;
-      background: linear-gradient(90deg, transparent 0%, var(--accent) 50%, transparent 100%); opacity: 0.65;
+      background: linear-gradient(90deg, transparent 0%, var(--accent) 50%, transparent 100%);
+      opacity: 0.65;
+      position: sticky;
+      top: 60px;
+      z-index: 20;
     }
 
     .brand {
@@ -173,6 +177,10 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
+      position: sticky;
+      top: 63px;
+      height: calc(100vh - 63px);
+      overflow-y: auto;
     }
 
     .nav-btn {
@@ -599,7 +607,8 @@
       color: #09090b;
       box-shadow: 0 2px 8px rgba(0,0,0,0.45);
     }
-    #routeMap.nav-pick-cursor { cursor: crosshair !important; }
+    #routeMap.nav-pick-cursor { cursor: grab !important; }
+    #routeMap.nav-pick-cursor:active { cursor: grabbing !important; }
     .btn.nav-active {
       background: var(--accent);
       border-color: var(--accent);
@@ -937,7 +946,7 @@
 
     @media (max-width: 860px) {
       .shell { grid-template-columns: 1fr; }
-      .sidebar { flex-direction: row; overflow-x: auto; border-right: none; border-bottom: 1px solid var(--border); }
+      .sidebar { position: static; height: auto; flex-direction: row; overflow-x: auto; border-right: none; border-bottom: 1px solid var(--border); }
       .sidebar-footer { margin-top: 0; border-top: none; padding-top: 0; margin-left: auto; }
       .dash-grid, .mode-grid { grid-template-columns: 1fr; }
     }
@@ -1255,7 +1264,7 @@
 
         <div class="nav-panel" id="navPanel">
           <div class="nav-panel-top">
-            <span><strong>Mode Navigasi Aktif:</strong> klik peta atau tombol <em>+ Rute</em> di popup titik (maks. disarankan 10 titik untuk link Google Maps).</span>
+            <span><strong>Mode Navigasi Aktif:</strong> geser peta bebas seperti biasa — klik diam (atau tombol <em>+ Rute</em> di popup) untuk menambah titik.</span>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <button class="btn btn-sm btn-primary" id="calcRouteBtn" type="button">Hitung Jalur</button>
               <button class="btn btn-sm btn-success" id="optRouteBtn" type="button">Optimasi Rute</button>
@@ -2294,8 +2303,15 @@
       navRouteLayer = L.layerGroup().addTo(routeMap);
       navPointsLayer = L.layerGroup().addTo(routeMap);
 
+      let navLastDragAt = 0;
+      let navDownPt = null;
+      routeMap.on('dragstart', () => { navLastDragAt = Date.now(); });
+      routeMap.on('dragend', () => { navLastDragAt = Date.now(); });
+      routeMap.on('mousedown', (e) => { navDownPt = e.containerPoint; });
       routeMap.on('click', (e) => {
         if (!navModeActive) return;
+        if (Date.now() - navLastDragAt < 250) return;
+        if (navDownPt && e.containerPoint.distanceTo(navDownPt) > 6) return;
         addNavStop(e.latlng.lat, e.latlng.lng, `${e.latlng.lat.toFixed(4)}, ${e.latlng.lng.toFixed(4)}`);
       });
 
@@ -3048,7 +3064,11 @@
       $('toggleNavModeBtn').classList.toggle('nav-active', navModeActive);
       $('navPanel').classList.toggle('open', navModeActive);
       $('routeMap').classList.toggle('nav-pick-cursor', navModeActive);
-      if (routeMap) setTimeout(() => routeMap.invalidateSize(), 60);
+      if (routeMap) {
+        routeMap.dragging.enable();
+        routeMap.touchZoom.enable();
+        setTimeout(() => routeMap.invalidateSize(), 60);
+      }
     });
     $('calcRouteBtn').addEventListener('click', () => computeOsrmRoute(false));
     $('optRouteBtn').addEventListener('click', () => computeOsrmRoute(true));
