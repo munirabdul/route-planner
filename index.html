@@ -607,6 +607,21 @@
       color: #09090b;
       box-shadow: 0 2px 8px rgba(0,0,0,0.45);
     }
+    .route-panel.map-fullscreen {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      height: 100vh !important;
+      min-height: 100vh !important;
+      border-radius: 0;
+      border: none;
+      margin: 0;
+      background: var(--surface);
+      padding: 14px 18px;
+    }
+    .route-panel.map-fullscreen #routeMap {
+      border-radius: 10px;
+    }
     #routeMap.nav-pick-cursor { cursor: grab !important; }
     #routeMap.nav-pick-cursor:active { cursor: grabbing !important; }
     .btn.nav-active {
@@ -1199,8 +1214,13 @@
           <div style="display:flex; gap:8px; align-items:center;">
             <button class="btn btn-sm" id="toggleNavModeBtn" type="button" title="Aktifkan mode klik titik untuk hitung jalur & estimasi">Mode Navigasi</button>
             <button class="btn btn-sm btn-primary" id="openSingleRitBtn" type="button">Single Rit</button>
-            <button class="btn btn-sm" id="cleanRouteMarkersBtn" type="button" title="Kosongkan semua pin termasuk Cari dan Cari List">Clean</button>
             <button class="btn btn-sm" id="resetRouteFiltersBtn" type="button">Reset Filter</button>
+            <button class="btn btn-sm" id="toggleFullscreenBtn" type="button" title="Layar penuh peta (tekan Esc untuk keluar)">
+              <svg id="fsIcon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;">
+                <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+              </svg>
+              <span id="fsLabel">Fullscreen</span>
+            </button>
           </div>
         </div>
 
@@ -3093,14 +3113,6 @@
         showToast('Rute tidak ditemukan di dropdown filter.', 'err');
       }
     });
-    $('cleanRouteMarkersBtn').addEventListener('click', () => {
-      if (routeMarkersLayer) routeMarkersLayer.clearLayers();
-      if (searchSingleLayer) searchSingleLayer.clearLayers();
-      if (searchListLayer) searchListLayer.clearLayers();
-      $('routeLegend').innerHTML = '';
-      $('routeCountInfo').textContent = 'Semua pin (filter, Cari, dan Cari List) telah dibersihkan';
-      showToast('Semua pin berhasil dibersihkan.');
-    });
     $('resetRouteFiltersBtn').addEventListener('click', () => {
       routeFilter.log.clear();
       routeFilter.jwk.clear();
@@ -3112,6 +3124,29 @@
       if (searchSingleLayer) searchSingleLayer.clearLayers();
       if (searchListLayer) searchListLayer.clearLayers();
       updateRouteCascadingFilters();
+    });
+
+    const FS_EXPAND_SVG = '<path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>';
+    const FS_SHRINK_SVG = '<path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/>';
+
+    function setMapFullscreen(enable) {
+      const panel = $('tab-route');
+      const isOn = enable === undefined ? !panel.classList.contains('map-fullscreen') : enable;
+      panel.classList.toggle('map-fullscreen', isOn);
+      $('fsIcon').innerHTML = isOn ? FS_SHRINK_SVG : FS_EXPAND_SVG;
+      $('fsLabel').textContent = isOn ? 'Keluar' : 'Fullscreen';
+      document.body.style.overflow = isOn ? 'hidden' : '';
+      if (routeMap) setTimeout(() => routeMap.invalidateSize(), 120);
+    }
+
+    $('toggleFullscreenBtn').addEventListener('click', () => setMapFullscreen());
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      // Jangan tutup fullscreen jika ada modal di atasnya
+      if (document.querySelector('.modal-backdrop.open')) return;
+      if ($('tab-route').classList.contains('map-fullscreen')) {
+        setMapFullscreen(false);
+      }
     });
     $('resetCostFiltersBtn').addEventListener('click', () => {
       $('searchCost').value = '';
