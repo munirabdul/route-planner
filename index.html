@@ -439,6 +439,173 @@
     }
     .single-rit-table td.val-over { color: #f87171; }
     .single-rit-table td.val-ok { color: #4ade80; }
+    .ms-wrap { position: relative; }
+    .ms-btn {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      cursor: pointer;
+      text-align: left;
+    }
+    .ms-btn:hover, .ms-btn.has-val { border-color: var(--accent-border); }
+    .ms-btn .ms-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+    .ms-btn.has-val .ms-text { color: var(--accent); font-weight: 600; }
+    .ms-menu {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      min-width: 190px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.48);
+      z-index: 40;
+      display: none;
+      flex-direction: column;
+      max-height: 290px;
+      overflow: hidden;
+    }
+    .ms-menu.open { display: flex; }
+    .ms-search {
+      width: 100%;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      outline: none;
+    }
+    .ms-actions {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 10px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.74rem;
+    }
+    .ms-actions button {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-weight: 600;
+      padding: 0;
+    }
+    .ms-actions button:hover { color: var(--accent); }
+    .ms-list {
+      overflow-y: auto;
+      padding: 4px;
+      max-height: 210px;
+    }
+    .ms-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      color: var(--text);
+    }
+    .ms-item:hover { background: var(--accent-bg); color: var(--accent); }
+    .ms-item input { accent-color: var(--accent); cursor: pointer; }
+    .nav-panel {
+      background: var(--surface-2);
+      border: 1px solid var(--accent-border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.8rem;
+    }
+    .nav-panel.open { display: flex; }
+    .nav-panel-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .nav-stops {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      max-height: 74px;
+      overflow-y: auto;
+    }
+    .nav-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 0.75rem;
+      color: var(--text);
+    }
+    .nav-chip strong { color: var(--accent); }
+    .nav-chip button {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-weight: 700;
+      padding: 0 2px;
+      line-height: 1;
+    }
+    .nav-chip button:hover { color: var(--danger); }
+    .nav-result-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+      color: var(--text);
+    }
+    .nav-result-bar a {
+      color: var(--accent);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .nav-pin-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid #09090b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #09090b;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.45);
+    }
+    #routeMap.nav-pick-cursor { cursor: crosshair !important; }
+    .btn.nav-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-fg);
+      box-shadow: var(--accent-glow);
+    }
     .sr-search-row {
       display: flex;
       gap: 10px;
@@ -1021,24 +1188,55 @@
             <div class="page-title"><span class="title-bar" style="background:#06b6d4"></span> Route Center</div>
           </div>
           <div style="display:flex; gap:8px; align-items:center;">
+            <button class="btn btn-sm" id="toggleNavModeBtn" type="button" title="Aktifkan mode klik titik untuk hitung jalur & estimasi">Mode Navigasi</button>
             <button class="btn btn-sm btn-primary" id="openSingleRitBtn" type="button">Single Rit</button>
-            <button class="btn btn-sm" id="cleanRouteMarkersBtn" type="button" title="Kosongkan titik filter/database tanpa menghapus hasil Cari / Cari List">Clean</button>
+            <button class="btn btn-sm" id="cleanRouteMarkersBtn" type="button" title="Kosongkan semua pin termasuk Cari dan Cari List">Clean</button>
             <button class="btn btn-sm" id="resetRouteFiltersBtn" type="button">Reset Filter</button>
           </div>
         </div>
 
         <div class="route-controls">
           <div class="filter-group">
-            <label for="routeLog">BY LOG</label>
-            <select class="filter-select" id="routeLog"><option value="">Semua LOG</option></select>
+            <label>BY LOG</label>
+            <div class="ms-wrap" id="msLog">
+              <button type="button" class="ms-btn" id="msLogBtn"><span class="ms-text">Semua LOG</span><span>▾</span></button>
+              <div class="ms-menu" id="msLogMenu">
+                <input type="search" class="ms-search" id="msLogSearch" placeholder="Cari LOG..." />
+                <div class="ms-actions">
+                  <button type="button" onclick="msSelectAll('log')">Pilih Semua</button>
+                  <button type="button" onclick="msClear('log')">Kosongkan</button>
+                </div>
+                <div class="ms-list" id="msLogList"></div>
+              </div>
+            </div>
           </div>
           <div class="filter-group">
-            <label for="routeJwk">BY JWK</label>
-            <select class="filter-select" id="routeJwk"><option value="">Semua JWK</option></select>
+            <label>BY JWK</label>
+            <div class="ms-wrap" id="msJwk">
+              <button type="button" class="ms-btn" id="msJwkBtn"><span class="ms-text">Semua JWK</span><span>▾</span></button>
+              <div class="ms-menu" id="msJwkMenu">
+                <input type="search" class="ms-search" id="msJwkSearch" placeholder="Cari JWK..." />
+                <div class="ms-actions">
+                  <button type="button" onclick="msSelectAll('jwk')">Pilih Semua</button>
+                  <button type="button" onclick="msClear('jwk')">Kosongkan</button>
+                </div>
+                <div class="ms-list" id="msJwkList"></div>
+              </div>
+            </div>
           </div>
           <div class="filter-group">
-            <label for="routeRit">BY RIT</label>
-            <select class="filter-select" id="routeRit"><option value="">Semua Rit</option></select>
+            <label>BY RIT</label>
+            <div class="ms-wrap" id="msRit">
+              <button type="button" class="ms-btn" id="msRitBtn"><span class="ms-text">Semua Rit</span><span>▾</span></button>
+              <div class="ms-menu" id="msRitMenu">
+                <input type="search" class="ms-search" id="msRitSearch" placeholder="Cari RIT..." />
+                <div class="ms-actions">
+                  <button type="button" onclick="msSelectAll('rit')">Pilih Semua</button>
+                  <button type="button" onclick="msClear('rit')">Kosongkan</button>
+                </div>
+                <div class="ms-list" id="msRitList"></div>
+              </div>
+            </div>
           </div>
           <div class="filter-group">
             <label for="routeSearch">Cari nama tempat atau koordinat</label>
@@ -1053,6 +1251,21 @@
           <label class="radio-pill"><input type="radio" name="routeColorMode" value="log" checked /> By LOG</label>
           <label class="radio-pill"><input type="radio" name="routeColorMode" value="jwk" /> By JWK</label>
           <label class="radio-pill"><input type="radio" name="routeColorMode" value="rute" /> By Rute</label>
+        </div>
+
+        <div class="nav-panel" id="navPanel">
+          <div class="nav-panel-top">
+            <span><strong>Mode Navigasi Aktif:</strong> klik peta atau tombol <em>+ Rute</em> di popup titik (maks. disarankan 10 titik untuk link Google Maps).</span>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn btn-sm btn-primary" id="calcRouteBtn" type="button">Hitung Jalur</button>
+              <button class="btn btn-sm btn-success" id="optRouteBtn" type="button">Optimasi Rute</button>
+              <button class="btn btn-sm btn-danger" id="clearNavBtn" type="button">Reset Navigasi</button>
+            </div>
+          </div>
+          <div class="nav-stops" id="navStopsList">
+            <span style="color:var(--muted);">Belum ada titik dipilih. Klik titik #1 (Awal), #2, dst.</span>
+          </div>
+          <div class="nav-result-bar hidden" id="navResultBar"></div>
         </div>
 
         <div id="routeMap"></div>
@@ -1968,7 +2181,12 @@
     // =====================================================
     let routeMap = null;
     let routeMarkersLayer = null;
-    let searchPinLayer = null;
+    let searchSingleLayer = null;
+    let searchListLayer = null;
+    let navPointsLayer = null;
+    let navRouteLayer = null;
+    let navModeActive = false;
+    let navStops = [];
 
     const PALETTE = [
       '#ef4444', '#3b82f6', '#10b981', '#f59e0b', '#a855f7',
@@ -2024,6 +2242,17 @@
       return null;
     }
 
+    // Anggap koordinat kosong, 0, atau di luar rentang valid sebagai "tidak ada koordinat"
+    function getValidCustomerCoords(c) {
+      if (c.latitude === null || c.longitude === null || c.latitude === '' || c.longitude === '') return null;
+      const lat = Number(c.latitude);
+      const lng = Number(c.longitude);
+      if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+      if (lat === 0 || lng === 0) return null;
+      if (Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
+      return { lat, lng };
+    }
+
     function initRouteMap() {
       if (routeMap || typeof L === 'undefined') return;
       routeMap = L.map('routeMap', {
@@ -2060,7 +2289,15 @@
       ).addTo(routeMap);
 
       routeMarkersLayer = L.layerGroup().addTo(routeMap);
-      searchPinLayer = L.layerGroup().addTo(routeMap);
+      searchSingleLayer = L.layerGroup().addTo(routeMap);
+      searchListLayer = L.layerGroup().addTo(routeMap);
+      navRouteLayer = L.layerGroup().addTo(routeMap);
+      navPointsLayer = L.layerGroup().addTo(routeMap);
+
+      routeMap.on('click', (e) => {
+        if (!navModeActive) return;
+        addNavStop(e.latlng.lat, e.latlng.lng, `${e.latlng.lat.toFixed(4)}, ${e.latlng.lng.toFixed(4)}`);
+      });
 
       // Klik kanan di mana saja pada peta -> Buka Google Maps / Street View
       routeMap.on('contextmenu', (e) => {
@@ -2082,42 +2319,86 @@
       });
     }
 
-    function setSelectOptions(selectEl, defaultLabel, values, keepValue) {
-      selectEl.innerHTML = `<option value="">${defaultLabel}</option>` +
-        values.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
-      if (keepValue && values.includes(keepValue)) {
-        selectEl.value = keepValue;
-        return keepValue;
+    const routeFilter = {
+      log: new Set(),
+      jwk: new Set(),
+      rit: new Set()
+    };
+    const routeAvail = { log: [], jwk: [], rit: [] };
+
+    function renderMsDropdown(kind, defaultLabel, values, searchVal) {
+      const btnMap = { log: $('msLogBtn'), jwk: $('msJwkBtn'), rit: $('msRitBtn') };
+      const listMap = { log: $('msLogList'), jwk: $('msJwkList'), rit: $('msRitList') };
+      const selected = routeFilter[kind];
+      const btn = btnMap[kind];
+      const listEl = listMap[kind];
+
+      // Pastikan hanya nilai valid yang tetap terpilih
+      const validSet = new Set(values);
+      [...selected].forEach(v => { if (!validSet.has(v)) selected.delete(v); });
+      routeAvail[kind] = values;
+
+      const textEl = btn.querySelector('.ms-text');
+      if (selected.size === 0) {
+        textEl.textContent = defaultLabel;
+        btn.classList.remove('has-val');
+      } else if (selected.size <= 2) {
+        textEl.textContent = [...selected].join(', ');
+        btn.classList.add('has-val');
+      } else {
+        textEl.textContent = `${selected.size} dipilih`;
+        btn.classList.add('has-val');
       }
-      selectEl.value = '';
-      return '';
+
+      const q = (searchVal || '').trim().toLowerCase();
+      const filteredVals = values.filter(v => !q || v.toLowerCase().includes(q));
+      listEl.innerHTML = filteredVals.length
+        ? filteredVals.map(v => `
+            <label class="ms-item">
+              <input type="checkbox" ${selected.has(v) ? 'checked' : ''} onchange="msToggle('${kind}', ${JSON.stringify(v).replace(/"/g, '&quot;')}, this.checked)" />
+              <span>${escapeHtml(v)}</span>
+            </label>
+          `).join('')
+        : '<div style="padding:8px; font-size:0.78rem; color:var(--muted);">Tidak ada opsi</div>';
     }
 
-    function updateRouteCascadingFilters(changed = '') {
-      const logEl = $('routeLog');
-      const jwkEl = $('routeJwk');
-      const ritEl = $('routeRit');
+    window.msToggle = (kind, val, checked) => {
+      if (checked) routeFilter[kind].add(val);
+      else routeFilter[kind].delete(val);
+      updateRouteCascadingFilters(kind);
+    };
 
-      let selLog = logEl.value;
-      let selJwk = jwkEl.value;
-      let selRit = ritEl.value;
+    window.msSelectAll = (kind) => {
+      const qId = kind === 'log' ? 'msLogSearch' : (kind === 'jwk' ? 'msJwkSearch' : 'msRitSearch');
+      const q = ($(qId).value || '').trim().toLowerCase();
+      routeAvail[kind].forEach(v => {
+        if (!q || v.toLowerCase().includes(q)) routeFilter[kind].add(v);
+      });
+      updateRouteCascadingFilters(kind);
+    };
 
+    window.msClear = (kind) => {
+      routeFilter[kind].clear();
+      updateRouteCascadingFilters(kind);
+    };
+
+    function updateRouteCascadingFilters() {
       // 1. LOG selalu bersumber dari seluruh data customers
       const allLogs = [...new Set(state.customers.map(c => String(c.logteam || '').trim()).filter(Boolean))].sort();
-      selLog = setSelectOptions(logEl, 'Semua LOG', allLogs, selLog);
+      renderMsDropdown('log', 'Semua LOG', allLogs, $('msLogSearch').value);
 
       // 2. JWK (kolom grup) menyesuaikan LOG terpilih
-      const byLog = state.customers.filter(c => !selLog || String(c.logteam || '').trim() === selLog);
+      const byLog = state.customers.filter(c => routeFilter.log.size === 0 || routeFilter.log.has(String(c.logteam || '').trim()));
       const availJwks = [...new Set(byLog.map(c => String(c.grup || '').trim()).filter(Boolean))].sort();
-      selJwk = setSelectOptions(jwkEl, 'Semua JWK', availJwks, changed === 'log' ? '' : selJwk);
+      renderMsDropdown('jwk', 'Semua JWK', availJwks, $('msJwkSearch').value);
 
       // 3. RIT (kolom rute) menyesuaikan LOG + JWK terpilih
-      const byLogJwk = byLog.filter(c => !selJwk || String(c.grup || '').trim() === selJwk);
+      const byLogJwk = byLog.filter(c => routeFilter.jwk.size === 0 || routeFilter.jwk.has(String(c.grup || '').trim()));
       const availRits = [...new Set(byLogJwk.map(c => String(c.rute || '').trim()).filter(Boolean))].sort();
-      selRit = setSelectOptions(ritEl, 'Semua Rit', availRits, (changed === 'log' || changed === 'jwk') ? '' : selRit);
+      renderMsDropdown('rit', 'Semua Rit', availRits, $('msRitSearch').value);
 
       // Default CLEAN: hanya tampilkan titik saat user memilih filter (LOG / JWK / RIT)
-      if (!selLog && !selJwk && !selRit) {
+      if (routeFilter.log.size === 0 && routeFilter.jwk.size === 0 && routeFilter.rit.size === 0) {
         if (routeMarkersLayer) routeMarkersLayer.clearLayers();
         $('routeLegend').innerHTML = '';
         $('routeCountInfo').textContent = 'Peta bersih — pilih filter LOG / JWK / RIT atau gunakan Cari / Cari List / Single Rit';
@@ -2130,14 +2411,10 @@
       if (!routeMap || !routeMarkersLayer) return;
       routeMarkersLayer.clearLayers();
 
-      const selLog = $('routeLog').value;
-      const selJwk = $('routeJwk').value;
-      const selRit = $('routeRit').value;
-
       const filtered = state.customers.filter(c => {
-        if (selLog && String(c.logteam || '').trim() !== selLog) return false;
-        if (selJwk && String(c.grup || '').trim() !== selJwk) return false;
-        if (selRit && String(c.rute || '').trim() !== selRit) return false;
+        if (routeFilter.log.size > 0 && !routeFilter.log.has(String(c.logteam || '').trim())) return false;
+        if (routeFilter.jwk.size > 0 && !routeFilter.jwk.has(String(c.grup || '').trim())) return false;
+        if (routeFilter.rit.size > 0 && !routeFilter.rit.has(String(c.rute || '').trim())) return false;
         return true;
       });
 
@@ -2145,10 +2422,9 @@
       const legendMap = new Map();
       const validPoints = [];
       filtered.forEach(c => {
-        const lat = Number(c.latitude);
-        const lng = Number(c.longitude);
-        if (c.latitude === null || c.longitude === null || c.latitude === '' || c.longitude === '') return;
-        if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return;
+        const coords = getValidCustomerCoords(c);
+        if (!coords) return;
+        const { lat, lng } = coords;
 
         const color = getMarkerColor(c, colorMode);
         const marker = L.circleMarker([lat, lng], {
@@ -2169,7 +2445,7 @@
             <span>RIT: <strong>${escapeHtml(c.rute || '-')}</strong> (${escapeHtml(c.rit_name || '-')})</span><br/>
             <span>Alamat: ${escapeHtml(c.alamat || '-')}</span><br/>
             <span>Koordinat: ${lat.toFixed(6)}, ${lng.toFixed(6)}</span><br/>
-            <a href="${gmapsUrl}" target="_blank" rel="noopener">Google Maps ↗</a> · <a href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${lat},${lng}" target="_blank" rel="noopener">Street View ↗</a>
+            <a href="${gmapsUrl}" target="_blank" rel="noopener">Google Maps ↗</a> · <a href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${lat},${lng}" target="_blank" rel="noopener">Street View ↗</a> · <a href="#" onclick="event.preventDefault(); addNavStop(${lat}, ${lng}, ${JSON.stringify(c.nama_toko || c.kode || 'Titik').replace(/"/g, '&quot;')});">+ Rute</a>
           </div>
         `);
         marker.addTo(routeMarkersLayer);
@@ -2202,7 +2478,7 @@
     async function handleRouteSearch() {
       initRouteMap();
       if (!routeMap) return;
-      searchPinLayer.clearLayers();
+      searchSingleLayer.clearLayers();
       const q = ($('routeSearch').value || '').trim();
       if (!q) {
         renderRouteMarkers();
@@ -2214,12 +2490,12 @@
       if (coord) {
         const gmaps = `https://www.google.com/maps?q=${coord.lat},${coord.lng}`;
         L.circleMarker([coord.lat, coord.lng], {
-          radius: 10, fillColor: '#facc15', color: '#0f172a', weight: 2.5, fillOpacity: 0.98
+          radius: 10, fillColor: '#38bdf8', color: '#0f172a', weight: 2.5, fillOpacity: 0.98
         }).bindPopup(
           `<strong>Koordinat Pencarian</strong>${coord.swapped ? ' <em>(lng, lat dibalik otomatis)</em>' : ''}<br/>` +
           `${coord.lat.toFixed(6)}, ${coord.lng.toFixed(6)}<br/>` +
           `<a href="${gmaps}" target="_blank" rel="noopener">Google Maps ↗</a> · <a href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${coord.lat},${coord.lng}" target="_blank" rel="noopener">Street View ↗</a>`
-        ).addTo(searchPinLayer).openPopup();
+        ).addTo(searchSingleLayer).openPopup();
         routeMap.setView([coord.lat, coord.lng], 15);
         return;
       }
@@ -2233,12 +2509,12 @@
 
       const pts = [];
       matches.forEach(c => {
-        const lat = Number(c.latitude);
-        const lng = Number(c.longitude);
-        if (c.latitude === null || c.longitude === null || !Number.isFinite(lat) || !Number.isFinite(lng)) return;
+        const coords = getValidCustomerCoords(c);
+        if (!coords) return;
+        const { lat, lng } = coords;
         L.circleMarker([lat, lng], {
-          radius: 10, fillColor: '#facc15', color: '#0f172a', weight: 2.5, fillOpacity: 0.95
-        }).bindPopup(`<strong>${escapeHtml(c.nama_toko || c.toko || '-')}</strong><br/>Kode: ${escapeHtml(c.kode || '-')} · RIT: ${escapeHtml(c.rute || '-')}<br/><a href="https://www.google.com/maps?q=${lat},${lng}" target="_blank" rel="noopener">Google Maps ↗</a> · <a href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${lat},${lng}" target="_blank" rel="noopener">Street View ↗</a>`).addTo(searchPinLayer);
+          radius: 10, fillColor: '#38bdf8', color: '#0f172a', weight: 2.5, fillOpacity: 0.95
+        }).bindPopup(`<strong>${escapeHtml(c.nama_toko || c.toko || '-')}</strong><br/>Kode: ${escapeHtml(c.kode || '-')} · RIT: ${escapeHtml(c.rute || '-')}<br/><a href="https://www.google.com/maps?q=${lat},${lng}" target="_blank" rel="noopener">Google Maps ↗</a> · <a href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${lat},${lng}" target="_blank" rel="noopener">Street View ↗</a>`).addTo(searchSingleLayer);
         pts.push([lat, lng]);
       });
 
@@ -2263,12 +2539,12 @@
           const lng = parseFloat(item.lon);
           const gmaps = `https://www.google.com/maps?q=${lat},${lng}`;
           L.circleMarker([lat, lng], {
-            radius: 11, fillColor: '#facc15', color: '#0f172a', weight: 2.5, fillOpacity: 0.98
+            radius: 11, fillColor: '#38bdf8', color: '#0f172a', weight: 2.5, fillOpacity: 0.98
           }).bindPopup(
             `<strong>${escapeHtml(item.display_name || q)}</strong><br/>` +
             `${lat.toFixed(6)}, ${lng.toFixed(6)}<br/>` +
             `<a href="${gmaps}" target="_blank" rel="noopener">Google Maps ↗</a> · <a href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${lat},${lng}" target="_blank" rel="noopener">Street View ↗</a>`
-          ).addTo(searchPinLayer).openPopup();
+          ).addTo(searchSingleLayer).openPopup();
           routeMap.setView([lat, lng], 15);
           showToast('Lokasi ditemukan.', 'ok');
         } else {
@@ -2282,7 +2558,7 @@
     function runSearchList() {
       initRouteMap();
       if (!routeMap) return;
-      searchPinLayer.clearLayers();
+      searchListLayer.clearLayers();
 
       const raw = $('searchListInput').value || '';
       const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
@@ -2322,7 +2598,7 @@
             `<strong>#${num} · Koordinat List</strong>${coord.swapped ? ' <em>(lng, lat dibalik)</em>' : ''}<br/>` +
             `${coord.lat.toFixed(6)}, ${coord.lng.toFixed(6)}<br/>` +
             `<a href="${gmaps}" target="_blank" rel="noopener">Google Maps ↗</a> · <a href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${coord.lat},${coord.lng}" target="_blank" rel="noopener">Street View ↗</a>`
-          ).addTo(searchPinLayer);
+          ).addTo(searchListLayer);
           pts.push([coord.lat, coord.lng]);
           coordHits++;
           return;
@@ -2331,9 +2607,9 @@
         const upper = line.toUpperCase();
         const cust = byKode.get(upper);
         if (cust) {
-          const lat = Number(cust.latitude);
-          const lng = Number(cust.longitude);
-          if (cust.latitude !== null && cust.longitude !== null && Number.isFinite(lat) && Number.isFinite(lng)) {
+          const coords = getValidCustomerCoords(cust);
+          if (coords) {
+            const { lat, lng } = coords;
             const gmaps = `https://www.google.com/maps?q=${lat},${lng}`;
             L.circleMarker([lat, lng], {
               radius: 11, fillColor: '#facc15', color: '#0f172a', weight: 2.5, fillOpacity: 0.98
@@ -2343,7 +2619,7 @@
               `LOG: ${escapeHtml(cust.logteam || '-')} · JWK: ${escapeHtml(cust.grup || '-')} · RIT: ${escapeHtml(cust.rute || '-')}<br/>` +
               `${lat.toFixed(6)}, ${lng.toFixed(6)}<br/>` +
               `<a href="${gmaps}" target="_blank" rel="noopener">Google Maps ↗</a> · <a href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${lat},${lng}" target="_blank" rel="noopener">Street View ↗</a>`
-            ).addTo(searchPinLayer);
+            ).addTo(searchListLayer);
             pts.push([lat, lng]);
             kodeHits++;
           } else {
@@ -2358,10 +2634,9 @@
           const ritColor = PALETTE[hashString(upper) % PALETTE.length];
           let addedForRit = 0;
           ritCusts.forEach(rc => {
-            const lat = Number(rc.latitude);
-            const lng = Number(rc.longitude);
-            if (rc.latitude === null || rc.longitude === null || rc.latitude === '' || rc.longitude === '') return;
-            if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+            const coords = getValidCustomerCoords(rc);
+            if (!coords) return;
+            const { lat, lng } = coords;
             const gmaps = `https://www.google.com/maps?q=${lat},${lng}`;
             L.circleMarker([lat, lng], {
               radius: 10, fillColor: ritColor, color: '#0f172a', weight: 2.5, fillOpacity: 0.96
@@ -2371,7 +2646,7 @@
               `Kode: <strong>${escapeHtml(rc.kode || '-')}</strong> · LOG: ${escapeHtml(rc.logteam || '-')} · JWK: ${escapeHtml(rc.grup || '-')}<br/>` +
               `${lat.toFixed(6)}, ${lng.toFixed(6)}<br/>` +
               `<a href="${gmaps}" target="_blank" rel="noopener">Google Maps ↗</a> · <a href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${lat},${lng}" target="_blank" rel="noopener">Street View ↗</a>`
-            ).addTo(searchPinLayer);
+            ).addTo(searchListLayer);
             pts.push([lat, lng]);
             addedForRit++;
             ritStoreHits++;
@@ -2398,6 +2673,154 @@
       if (pts.length > 0) {
         $('searchListModal').classList.remove('open');
         showToast(`${pts.length} titik list ditampilkan di peta.`, 'ok');
+      }
+    }
+
+    // =====================================================
+    // 6B-NAV. NAVIGASI MULTI-TITIK (OSRM FREE + ESTIMASI TRUK)
+    // =====================================================
+    function formatDurationID(seconds) {
+      const mins = Math.round(seconds / 60);
+      if (mins < 60) return `${mins} menit`;
+      const hrs = Math.floor(mins / 60);
+      const rem = mins % 60;
+      return rem > 0 ? `${hrs} jam ${rem} mnt` : `${hrs} jam`;
+    }
+
+    function renderNavStops() {
+      if (!navPointsLayer) return;
+      navPointsLayer.clearLayers();
+
+      navStops.forEach((st, idx) => {
+        const isFirst = idx === 0;
+        const isLast = idx === navStops.length - 1 && navStops.length > 1;
+        const bg = isFirst ? '#38bdf8' : (isLast ? '#facc15' : '#f8fafc');
+        const icon = L.divIcon({
+          className: '',
+          html: `<div class="nav-pin-badge" style="background:${bg};">${idx + 1}</div>`,
+          iconSize: [24, 24],
+          iconAnchor: [12, 12]
+        });
+        L.marker([st.lat, st.lng], { icon })
+          .bindPopup(`<strong>#${idx + 1} · ${escapeHtml(st.label)}</strong><br/>${st.lat.toFixed(6)}, ${st.lng.toFixed(6)}`)
+          .addTo(navPointsLayer);
+      });
+
+      const listEl = $('navStopsList');
+      if (!navStops.length) {
+        listEl.innerHTML = '<span style="color:var(--muted);">Belum ada titik dipilih. Klik titik #1 (Awal - Biru), #2, dst.</span>';
+      } else {
+        listEl.innerHTML = navStops.map((st, i) => `
+          <span class="nav-chip">
+            <strong>#${i + 1}</strong> ${escapeHtml(st.label)}
+            <button type="button" onclick="removeNavStop(${i})" title="Hapus titik">×</button>
+          </span>
+        `).join('');
+      }
+    }
+
+    window.addNavStop = (lat, lng, label) => {
+      initRouteMap();
+      if (!navModeActive) {
+        navModeActive = true;
+        $('toggleNavModeBtn').classList.add('nav-active');
+        $('navPanel').classList.add('open');
+        $('routeMap').classList.add('nav-pick-cursor');
+      }
+      navStops.push({ lat: Number(lat), lng: Number(lng), label: String(label || 'Titik') });
+      renderNavStops();
+      if (navRouteLayer) navRouteLayer.clearLayers();
+      $('navResultBar').classList.add('hidden');
+      showToast(`Titik #${navStops.length} ditambahkan.`);
+    };
+
+    window.removeNavStop = (idx) => {
+      navStops.splice(idx, 1);
+      renderNavStops();
+      if (navRouteLayer) navRouteLayer.clearLayers();
+      $('navResultBar').classList.add('hidden');
+    };
+
+    function clearNavAll() {
+      navStops = [];
+      if (navPointsLayer) navPointsLayer.clearLayers();
+      if (navRouteLayer) navRouteLayer.clearLayers();
+      $('navResultBar').classList.add('hidden');
+      renderNavStops();
+    }
+
+    function buildGoogleMapsDirUrl(stops) {
+      if (stops.length < 2) return '#';
+      const fmt = (s) => `${s.lat.toFixed(6)},${s.lng.toFixed(6)}`;
+      const origin = fmt(stops[0]);
+      const dest = fmt(stops[stops.length - 1]);
+      const waypoints = stops.slice(1, -1).map(fmt).join('|');
+      let url = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(dest)}&travelmode=driving`;
+      if (waypoints) url += `&waypoints=${encodeURIComponent(waypoints)}`;
+      return url;
+    }
+
+    async function computeOsrmRoute(optimize = false) {
+      if (navStops.length < 2) {
+        showToast('Pilih minimal 2 titik (Awal & Tujuan) terlebih dulu.', 'err');
+        return;
+      }
+      const coordsStr = navStops.map(s => `${s.lng},${s.lat}`).join(';');
+      const url = optimize
+        ? `https://router.project-osrm.org/trip/v1/driving/${coordsStr}?source=first&roundtrip=false&overview=full&geometries=geojson`
+        : `https://router.project-osrm.org/route/v1/driving/${coordsStr}?overview=full&geometries=geojson`;
+
+      try {
+        showToast(optimize ? 'Mengoptimalkan urutan rute...' : 'Menghitung jalur...');
+        const resp = await fetch(url);
+        const data = await resp.json();
+        if (data.code !== 'Ok') throw new Error(data.message || 'OSRM tidak dapat menghitung jalur.');
+
+        let geom, distM, durS;
+        if (optimize) {
+          const trip = data.trips[0];
+          geom = trip.geometry;
+          distM = trip.distance;
+          durS = trip.duration;
+          // Susun ulang navStops mengikuti hasil optimasi
+          const reordered = [];
+          data.waypoints.forEach((wp, origIdx) => {
+            reordered[wp.waypoint_index] = navStops[origIdx];
+          });
+          navStops = reordered.filter(Boolean);
+          renderNavStops();
+        } else {
+          const route = data.routes[0];
+          geom = route.geometry;
+          distM = route.distance;
+          durS = route.duration;
+        }
+
+        if (navRouteLayer) navRouteLayer.clearLayers();
+        const line = L.geoJSON(geom, {
+          style: { color: '#facc15', weight: 4.5, opacity: 0.92 }
+        }).addTo(navRouteLayer);
+        routeMap.fitBounds(line.getBounds(), { padding: [44, 44] });
+
+        const km = (distM / 1000).toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+        const carDur = formatDurationID(durS);
+        const truckDur = formatDurationID(durS * 1.2);
+        const gmUrl = buildGoogleMapsDirUrl(navStops);
+
+        const resBar = $('navResultBar');
+        resBar.classList.remove('hidden');
+        resBar.innerHTML = `
+          <span>
+            <strong>${optimize ? 'Rute Dioptimalkan' : 'Jalur Terhitung'}:</strong>
+            ${navStops.length} titik · <strong>${km} km</strong> ·
+            Mobil: <strong>${carDur}</strong> ·
+            Est. Truk (+20%): <strong>${truckDur}</strong>
+          </span>
+          <a href="${gmUrl}" target="_blank" rel="noopener">Buka Google Maps Directions ↗</a>
+        `;
+        showToast('Jalur berhasil digambar di peta.', 'ok');
+      } catch (err) {
+        showToast('Gagal menghitung jalur: ' + err.message, 'err');
       }
     }
 
@@ -2570,9 +2993,29 @@
     ['filterLogistik', 'filterJenis', 'filterArea', 'filterGroup'].forEach(id => {
       $(id).addEventListener('change', () => { state.page.costs = 1; renderCostTable(); });
     });
-    $('routeLog').addEventListener('change', () => updateRouteCascadingFilters('log'));
-    $('routeJwk').addEventListener('change', () => updateRouteCascadingFilters('jwk'));
-    $('routeRit').addEventListener('change', () => updateRouteCascadingFilters('rit'));
+    // Toggle multi-select dropdowns & close on outside click
+    [
+      ['msLogBtn', 'msLogMenu', 'msLogSearch', 'log', 'Semua LOG'],
+      ['msJwkBtn', 'msJwkMenu', 'msJwkSearch', 'jwk', 'Semua JWK'],
+      ['msRitBtn', 'msRitMenu', 'msRitSearch', 'rit', 'Semua Rit']
+    ].forEach(([btnId, menuId, searchId, kind, defLabel]) => {
+      $(btnId).addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = $(menuId).classList.contains('open');
+        document.querySelectorAll('.ms-menu.open').forEach(m => m.classList.remove('open'));
+        if (!isOpen) {
+          $(menuId).classList.add('open');
+          $(searchId).focus();
+        }
+      });
+      $(menuId).addEventListener('click', (e) => e.stopPropagation());
+      $(searchId).addEventListener('input', () => {
+        renderMsDropdown(kind, defLabel, routeAvail[kind], $(searchId).value);
+      });
+    });
+    document.addEventListener('click', () => {
+      document.querySelectorAll('.ms-menu.open').forEach(m => m.classList.remove('open'));
+    });
     document.querySelectorAll('input[name="routeColorMode"]').forEach(r => {
       r.addEventListener('change', renderRouteMarkers);
     });
@@ -2585,7 +3028,7 @@
     $('cancelSearchListBtn').addEventListener('click', () => $('searchListModal').classList.remove('open'));
     $('runSearchListBtn').addEventListener('click', runSearchList);
     $('clearSearchPinsBtn').addEventListener('click', () => {
-      if (searchPinLayer) searchPinLayer.clearLayers();
+      if (searchListLayer) searchListLayer.clearLayers();
       $('searchListInput').value = '';
       $('searchListResult').classList.add('hidden');
       showToast('Pin hasil pencarian dibersihkan.');
@@ -2599,6 +3042,17 @@
       openFormModal('armada');
     });
     $('searchArmada').addEventListener('input', debounce(renderArmadaTable));
+    $('toggleNavModeBtn').addEventListener('click', () => {
+      initRouteMap();
+      navModeActive = !navModeActive;
+      $('toggleNavModeBtn').classList.toggle('nav-active', navModeActive);
+      $('navPanel').classList.toggle('open', navModeActive);
+      $('routeMap').classList.toggle('nav-pick-cursor', navModeActive);
+      if (routeMap) setTimeout(() => routeMap.invalidateSize(), 60);
+    });
+    $('calcRouteBtn').addEventListener('click', () => computeOsrmRoute(false));
+    $('optRouteBtn').addEventListener('click', () => computeOsrmRoute(true));
+    $('clearNavBtn').addEventListener('click', clearNavAll);
     $('openSingleRitBtn').addEventListener('click', openSingleRitModal);
     $('closeSingleRitModal').addEventListener('click', () => $('singleRitModal').classList.remove('open'));
     $('closeSingleRitFooterBtn').addEventListener('click', () => $('singleRitModal').classList.remove('open'));
@@ -2606,31 +3060,37 @@
     $('singleRitInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') runSingleRit(); });
     $('showSingleRitMapBtn').addEventListener('click', () => {
       if (!lastSingleRitCode) return;
-      $('routeLog').value = '';
-      $('routeJwk').value = '';
+      routeFilter.log.clear();
+      routeFilter.jwk.clear();
+      routeFilter.rit.clear();
       updateRouteCascadingFilters();
-      const ritEl = $('routeRit');
-      const match = [...ritEl.options].find(o => o.value.toUpperCase() === lastSingleRitCode);
+      const match = routeAvail.rit.find(v => v.toUpperCase() === lastSingleRitCode);
       if (match) {
-        ritEl.value = match.value;
+        routeFilter.rit.add(match);
         $('singleRitModal').classList.remove('open');
-        renderRouteMarkers();
+        updateRouteCascadingFilters();
       } else {
         showToast('Rute tidak ditemukan di dropdown filter.', 'err');
       }
     });
     $('cleanRouteMarkersBtn').addEventListener('click', () => {
       if (routeMarkersLayer) routeMarkersLayer.clearLayers();
+      if (searchSingleLayer) searchSingleLayer.clearLayers();
+      if (searchListLayer) searchListLayer.clearLayers();
       $('routeLegend').innerHTML = '';
-      $('routeCountInfo').textContent = 'Titik database dibersihkan (hasil Cari / Cari List tetap tampil)';
-      showToast('Titik database dikosongkan. Pin Cari / Cari List tetap aman.');
+      $('routeCountInfo').textContent = 'Semua pin (filter, Cari, dan Cari List) telah dibersihkan';
+      showToast('Semua pin berhasil dibersihkan.');
     });
     $('resetRouteFiltersBtn').addEventListener('click', () => {
-      $('routeLog').value = '';
-      $('routeJwk').value = '';
-      $('routeRit').value = '';
+      routeFilter.log.clear();
+      routeFilter.jwk.clear();
+      routeFilter.rit.clear();
+      $('msLogSearch').value = '';
+      $('msJwkSearch').value = '';
+      $('msRitSearch').value = '';
       $('routeSearch').value = '';
-      if (searchPinLayer) searchPinLayer.clearLayers();
+      if (searchSingleLayer) searchSingleLayer.clearLayers();
+      if (searchListLayer) searchListLayer.clearLayers();
       updateRouteCascadingFilters();
     });
     $('resetCostFiltersBtn').addEventListener('click', () => {
