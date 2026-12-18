@@ -3,28 +3,67 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PoinTrack</title>
+  <title>Route Planner</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
     :root {
-      --bg: #080d1a;
-      --surface: #0f172a;
-      --surface-2: #141f38;
-      --surface-3: #1b2947;
-      --border: #1e2d4f;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --primary: #3b82f6;
-      --primary-hover: #2563eb;
-      --success: #10b981;
-      --warning: #f59e0b;
+      /* DARK MODE — Osiris Inspired */
+      --bg: #070709;
+      --topbar-bg: #0a0a0d;
+      --sidebar-bg: #09090c;
+      --surface: #0e0e13;
+      --surface-2: #15151c;
+      --surface-3: #1d1d26;
+      --border: #23232d;
+      --text: #e5e7eb;
+      --heading: #f8fafc;
+      --muted: #8a8f98;
+      --accent: #facc15;
+      --accent-glow: 0 0 12px rgba(250, 204, 21, 0.35);
+      --accent-bg: rgba(250, 204, 21, 0.11);
+      --accent-border: rgba(250, 204, 21, 0.5);
+      --accent-fg: #09090b;
+      --primary: #facc15;
+      --primary-hover: #fde047;
+      --success: #22c55e;
+      --warning: #facc15;
       --danger: #ef4444;
-      --violet: #8b5cf6;
-      --radius: 14px;
+      --violet: #a78bfa;
+      --radius: 12px;
       --font: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body[data-theme="light"] {
+      /* LIGHT MODE — Smooth White + Black Neon */
+      --bg: #f6f7f9;
+      --topbar-bg: #ffffff;
+      --sidebar-bg: #fcfcfd;
+      --surface: #ffffff;
+      --surface-2: #f1f3f6;
+      --surface-3: #e5e8ee;
+      --border: #dfe3ea;
+      --text: #1f242d;
+      --heading: #0a0a0c;
+      --muted: #646c79;
+      --accent: #09090b;
+      --accent-glow: 0 0 10px rgba(9, 9, 11, 0.22);
+      --accent-bg: rgba(9, 9, 11, 0.07);
+      --accent-border: rgba(9, 9, 11, 0.55);
+      --accent-fg: #ffffff;
+      --primary: #09090b;
+      --primary-hover: #1f1f24;
+      --success: #15803d;
+      --warning: #09090b;
+      --danger: #dc2626;
+      --violet: #6d28d9;
+    }
+
+    ::selection {
+      background: var(--accent);
+      color: var(--accent-fg);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -40,7 +79,7 @@
 
     .topbar {
       height: 60px;
-      background: #0b1224;
+      background: var(--topbar-bg);
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
@@ -53,28 +92,53 @@
 
     .topbar-accent {
       height: 3px;
-      background: linear-gradient(90deg, #3b82f6 0%, #f97316 25%, #10b981 50%, #8b5cf6 75%, #eab308 100%);
+      background: linear-gradient(90deg, transparent 0%, var(--accent) 50%, transparent 100%); opacity: 0.65;
     }
 
     .brand {
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      gap: 12px;
-      font-size: 1.15rem;
+      gap: 11px;
+      font-size: 1.08rem;
       font-weight: 700;
-      letter-spacing: -0.01em;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--heading);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      padding: 6px 8px;
+      border-radius: 10px;
+      transition: color 0.18s, text-shadow 0.18s, filter 0.18s;
+    }
+
+    .brand:hover {
+      color: var(--accent);
+      text-shadow: var(--accent-glow);
     }
 
     .brand-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #2563eb, #3b82f6);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
       display: grid;
       place-items: center;
-      color: #fff;
-      font-weight: 800;
-      font-size: 0.95rem;
+      color: var(--heading);
+      transition: border-color 0.18s, color 0.18s, box-shadow 0.18s;
+    }
+
+    .brand:hover .brand-icon {
+      border-color: var(--accent);
+      color: var(--accent);
+      box-shadow: var(--accent-glow);
+    }
+
+    .brand-icon svg, .nav-icon svg {
+      width: 18px;
+      height: 18px;
+      display: block;
     }
 
     .conn-pill {
@@ -103,7 +167,7 @@
     }
 
     .sidebar {
-      background: #0a1020;
+      background: var(--sidebar-bg);
       border-right: 1px solid var(--border);
       padding: 18px 14px;
       display: flex;
@@ -128,27 +192,44 @@
       transition: 0.15s;
     }
 
-    .nav-btn:hover { background: var(--surface); color: var(--text); }
+    .nav-btn:hover {
+      background: var(--accent-bg);
+      color: var(--accent);
+      text-shadow: var(--accent-glow);
+    }
+
+    .nav-btn:hover .nav-icon {
+      color: var(--accent);
+      border-color: var(--accent-border);
+      box-shadow: var(--accent-glow);
+    }
 
     .nav-btn.active {
-      background: rgba(59, 130, 246, 0.14);
-      border-color: rgba(59, 130, 246, 0.45);
-      color: #fff;
+      background: var(--accent-bg);
+      border-color: var(--accent-border);
+      color: var(--accent);
+      text-shadow: var(--accent-glow);
+      font-weight: 600;
     }
 
     .nav-icon {
-      width: 28px;
-      height: 28px;
+      width: 30px;
+      height: 30px;
       border-radius: 8px;
       display: grid;
       place-items: center;
-      font-size: 0.85rem;
       background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      transition: color 0.18s, border-color 0.18s, box-shadow 0.18s;
     }
 
-    .nav-btn[data-tab="dashboard"].active .nav-icon { background: rgba(59,130,246,.22); color: #60a5fa; }
-    .nav-btn[data-tab="custommer"].active .nav-icon { background: rgba(16,185,129,.22); color: #34d399; }
-    .nav-btn[data-tab="sales"].active .nav-icon { background: rgba(139,92,246,.22); color: #a78bfa; }
+    .nav-btn.active .nav-icon {
+      background: var(--surface);
+      border-color: var(--accent-border);
+      color: var(--accent);
+      box-shadow: var(--accent-glow);
+    }
 
     .sidebar-footer {
       margin-top: auto;
@@ -266,8 +347,8 @@
       background: rgba(245, 158, 11, 0.08);
     }
     .kpi-sub { font-size: 0.76rem; color: var(--muted); margin-top: 5px; }
-    .nav-btn[data-tab="cost"].active .nav-icon { background: rgba(245,158,11,.22); color: #fbbf24; }
-    .nav-btn[data-tab="route"].active .nav-icon { background: rgba(6,182,212,.22); color: #22d3ee; }
+    
+    
     .route-panel {
       display: flex;
       flex-direction: column;
@@ -368,9 +449,10 @@
     }
 
     .btn:hover { background: var(--surface-3); }
-    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: var(--accent-fg); }
     .btn-primary:hover { background: var(--primary-hover); }
-    .btn-success { background: rgba(16,185,129,.18); border-color: rgba(16,185,129,.45); color: #6ee7b7; }
+    .btn-success { background: var(--surface-2); border-color: var(--border); color: var(--text); }
+    .btn-success:hover { border-color: var(--accent); color: var(--accent); text-shadow: var(--accent-glow); }
     .btn-success:hover { background: rgba(16,185,129,.3); color: #fff; }
     .btn-danger { background: rgba(239,68,68,.15); border-color: rgba(239,68,68,.4); color: #fca5a5; }
     .btn-danger:hover { background: rgba(239,68,68,.28); color: #fff; }
@@ -445,7 +527,7 @@
 
     thead th {
       background: var(--surface-2);
-      color: #cbd5e1;
+      color: var(--text);
       text-align: left;
       padding: 11px 12px;
       font-weight: 600;
@@ -457,13 +539,24 @@
     tbody td {
       padding: 10px 12px;
       border-bottom: 1px solid rgba(30,45,79,0.55);
-      color: #e2e8f0;
+      color: var(--text);
     }
 
-    tbody tr:hover { background: rgba(59,130,246,0.06); }
+    tbody tr:hover { background: var(--accent-bg); }
 
     .actions-cell { display: flex; gap: 6px; }
     .empty-state { text-align: center; padding: 36px 16px; color: var(--muted); font-size: 0.9rem; }
+    .pagination-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .pagination-controls { display: inline-flex; align-items: center; gap: 8px; }
 
     .badge {
       display: inline-block;
@@ -476,9 +569,9 @@
     }
 
     .banner {
-      background: rgba(59,130,246,.1);
-      border: 1px solid rgba(59,130,246,.3);
-      color: #bfdbfe;
+      background: var(--accent-bg);
+      border: 1px solid var(--accent-border);
+      color: var(--text);
       padding: 11px 14px;
       border-radius: 10px;
       font-size: 0.84rem;
@@ -643,10 +736,18 @@
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">
-      <div class="brand-icon">PT</div>
-      <span>PoinTrack</span>
-    </div>
+    <button class="brand" id="brandHomeBtn" type="button" title="Kembali ke Dashboard">
+      <span class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 18l-6 3V6l6-3 6 3 6-3v7.5"/>
+          <path d="M9 3v15"/>
+          <path d="M15 6v4"/>
+          <circle cx="18" cy="15.5" r="2.2"/>
+          <path d="M18 22s3.5-3.2 3.5-6.2a3.5 3.5 0 0 0-7 0C14.5 18.8 18 22 18 22z"/>
+        </svg>
+      </span>
+      <span>Route Planner</span>
+    </button>
     <button class="conn-pill" id="openConfigBtn" type="button">
       <span class="dot" id="connDot"></span>
       <span id="connText">Atur Koneksi Supabase</span>
@@ -657,29 +758,56 @@
   <div class="shell">
     <aside class="sidebar">
       <button class="nav-btn active" data-tab="dashboard" type="button">
-        <span class="nav-icon">▦</span>
+        <span class="nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="4" rx="1.5"/>
+            <rect x="14" y="10" width="7" height="11" rx="1.5"/><rect x="3" y="13" width="7" height="8" rx="1.5"/>
+          </svg>
+        </span>
         <span>Dashboard</span>
       </button>
       <button class="nav-btn" data-tab="custommer" type="button">
-        <span class="nav-icon">◎</span>
+        <span class="nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9"/>
+            <path d="M9 21v-6h6v6"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/>
+          </svg>
+        </span>
         <span>Custommer</span>
       </button>
       <button class="nav-btn" data-tab="sales" type="button">
-        <span class="nav-icon">◫</span>
+        <span class="nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-6"/><path d="M16 8h4v4"/>
+          </svg>
+        </span>
         <span>Sales</span>
       </button>
       <button class="nav-btn" data-tab="cost" type="button">
-        <span class="nav-icon">▤</span>
+        <span class="nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M7 15h3"/>
+          </svg>
+        </span>
         <span>Cost</span>
       </button>
       <button class="nav-btn" data-tab="route" type="button">
-        <span class="nav-icon">⌖</span>
+        <span class="nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/>
+            <path d="M8.5 19H12a3.5 3.5 0 0 0 0-7h0a3.5 3.5 0 0 1 0-7h3.5"/>
+          </svg>
+        </span>
         <span>Route</span>
       </button>
       <div class="sidebar-footer">
-        <button class="nav-btn" id="refreshAllBtn" type="button">
-          <span class="nav-icon">↻</span>
-          <span>Muat Ulang Data</span>
+        <button class="nav-btn" id="themeToggleBtn" type="button" title="Ganti tema Dark / Light">
+          <span class="nav-icon" id="themeIcon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+            </svg>
+          </span>
+          <span id="themeLabel">Mode Light</span>
         </button>
       </div>
     </aside>
@@ -736,6 +864,7 @@
             <tbody id="tbodyCustommer"></tbody>
           </table>
         </div>
+        <div class="pagination-bar" id="pgCustommer"></div>
       </section>
 
       <!-- TAB: SALES -->
@@ -757,6 +886,7 @@
             <tbody id="tbodySales"></tbody>
           </table>
         </div>
+        <div class="pagination-bar" id="pgSales"></div>
       </section>
 
       <!-- TAB: COST -->
@@ -809,6 +939,7 @@
             <tbody id="tbodyCost"></tbody>
           </table>
         </div>
+        <div class="pagination-bar" id="pgCost"></div>
       </section>
 
       <!-- TAB: ROUTE CENTER -->
@@ -956,14 +1087,15 @@
   <div class="modal-backdrop" id="searchListModal">
     <div class="modal modal-sm" style="max-width:600px;">
       <div class="modal-header">
-        <h2>Cari List — Koordinat / Kode Toko</h2>
+        <h2>Cari List — Koordinat / Kode Toko / RIT</h2>
         <button class="btn btn-sm" id="closeSearchListModal" type="button">Tutup</button>
       </div>
       <div class="modal-body">
         <p class="page-sub" style="margin-bottom:10px;">
           Tempel 1 item per baris (langsung dari Excel juga bisa). Mendukung:
-          <strong>koordinat</strong> (<code>lat, lng</code>, <code>lat[tab]lng</code>, <code>lat lng</code>, atau terbalik <code>lng, lat</code>)
-          maupun <strong>Kode Toko</strong> (contoh: <code>2J1N</code>, <code>KG54</code>, <code>M2T4MLG</code>).
+          <strong>koordinat</strong> (<code>lat, lng</code>, <code>lat[tab]lng</code>, atau <code>lng, lat</code>),
+          <strong>Kode Toko</strong> (mis. <code>2J1N</code>, <code>KG54</code>),
+          maupun <strong>List RIT / Rute</strong> (mis. <code>E2DS112</code>, <code>E2DS115</code>).
         </p>
         <textarea id="searchListInput" class="search-list-textarea" placeholder="-7.4130998573936&#9;111.44278719602266&#10;-7.314972413415603, 111.90066042923073&#10;2J1N&#10;2J2N&#10;KG54"></textarea>
         <div id="searchListResult" class="csv-summary hidden" style="margin-top:12px;"></div>
@@ -1046,10 +1178,20 @@
       activeTable: null,
       editingId: null,
       csvTable: null,
-      csvRows: []
+      csvRows: [],
+      page: { customers: 1, sales: 1, costs: 1 },
+      pageSize: 50,
+      activeTab: 'dashboard'
     };
 
     const $ = (id) => document.getElementById(id);
+    function debounce(fn, wait = 180) {
+      let t;
+      return (...args) => {
+        clearTimeout(t);
+        t = setTimeout(() => fn(...args), wait);
+      };
+    }
 
     function showToast(msg, kind = 'ok') {
       const el = $('toast');
@@ -1229,11 +1371,16 @@
     // =====================================================
     function renderAll() {
       renderDashboard();
-      renderTable('customers', CUSTOMER_FIELDS, $('theadCustommer'), $('tbodyCustommer'), $('searchCustommer').value, $('custCount'));
-      renderTable('sales', SALES_FIELDS, $('theadSales'), $('tbodySales'), $('searchSales').value, $('salesCount'));
       populateCostFilters();
-      renderCostTable();
-      updateRouteCascadingFilters();
+      if (state.activeTab === 'custommer') {
+        renderTable('customers', CUSTOMER_FIELDS, $('theadCustommer'), $('tbodyCustommer'), $('searchCustommer').value, $('custCount'), $('pgCustommer'));
+      } else if (state.activeTab === 'sales') {
+        renderTable('sales', SALES_FIELDS, $('theadSales'), $('tbodySales'), $('searchSales').value, $('salesCount'), $('pgSales'));
+      } else if (state.activeTab === 'cost') {
+        renderCostTable();
+      } else if (state.activeTab === 'route') {
+        updateRouteCascadingFilters();
+      }
     }
 
     function populateCostFilters() {
@@ -1321,10 +1468,16 @@
       if (!rows.length) {
         const msg = sb ? 'Tidak ada data yang cocok. Klik "+ Tambah", "↑ Upload CSV", atau reset filter.' : 'Hubungkan Supabase terlebih dulu.';
         tbodyEl.innerHTML = `<tr><td colspan="${COST_FIELDS.length + 1}" class="empty-state">${msg}</td></tr>`;
+        $('pgCost').innerHTML = '';
         return;
       }
 
-      tbodyEl.innerHTML = rows.map(row => `
+      const totalPages = Math.max(1, Math.ceil(rows.length / state.pageSize));
+      const curPage = Math.min(state.page.costs || 1, totalPages);
+      state.page.costs = curPage;
+      const slice = rows.slice((curPage - 1) * state.pageSize, curPage * state.pageSize);
+
+      tbodyEl.innerHTML = slice.map(row => `
         <tr>
           <td>
             <div class="actions-cell">
@@ -1339,6 +1492,7 @@
           }).join('')}
         </tr>
       `).join('');
+      renderPaginationBar($('pgCost'), 'costs', rows.length, curPage, totalPages);
     }
 
     function renderDashboard() {
@@ -1361,7 +1515,33 @@
       $('kpiAddRitSub').textContent = `Distinct count Additional · ${addRitSum.toLocaleString('id-ID')} total ritase`;
     }
 
-    function renderTable(tableName, fields, theadEl, tbodyEl, query, countEl) {
+    function renderPaginationBar(el, tableName, totalRows, curPage, totalPages) {
+      if (!el) return;
+      if (totalRows <= 0) { el.innerHTML = ''; return; }
+      const start = (curPage - 1) * state.pageSize + 1;
+      const end = Math.min(curPage * state.pageSize, totalRows);
+      el.innerHTML = `
+        <span>Menampilkan <strong>${start.toLocaleString('id-ID')}–${end.toLocaleString('id-ID')}</strong> dari <strong>${totalRows.toLocaleString('id-ID')}</strong> baris</span>
+        <div class="pagination-controls">
+          <button class="btn btn-sm" type="button" ${curPage <= 1 ? 'disabled' : ''} onclick="changePage('${tableName}', ${curPage - 1})">← Sebelumnya</button>
+          <span>Hal <strong>${curPage}</strong> / ${totalPages}</span>
+          <button class="btn btn-sm" type="button" ${curPage >= totalPages ? 'disabled' : ''} onclick="changePage('${tableName}', ${curPage + 1})">Berikutnya →</button>
+        </div>
+      `;
+    }
+
+    window.changePage = (tableName, newPage) => {
+      state.page[tableName] = Math.max(1, newPage);
+      if (tableName === 'customers') {
+        renderTable('customers', CUSTOMER_FIELDS, $('theadCustommer'), $('tbodyCustommer'), $('searchCustommer').value, $('custCount'), $('pgCustommer'));
+      } else if (tableName === 'sales') {
+        renderTable('sales', SALES_FIELDS, $('theadSales'), $('tbodySales'), $('searchSales').value, $('salesCount'), $('pgSales'));
+      } else if (tableName === 'costs') {
+        renderCostTable();
+      }
+    };
+
+    function renderTable(tableName, fields, theadEl, tbodyEl, query, countEl, pgEl) {
       theadEl.innerHTML = `<tr><th>Aksi</th>${fields.map(f => `<th>${escapeHtml(f.label)}</th>`).join('')}</tr>`;
 
       const q = (query || '').trim().toLowerCase();
@@ -1375,10 +1555,16 @@
       if (!rows.length) {
         const msg = sb ? 'Belum ada data. Klik "+ Tambah" atau "↑ Upload CSV".' : 'Hubungkan Supabase terlebih dulu.';
         tbodyEl.innerHTML = `<tr><td colspan="${fields.length + 1}" class="empty-state">${msg}</td></tr>`;
+        if (pgEl) pgEl.innerHTML = '';
         return;
       }
 
-      tbodyEl.innerHTML = rows.map(row => `
+      const totalPages = Math.max(1, Math.ceil(rows.length / state.pageSize));
+      const curPage = Math.min(state.page[tableName] || 1, totalPages);
+      state.page[tableName] = curPage;
+      const slice = rows.slice((curPage - 1) * state.pageSize, curPage * state.pageSize);
+
+      tbodyEl.innerHTML = slice.map(row => `
         <tr>
           <td>
             <div class="actions-cell">
@@ -1394,6 +1580,8 @@
           }).join('')}
         </tr>
       `).join('');
+
+      renderPaginationBar(pgEl, tableName, rows.length, curPage, totalPages);
     }
 
     // =====================================================
@@ -1674,7 +1862,8 @@
       routeMap = L.map('routeMap', {
         center: [-7.0, 110.0],
         zoom: 7,
-        zoomControl: true
+        zoomControl: true,
+        preferCanvas: true
       });
 
       const satelliteLayer = L.tileLayer(
@@ -1705,6 +1894,25 @@
 
       routeMarkersLayer = L.layerGroup().addTo(routeMap);
       searchPinLayer = L.layerGroup().addTo(routeMap);
+
+      // Klik kanan di mana saja pada peta -> Buka Google Maps / Street View
+      routeMap.on('contextmenu', (e) => {
+        const lat = e.latlng.lat;
+        const lng = e.latlng.lng;
+        const gmaps = `https://www.google.com/maps?q=${lat},${lng}`;
+        const sv = `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${lat},${lng}`;
+        L.popup()
+          .setLatLng(e.latlng)
+          .setContent(`
+            <div style="min-width:190px;">
+              <strong>Titik Pilihan</strong><br/>
+              <span>${lat.toFixed(6)}, ${lng.toFixed(6)}</span><br/>
+              <a href="${gmaps}" target="_blank" rel="noopener">Google Maps ↗</a> ·
+              <a href="${sv}" target="_blank" rel="noopener">Street View ↗</a>
+            </div>
+          `)
+          .openOn(routeMap);
+      });
     }
 
     function setSelectOptions(selectEl, defaultLabel, values, keepValue) {
@@ -1787,7 +1995,7 @@
             <span>RIT: <strong>${escapeHtml(c.rute || '-')}</strong> (${escapeHtml(c.rit_name || '-')})</span><br/>
             <span>Alamat: ${escapeHtml(c.alamat || '-')}</span><br/>
             <span>Koordinat: ${lat.toFixed(6)}, ${lng.toFixed(6)}</span><br/>
-            <a href="${gmapsUrl}" target="_blank" rel="noopener">Buka di Google Maps ↗</a>
+            <a href="${gmapsUrl}" target="_blank" rel="noopener">Google Maps ↗</a> · <a href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${lat},${lng}" target="_blank" rel="noopener">Street View ↗</a>
           </div>
         `);
         marker.addTo(routeMarkersLayer);
@@ -1836,7 +2044,7 @@
         }).bindPopup(
           `<strong>Koordinat Pencarian</strong>${coord.swapped ? ' <em>(lng, lat dibalik otomatis)</em>' : ''}<br/>` +
           `${coord.lat.toFixed(6)}, ${coord.lng.toFixed(6)}<br/>` +
-          `<a href="${gmaps}" target="_blank" rel="noopener">Buka di Google Maps ↗</a>`
+          `<a href="${gmaps}" target="_blank" rel="noopener">Google Maps ↗</a> · <a href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${coord.lat},${coord.lng}" target="_blank" rel="noopener">Street View ↗</a>`
         ).addTo(searchPinLayer).openPopup();
         routeMap.setView([coord.lat, coord.lng], 15);
         return;
@@ -1856,7 +2064,7 @@
         if (c.latitude === null || c.longitude === null || !Number.isFinite(lat) || !Number.isFinite(lng)) return;
         L.circleMarker([lat, lng], {
           radius: 10, fillColor: '#facc15', color: '#0f172a', weight: 2.5, fillOpacity: 0.95
-        }).bindPopup(`<strong>${escapeHtml(c.nama_toko || c.toko || '-')}</strong><br/>Kode: ${escapeHtml(c.kode || '-')} · RIT: ${escapeHtml(c.rute || '-')}`).addTo(searchPinLayer);
+        }).bindPopup(`<strong>${escapeHtml(c.nama_toko || c.toko || '-')}</strong><br/>Kode: ${escapeHtml(c.kode || '-')} · RIT: ${escapeHtml(c.rute || '-')}<br/><a href="https://www.google.com/maps?q=${lat},${lng}" target="_blank" rel="noopener">Google Maps ↗</a> · <a href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${lat},${lng}" target="_blank" rel="noopener">Street View ↗</a>`).addTo(searchPinLayer);
         pts.push([lat, lng]);
       });
 
@@ -1885,7 +2093,7 @@
           }).bindPopup(
             `<strong>${escapeHtml(item.display_name || q)}</strong><br/>` +
             `${lat.toFixed(6)}, ${lng.toFixed(6)}<br/>` +
-            `<a href="${gmaps}" target="_blank" rel="noopener">Buka di Google Maps ↗</a>`
+            `<a href="${gmaps}" target="_blank" rel="noopener">Google Maps ↗</a> · <a href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${lat},${lng}" target="_blank" rel="noopener">Street View ↗</a>`
           ).addTo(searchPinLayer).openPopup();
           routeMap.setView([lat, lng], 15);
           showToast('Lokasi ditemukan.', 'ok');
@@ -1909,17 +2117,25 @@
         return;
       }
 
-      // Indeks kode toko -> customer
+      // Indeks kode toko -> customer dan rute (RIT) -> daftar customer
       const byKode = new Map();
+      const byRute = new Map();
       state.customers.forEach(c => {
         const k = String(c.kode || '').trim().toUpperCase();
         if (k) byKode.set(k, c);
+        const r = String(c.rute || '').trim().toUpperCase();
+        if (r) {
+          if (!byRute.has(r)) byRute.set(r, []);
+          byRute.get(r).push(c);
+        }
       });
 
       const pts = [];
       const notFound = [];
       let coordHits = 0;
       let kodeHits = 0;
+      let ritHits = 0;
+      let ritStoreHits = 0;
 
       lines.forEach((line, idx) => {
         const num = idx + 1;
@@ -1931,14 +2147,15 @@
           }).bindPopup(
             `<strong>#${num} · Koordinat List</strong>${coord.swapped ? ' <em>(lng, lat dibalik)</em>' : ''}<br/>` +
             `${coord.lat.toFixed(6)}, ${coord.lng.toFixed(6)}<br/>` +
-            `<a href="${gmaps}" target="_blank" rel="noopener">Buka di Google Maps ↗</a>`
+            `<a href="${gmaps}" target="_blank" rel="noopener">Google Maps ↗</a> · <a href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${coord.lat},${coord.lng}" target="_blank" rel="noopener">Street View ↗</a>`
           ).addTo(searchPinLayer);
           pts.push([coord.lat, coord.lng]);
           coordHits++;
           return;
         }
 
-        const cust = byKode.get(line.toUpperCase());
+        const upper = line.toUpperCase();
+        const cust = byKode.get(upper);
         if (cust) {
           const lat = Number(cust.latitude);
           const lng = Number(cust.longitude);
@@ -1951,22 +2168,52 @@
               `Kode: <strong>${escapeHtml(cust.kode || '-')}</strong><br/>` +
               `LOG: ${escapeHtml(cust.logteam || '-')} · JWK: ${escapeHtml(cust.grup || '-')} · RIT: ${escapeHtml(cust.rute || '-')}<br/>` +
               `${lat.toFixed(6)}, ${lng.toFixed(6)}<br/>` +
-              `<a href="${gmaps}" target="_blank" rel="noopener">Buka di Google Maps ↗</a>`
+              `<a href="${gmaps}" target="_blank" rel="noopener">Google Maps ↗</a> · <a href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${lat},${lng}" target="_blank" rel="noopener">Street View ↗</a>`
             ).addTo(searchPinLayer);
             pts.push([lat, lng]);
             kodeHits++;
           } else {
             notFound.push(`${line} (tanpa koordinat)`);
           }
-        } else {
-          notFound.push(line);
+          return;
         }
+
+        // Cek berdasarkan list RIT / Rute
+        const ritCusts = byRute.get(upper);
+        if (ritCusts && ritCusts.length > 0) {
+          const ritColor = PALETTE[hashString(upper) % PALETTE.length];
+          let addedForRit = 0;
+          ritCusts.forEach(rc => {
+            const lat = Number(rc.latitude);
+            const lng = Number(rc.longitude);
+            if (rc.latitude === null || rc.longitude === null || rc.latitude === '' || rc.longitude === '') return;
+            if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+            const gmaps = `https://www.google.com/maps?q=${lat},${lng}`;
+            L.circleMarker([lat, lng], {
+              radius: 10, fillColor: ritColor, color: '#0f172a', weight: 2.5, fillOpacity: 0.96
+            }).bindPopup(
+              `<strong>RIT ${escapeHtml(rc.rute || upper)}</strong><br/>` +
+              `<strong>${escapeHtml(rc.nama_toko || rc.toko || rc.kode || '-')}</strong><br/>` +
+              `Kode: <strong>${escapeHtml(rc.kode || '-')}</strong> · LOG: ${escapeHtml(rc.logteam || '-')} · JWK: ${escapeHtml(rc.grup || '-')}<br/>` +
+              `${lat.toFixed(6)}, ${lng.toFixed(6)}<br/>` +
+              `<a href="${gmaps}" target="_blank" rel="noopener">Google Maps ↗</a> · <a href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${lat},${lng}" target="_blank" rel="noopener">Street View ↗</a>`
+            ).addTo(searchPinLayer);
+            pts.push([lat, lng]);
+            addedForRit++;
+            ritStoreHits++;
+          });
+          if (addedForRit > 0) ritHits++;
+          else notFound.push(`${line} (tanpa koordinat)`);
+          return;
+        }
+
+        notFound.push(line);
       });
 
       const resEl = $('searchListResult');
       resEl.classList.remove('hidden');
       resEl.innerHTML =
-        `<div>Ditemukan: <strong>${pts.length} titik</strong> (${coordHits} koordinat, ${kodeHits} kode toko) dari ${lines.length} baris.</div>` +
+        `<div>Ditemukan: <strong>${pts.length} titik</strong> (${coordHits} koordinat, ${kodeHits} kode toko, ${ritHits} RIT / ${ritStoreHits} toko) dari ${lines.length} baris.</div>` +
         (notFound.length ? `<div>Tidak ditemukan: <em>${escapeHtml(notFound.join(', '))}</em></div>` : '');
 
       if (pts.length === 1) {
@@ -1984,13 +2231,20 @@
     // 7. NAVIGASI & EVENT LISTENER
     // =====================================================
     function switchTab(tab) {
+      state.activeTab = tab;
       document.querySelectorAll('.nav-btn[data-tab]').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.tab === tab);
       });
       ['dashboard', 'custommer', 'sales', 'cost', 'route'].forEach(name => {
         $(`tab-${name}`).classList.toggle('hidden', name !== tab);
       });
-      if (tab === 'route') {
+      if (tab === 'custommer') {
+        renderTable('customers', CUSTOMER_FIELDS, $('theadCustommer'), $('tbodyCustommer'), $('searchCustommer').value, $('custCount'), $('pgCustommer'));
+      } else if (tab === 'sales') {
+        renderTable('sales', SALES_FIELDS, $('theadSales'), $('tbodySales'), $('searchSales').value, $('salesCount'), $('pgSales'));
+      } else if (tab === 'cost') {
+        renderCostTable();
+      } else if (tab === 'route') {
         initRouteMap();
         setTimeout(() => {
           if (routeMap) routeMap.invalidateSize();
@@ -2016,9 +2270,9 @@
     $('csvSalesBtn').addEventListener('click', () => openCsvModal('sales'));
     $('addCostBtn').addEventListener('click', () => openFormModal('costs'));
     $('csvCostBtn').addEventListener('click', () => openCsvModal('costs'));
-    $('searchCost').addEventListener('input', renderCostTable);
+    $('searchCost').addEventListener('input', debounce(() => { state.page.costs = 1; renderCostTable(); }));
     ['filterLogistik', 'filterJenis', 'filterArea', 'filterGroup'].forEach(id => {
-      $(id).addEventListener('change', renderCostTable);
+      $(id).addEventListener('change', () => { state.page.costs = 1; renderCostTable(); });
     });
     $('routeLog').addEventListener('change', () => updateRouteCascadingFilters('log'));
     $('routeJwk').addEventListener('change', () => updateRouteCascadingFilters('jwk'));
@@ -2057,9 +2311,32 @@
       $('filterGroup').value = '';
       renderCostTable();
     });
-    $('searchCustommer').addEventListener('input', renderAll);
-    $('searchSales').addEventListener('input', renderAll);
-    $('refreshAllBtn').addEventListener('click', loadAllData);
+    $('searchCustommer').addEventListener('input', debounce(() => {
+      state.page.customers = 1;
+      renderTable('customers', CUSTOMER_FIELDS, $('theadCustommer'), $('tbodyCustommer'), $('searchCustommer').value, $('custCount'), $('pgCustommer'));
+    }));
+    $('searchSales').addEventListener('input', debounce(() => {
+      state.page.sales = 1;
+      renderTable('sales', SALES_FIELDS, $('theadSales'), $('tbodySales'), $('searchSales').value, $('salesCount'), $('pgSales'));
+    }));
+        const THEME_KEY = 'route_planner_theme';
+    const SUN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+    const MOON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+
+    function applyTheme(theme) {
+      const isLight = theme === 'light';
+      document.body.setAttribute('data-theme', isLight ? 'light' : 'dark');
+      $('themeIcon').innerHTML = isLight ? MOON_SVG : SUN_SVG;
+      $('themeLabel').textContent = isLight ? 'Mode Dark' : 'Mode Light';
+      localStorage.setItem(THEME_KEY, isLight ? 'light' : 'dark');
+    }
+
+    $('brandHomeBtn').addEventListener('click', () => switchTab('dashboard'));
+    $('themeToggleBtn').addEventListener('click', () => {
+      const current = document.body.getAttribute('data-theme') || 'dark';
+      applyTheme(current === 'dark' ? 'light' : 'dark');
+    });
+    applyTheme(localStorage.getItem(THEME_KEY) || 'dark');
 
     $('closeFormModal').addEventListener('click', () => $('formModal').classList.remove('open'));
     $('cancelFormBtn').addEventListener('click', () => $('formModal').classList.remove('open'));
