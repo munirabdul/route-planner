@@ -363,9 +363,9 @@
     .route-panel {
       display: flex;
       flex-direction: column;
-      height: calc(100vh - 110px);
-      min-height: 540px;
-      padding: 16px;
+      height: calc(100vh - 118px);
+      min-height: 420px;
+      padding: 14px 16px 10px;
     }
     .route-controls {
       display: grid;
@@ -444,18 +444,18 @@
     .radio-pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       background: var(--surface-2);
       border: 1px solid var(--border);
-      padding: 5px 11px;
+      padding: 4px 10px;
       border-radius: 999px;
       cursor: pointer;
       color: var(--text);
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       transition: 0.15s;
     }
     .radio-pill:hover { border-color: var(--primary); }
-    .radio-pill input { accent-color: var(--primary); cursor: pointer; }
+    .radio-pill input { width: 12px; height: 12px; accent-color: var(--primary); cursor: pointer; }
     .search-list-textarea {
       width: 100%;
       min-height: 200px;
@@ -473,30 +473,30 @@
     .single-rit-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.76rem;
-      margin-top: 8px;
+      font-size: 0.7rem;
+      margin-top: 6px;
       border: 1px solid var(--border);
       border-radius: 10px;
       overflow: hidden;
     }
     .single-rit-table th {
-      width: 42%;
+      width: 40%;
       background: var(--surface-2);
       color: var(--text);
       text-align: left;
-      padding: 4.5px 11px;
+      padding: 3px 9px;
       border-bottom: 1px solid var(--border);
       font-weight: 600;
-      line-height: 1.3;
+      line-height: 1.24;
     }
     .single-rit-table td {
       background: var(--bg);
       color: var(--heading);
-      padding: 4.5px 11px;
+      padding: 3px 9px;
       border-bottom: 1px solid var(--border);
       font-weight: 600;
       text-align: center;
-      line-height: 1.3;
+      line-height: 1.24;
     }
     .single-rit-table tr:last-child th,
     .single-rit-table tr:last-child td { border-bottom: none; }
@@ -509,6 +509,321 @@
     }
     .single-rit-table td.val-over { color: #f87171; }
     .single-rit-table td.val-ok { color: #4ade80; }
+    .modal.modal-sr-expanded { max-width: 920px !important; width: 96vw; }
+    .sr-detail-wrap {
+      margin-top: 12px;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      display: none;
+    }
+    .sr-detail-wrap.open { display: block; }
+    .sr-detail-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .sr-detail-scroll {
+      max-height: 290px;
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .sr-detail-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.7rem;
+    }
+    .sr-detail-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #14532d;
+      color: #f0fdf4;
+      padding: 6px 8px;
+      text-align: center;
+      font-weight: 600;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .sr-detail-table tbody td {
+      padding: 5px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .sr-detail-table tbody td.td-left { text-align: left; }
+    .sr-detail-table tbody tr:nth-child(even) { background: rgba(255,255,255,0.03); }
+    body.light-theme .sr-detail-table tbody tr:nth-child(even) { background: rgba(0,0,0,0.03); }
+    .sr-detail-table tbody td.ch-mm { color: inherit; }
+    .sr-detail-table tbody td.ch-mti { color: #f87171; font-weight: 700; }
+    .sr-detail-table tbody td.ch-gt { color: #4ade80; font-weight: 700; }
+    body.light-theme .sr-detail-table tbody td.ch-mti { color: #dc2626; }
+    body.light-theme .sr-detail-table tbody td.ch-gt { color: #16a34a; }
+    .sr-detail-table tbody td.so-high { color: #f87171; font-weight: 600; }
+    body.light-theme .sr-detail-table tbody td.so-high { color: #dc2626; }
+    .sr-detail-table tbody td.sr-est { color: #60a5fa; }
+    body.light-theme .sr-detail-table tbody td.sr-est { color: #2563eb; }
+    .leaflet-popup-content-wrapper { border-radius: 10px !important; }
+    .leaflet-popup-content { margin: 8px 10px !important; }
+    .rp-popup {
+      min-width: 185px;
+      max-width: 245px;
+      color: #09090b;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.6rem;
+      line-height: 1.24;
+      white-space: normal !important;
+    }
+    .rp-popup-title {
+      font-weight: 800;
+      font-size: 0.66rem;
+      text-align: center;
+      margin-bottom: 4px;
+      color: #09090b;
+      white-space: normal !important;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+    .rp-popup-tbl {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+      margin-bottom: 6px;
+      border: none !important;
+    }
+    .rp-popup-tbl tr,
+    .rp-popup-tbl td {
+      padding: 0.9px 1.5px !important;
+      vertical-align: top;
+      color: #111827;
+      border: none !important;
+      background: transparent !important;
+      font-size: 0.6rem;
+      line-height: 1.24;
+    }
+    .rp-popup-tbl td.k {
+      width: 64px;
+      font-weight: 600;
+      white-space: nowrap !important;
+    }
+    .rp-popup-tbl td.sep {
+      width: 7px;
+      text-align: center;
+      white-space: nowrap !important;
+    }
+    .rp-popup-tbl td.v {
+      font-weight: 500;
+      white-space: normal !important;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+    .rp-popup-tbl td.v-red {
+      color: #dc2626;
+      font-weight: 700;
+    }
+    .rp-popup-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      flex-wrap: nowrap;
+    }
+    .rp-pill {
+      display: inline-block;
+      background: #facc15;
+      color: #09090b !important;
+      text-decoration: none !important;
+      font-weight: 700;
+      font-size: 0.56rem;
+      padding: 3px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+      line-height: 1.1;
+    }
+    .rp-pill:hover { background: #eab308; }
+    #toggleNavModeBtn,
+    #toggleFullscreenBtn {
+      font-weight: 400;
+      height: 28px;
+      padding: 0 11px;
+      font-size: 0.8rem;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      box-sizing: border-box;
+    }
+    .depo-ctrl {
+      position: relative;
+      display: inline-flex;
+      align-items: stretch;
+      height: 28px;
+      box-sizing: border-box;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      overflow: visible;
+    }
+    .depo-ctrl.active {
+      border-color: var(--primary);
+    }
+    .depo-main-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 10px;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 400;
+      cursor: pointer;
+      border-radius: 9px 0 0 9px;
+      white-space: nowrap;
+    }
+    .depo-main-btn:hover { background: var(--surface-3); }
+    .depo-radio-dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.4);
+      background: #ffffff;
+      display: inline-block;
+      position: relative;
+      flex-shrink: 0;
+      transition: 0.15s;
+    }
+    body.light-theme .depo-radio-dot {
+      border-color: rgba(0,0,0,0.35);
+    }
+    .depo-ctrl.active .depo-radio-dot {
+      border: 1.5px solid var(--primary);
+      background: var(--primary);
+      box-shadow: inset 0 0 0 2.5px #18181b;
+    }
+    body.light-theme .depo-ctrl.active .depo-radio-dot {
+      box-shadow: inset 0 0 0 2.5px #ffffff;
+    }
+    .depo-divider {
+      width: 1px;
+      background: var(--border);
+      align-self: stretch;
+    }
+    .depo-arrow-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 8px;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      cursor: pointer;
+      border-radius: 0 9px 9px 0;
+    }
+    .depo-arrow-btn:hover { background: var(--surface-3); }
+    .depo-dropdown {
+      display: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      width: max-content;
+      min-width: 220px;
+      max-width: min(520px, 90vw);
+      max-height: 280px;
+      overflow-y: auto;
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 14px 32px rgba(0,0,0,0.45);
+      z-index: 950;
+      padding: 5px;
+    }
+    .depo-dropdown.open { display: block; }
+    .depo-dd-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-align: left;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.78rem;
+      padding: 7px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .depo-dd-item:hover { background: var(--surface-2); }
+    .depo-dd-empty {
+      padding: 7px 10px;
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+    .depo-dd-sep {
+      height: 1px;
+      background: var(--border);
+      margin: 4px 2px;
+    }
+    .depo-dd-add {
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .depo-form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .depo-form-grid .span-2 { grid-column: span 2; }
+    .depo-field label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+    .depo-field input {
+      width: 100%;
+      height: 33px;
+      padding: 0 10px;
+      font-size: 0.78rem;
+    }
+    .depo-table-wrap {
+      max-height: 240px;
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-top: 10px;
+    }
+    .depo-list-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.72rem;
+    }
+    .depo-list-table th {
+      position: sticky;
+      top: 0;
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 6px 8px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .depo-list-table td {
+      padding: 5px 8px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+      vertical-align: middle;
+    }
     .ms-wrap { position: relative; }
     .ms-btn {
       width: 100%;
@@ -730,15 +1045,18 @@
       align-items: center;
     }
     #routeMap {
-      flex: 1;
+      flex: 1 1 0;
       width: 100%;
-      min-height: 400px;
+      min-height: 0;
       border-radius: 12px;
       border: 1px solid var(--border);
       background: #0b192c;
       z-index: 1;
     }
     .route-status-bar {
+      flex-shrink: 0;
+      padding-top: 8px;
+      margin-top: 0 !important;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -1179,6 +1497,16 @@
             <div class="kpi-val" id="kpiAddRit">0</div>
             <div class="kpi-sub" id="kpiAddRitSub">Distinct count RUTE (Additional)</div>
           </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Add YI-Outlet</div>
+            <div class="kpi-val" id="kpiAddYiOutlet">0</div>
+            <div class="kpi-sub" id="kpiAddYiOutletSub">Baris dari kolom ADDITIONAL</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Add YI-Depo</div>
+            <div class="kpi-val" id="kpiAddYiDepo">0</div>
+            <div class="kpi-sub" id="kpiAddYiDepoSub">Baris dari kolom ADDITIONAL</div>
+          </div>
         </div>
       </section>
 
@@ -1191,8 +1519,8 @@
           </div>
           <div class="toolbar">
             <input type="search" class="search-input" id="searchCustommer" placeholder="Cari kode, nama toko, area..." />
-            <button class="btn btn-success" id="csvCustommerBtn" type="button">↑ Upload CSV</button>
-            <button class="btn btn-primary" id="addCustommerBtn" type="button">+ Tambah</button>
+            <button class="btn btn-success" id="csvCustommerBtn" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Upload CSV</button>
+            <button class="btn btn-primary" id="addCustommerBtn" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px;"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Tambah</button>
           </div>
         </div>
         <div class="table-wrap">
@@ -1213,8 +1541,8 @@
           </div>
           <div class="toolbar">
             <input type="search" class="search-input" id="searchSales" placeholder="Cari order, customer, produk..." />
-            <button class="btn btn-success" id="csvSalesBtn" type="button">↑ Upload CSV</button>
-            <button class="btn btn-primary" id="addSalesBtn" type="button">+ Tambah</button>
+            <button class="btn btn-success" id="csvSalesBtn" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Upload CSV</button>
+            <button class="btn btn-primary" id="addSalesBtn" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px;"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Tambah</button>
           </div>
         </div>
         <div class="table-wrap">
@@ -1235,30 +1563,8 @@
           </div>
           <div class="toolbar">
             <input type="search" class="search-input" id="searchCost" placeholder="Cari rute, nama rute, invoice..." />
-            <button class="btn btn-success" id="csvCostBtn" type="button">↑ Upload CSV</button>
-            <button class="btn btn-primary" id="addCostBtn" type="button">+ Tambah</button>
-          </div>
-        </div>
-
-        <div class="filter-bar">
-          <div class="filter-group">
-            <label for="filterLogistik">LOGISTIK</label>
-            <select class="filter-select" id="filterLogistik"><option value="">Semua Logistik</option></select>
-          </div>
-          <div class="filter-group">
-            <label for="filterJenis">JENIS</label>
-            <select class="filter-select" id="filterJenis"><option value="">Semua Jenis</option></select>
-          </div>
-          <div class="filter-group">
-            <label for="filterArea">AREA</label>
-            <select class="filter-select" id="filterArea"><option value="">Semua Area</option></select>
-          </div>
-          <div class="filter-group">
-            <label for="filterGroup">GROUP</label>
-            <select class="filter-select" id="filterGroup"><option value="">Semua Group</option></select>
-          </div>
-          <div>
-            <button class="btn" id="resetCostFiltersBtn" type="button" style="width:100%; justify-content:center;">Reset Filter</button>
+            <button class="btn btn-success" id="csvCostBtn" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Upload CSV</button>
+            <button class="btn btn-primary" id="addCostBtn" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px;"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Tambah</button>
           </div>
         </div>
 
@@ -1288,7 +1594,7 @@
           </div>
           <div class="toolbar">
             <input type="search" class="search-input" id="searchArmada" placeholder="Cari tipe unit..." />
-            <button class="btn btn-primary" id="addArmadaBtn" type="button">+ Tambah Tipe</button>
+            <button class="btn btn-primary" id="addArmadaBtn" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px;"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Tambah Tipe</button>
           </div>
         </div>
         <div class="table-wrap">
@@ -1340,7 +1646,7 @@
           </div>
           <div class="filter-group">
             <div class="ms-wrap" id="msRit">
-              <button type="button" class="ms-btn" id="msRitBtn"><span class="ms-tag">BY RIT</span><span class="ms-text">Semua Rit</span><span class="ms-caret"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button>
+              <button type="button" class="ms-btn" id="msRitBtn"><span class="ms-tag">BY RIT</span><span class="ms-text">Semua RIT</span><span class="ms-caret"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button>
               <div class="ms-menu" id="msRitMenu">
                 <input type="search" class="ms-search" id="msRitSearch" placeholder="Cari RIT..." />
                 <div class="ms-actions">
@@ -1379,6 +1685,17 @@
           <label class="radio-pill"><input type="radio" name="routeColorMode" value="rute" /> RIT</label>
           <div class="color-mode-actions">
             <button class="btn btn-sm" id="toggleNavModeBtn" type="button" title="Aktifkan mode klik titik untuk hitung jalur & estimasi">Mode Navigasi</button>
+            <div class="depo-ctrl" id="depoCtrl">
+              <button class="depo-main-btn" id="toggleDepoPinsBtn" type="button" title="Tampilkan / sembunyikan pin Depo di peta">
+                <span class="depo-radio-dot"></span>
+                <span>Depo</span>
+              </button>
+              <span class="depo-divider"></span>
+              <button class="depo-arrow-btn" id="depoMenuToggleBtn" type="button" aria-label="Pilih atau tambah depo">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+              <div class="depo-dropdown" id="depoDropdownMenu"></div>
+            </div>
             <button class="btn btn-sm" id="toggleFullscreenBtn" type="button" title="Layar penuh peta (tekan Esc untuk keluar)">
               <svg id="fsIcon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;">
                 <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
@@ -1527,11 +1844,11 @@
 
   <!-- MODAL: SINGLE RIT DETAIL -->
   <div class="modal-backdrop" id="singleRitModal">
-    <div class="modal modal-sm" style="max-width:560px;">
-      <div class="modal-header" style="padding:12px 18px;">
-        <h2>Single Rit — Analisis Rute</h2>
+    <div class="modal modal-sm" id="singleRitModalBox" style="max-width:560px;">
+      <div class="modal-header" style="padding:9px 16px;">
+        <h2 style="font-size:0.96rem;">Single Rit — Analisis Rute</h2>
       </div>
-      <div class="modal-body" style="padding:12px 18px;">
+      <div class="modal-body" style="padding:9px 16px;">
         <div class="sr-search-row">
           <input class="search-input" id="singleRitInput" list="singleRitDatalist" style="flex:1; min-width:0;" placeholder="Ketik kode RIT, contoh: E2AD103" />
           <datalist id="singleRitDatalist"></datalist>
@@ -1540,10 +1857,99 @@
         <div id="singleRitResult" style="margin-top:8px;">
           <p class="page-sub" style="margin-top:12px;">Masukan kode rit untuk ringkasan.</p>
         </div>
+        <div class="sr-detail-wrap" id="singleRitDetailWrap">
+          <div class="sr-detail-toolbar">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <label for="singleRitChannelFilter" style="font-size:0.78rem; font-weight:600; color:var(--muted);">Channel:</label>
+              <select class="select-input" id="singleRitChannelFilter" style="height:30px; padding:0 8px; font-size:0.76rem; min-width:130px;">
+                <option value="">Semua Channel</option>
+                <option value="MM">MM</option>
+                <option value="MTI">MTI</option>
+                <option value="GT">GT</option>
+              </select>
+            </div>
+            <span id="singleRitDetailCount" style="font-size:0.76rem; color:var(--muted);"></span>
+          </div>
+          <div class="sr-detail-scroll">
+            <table class="sr-detail-table">
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>Kode</th>
+                  <th>Nama Toko</th>
+                  <th>Toko</th>
+                  <th>Channel</th>
+                  <th>MAX SO</th>
+                  <th>Estimator</th>
+                </tr>
+              </thead>
+              <tbody id="singleRitDetailBody"></tbody>
+            </table>
+          </div>
+        </div>
       </div>
       <div class="modal-footer">
-        <button class="btn btn-success" id="showSingleRitMapBtn" type="button" style="margin-right:auto;" disabled>Tampilkan di Peta</button>
+        <div style="display:flex; align-items:center; gap:8px; margin-right:auto;">
+          <button class="btn btn-success" id="showSingleRitMapBtn" type="button" disabled>Tampilkan di Peta</button>
+          <button class="btn" id="toggleSingleRitDetailBtn" type="button" disabled>Detail Toko</button>
+        </div>
         <button class="btn" id="closeSingleRitFooterBtn" type="button">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: KELOLA DEPO -->
+  <div class="modal-backdrop" id="depoModal">
+    <div class="modal" style="max-width:760px; width:95vw;">
+      <div class="modal-header" style="padding:10px 18px;">
+        <h2 style="font-size:0.98rem;">Kelola Data Depo</h2>
+      </div>
+      <div class="modal-body" style="padding:12px 18px;">
+        <div id="depoStorageNote" style="font-size:0.72rem; color:var(--muted); margin-bottom:8px;"></div>
+        <div class="depo-form-grid">
+          <div class="depo-field">
+            <label for="depoKodeInput">Kode Depo *</label>
+            <input class="search-input" id="depoKodeInput" placeholder="Contoh: DP-BDG" />
+          </div>
+          <div class="depo-field">
+            <label for="depoNamaInput">Nama *</label>
+            <input class="search-input" id="depoNamaInput" placeholder="Contoh: DEPO BANDUNG" />
+          </div>
+          <div class="depo-field span-2">
+            <label for="depoAlamatInput">Alamat</label>
+            <input class="search-input" id="depoAlamatInput" placeholder="Alamat lengkap depo" />
+          </div>
+          <div class="depo-field">
+            <label for="depoLatInput">Latitude *</label>
+            <input class="search-input" id="depoLatInput" placeholder="Contoh: -6.917464" />
+          </div>
+          <div class="depo-field">
+            <label for="depoLngInput">Longitude *</label>
+            <input class="search-input" id="depoLngInput" placeholder="Contoh: 107.619123" />
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <button class="btn btn-primary btn-sm" id="saveDepoBtn" type="button">Simpan Depo</button>
+          <button class="btn btn-sm hidden" id="cancelEditDepoBtn" type="button">Batal Edit</button>
+        </div>
+        <div class="depo-table-wrap">
+          <table class="depo-list-table">
+            <thead>
+              <tr>
+                <th>Kode Depo</th>
+                <th>Nama</th>
+                <th>Alamat</th>
+                <th>Latitude</th>
+                <th>Longitude</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="depoListTbody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" id="closeDepoModalBtn" type="button">Tutup</button>
       </div>
     </div>
   </div>
@@ -1576,7 +1982,9 @@
       { key: 'new_kode_dc', label: 'New Kode DC', type: 'text' },
       { key: 'latitude', label: 'Latitude', type: 'number', decimalComma: true, nullable: true, aliases: ['Lat'] },
       { key: 'longitude', label: 'Longitude', type: 'number', decimalComma: true, nullable: true, aliases: ['Lng', 'Lon', 'Long'] },
-      { key: 'channel', label: 'Channel', type: 'text', aliases: ['CHANNEL', 'Ch'] }
+      { key: 'channel', label: 'Channel', type: 'text', aliases: ['CHANNEL', 'Ch'] },
+      { key: 'estimator', label: 'Estimator', type: 'text', aliases: ['ESTIMATOR'] },
+      { key: 'depo', label: 'Depo', type: 'text', aliases: ['DEPO'] }
     ];
 
     const SALES_FIELDS = [
@@ -1602,7 +2010,8 @@
       { key: 'area', label: 'AREA', type: 'text' },
       { key: 'group_name', label: 'GROUP', type: 'text', aliases: ['Group'] },
       { key: 'jumlah_toko', label: 'Jumlah Toko', type: 'number' },
-      { key: 'invoice', label: 'INVOICE', type: 'text' }
+      { key: 'invoice', label: 'INVOICE', type: 'text' },
+      { key: 'additional', label: 'ADDITIONAL', type: 'text', aliases: ['ADDITIONAL', 'Additional', 'ADD'] }
     ];
 
 
@@ -1637,6 +2046,9 @@
       costs: [],
       armada: [...DEFAULT_ARMADA],
       armadaUsingFallback: true,
+      depos: [],
+      depoUsingFallback: true,
+      editingDepoId: null,
       activeTable: null,
       editingId: null,
       csvTable: null,
@@ -1813,11 +2225,12 @@
       }
       try {
         $('dashSyncText').textContent = 'Memuat seluruh data dari Supabase...';
-        const [custData, salesData, costData, armadaRes] = await Promise.all([
+        const [custData, salesData, costData, armadaRes, depoRes] = await Promise.all([
           fetchAllRows('customers'),
           fetchAllRows('sales'),
           fetchAllRows('costs'),
-          sb.from('armada').select('*').order('max_amount', { ascending: true })
+          sb.from('armada').select('*').order('max_amount', { ascending: true }),
+          sb.from('depos').select('*').order('kode_depo', { ascending: true })
         ]);
 
         state.customers = custData;
@@ -1830,6 +2243,15 @@
           state.armada = [...DEFAULT_ARMADA];
           state.armadaUsingFallback = true;
         }
+        if (!depoRes.error && Array.isArray(depoRes.data)) {
+          state.depos = depoRes.data;
+          state.depoUsingFallback = false;
+        } else {
+          state.depos = loadDeposFromLocal();
+          state.depoUsingFallback = true;
+        }
+        renderDepoDropdown();
+        if (depoPinsVisible) renderDepoMarkers();
         $('dashSyncText').textContent = `Data tersinkron dari Supabase (${new Date().toLocaleTimeString('id-ID')})`;
         renderAll();
       } catch (err) {
@@ -1842,7 +2264,6 @@
     // =====================================================
     function renderAll() {
       renderDashboard();
-      populateCostFilters();
       if (state.activeTab === 'custommer') {
         renderTable('customers', CUSTOMER_FIELDS, $('theadCustommer'), $('tbodyCustommer'), $('searchCustommer').value, $('custCount'), $('pgCustommer'));
       } else if (state.activeTab === 'sales') {
@@ -1907,17 +2328,9 @@
       const tbodyEl = $('tbodyCost');
       theadEl.innerHTML = `<tr><th>Aksi</th>${COST_FIELDS.map(f => `<th>${escapeHtml(f.label)}</th>`).join('')}</tr>`;
 
-      const fLog = $('filterLogistik').value;
-      const fJen = $('filterJenis').value;
-      const fArea = $('filterArea').value;
-      const fGrp = $('filterGroup').value;
       const q = ($('searchCost').value || '').trim().toLowerCase();
 
       const rows = state.costs.filter(r => {
-        if (fLog && (r.logistik || '').trim() !== fLog) return false;
-        if (fJen && (r.jenis || '').trim() !== fJen) return false;
-        if (fArea && (r.area || '').trim() !== fArea) return false;
-        if (fGrp && (r.group_name || '').trim() !== fGrp) return false;
         if (q && !COST_FIELDS.some(f => String(r[f.key] ?? '').toLowerCase().includes(q))) return false;
         return true;
       });
@@ -2016,6 +2429,17 @@
       const addRitSum = addRows.reduce((acc, r) => acc + Number(r.ritase || 0), 0);
       $('kpiAddRit').textContent = uniqueAddRutes.size.toLocaleString('id-ID');
       $('kpiAddRitSub').textContent = `Distinct count Additional · ${addRitSum.toLocaleString('id-ID')} total ritase`;
+
+      // Hitung add yi-outlet & add yi-depo dari kolom ADDITIONAL pada tabel costs
+      const normAdd = (v) => String(v || '').toLowerCase().replace(/\s+/g, ' ').trim();
+      const yiOutletRows = state.costs.filter(r => normAdd(r.additional) === 'add yi-outlet');
+      const yiDepoRows = state.costs.filter(r => normAdd(r.additional) === 'add yi-depo');
+      const yiOutletRit = yiOutletRows.reduce((acc, r) => acc + Number(r.ritase || 0), 0);
+      const yiDepoRit = yiDepoRows.reduce((acc, r) => acc + Number(r.ritase || 0), 0);
+      $('kpiAddYiOutlet').textContent = yiOutletRows.length.toLocaleString('id-ID');
+      $('kpiAddYiOutletSub').textContent = `${yiOutletRit.toLocaleString('id-ID')} total ritase`;
+      $('kpiAddYiDepo').textContent = yiDepoRows.length.toLocaleString('id-ID');
+      $('kpiAddYiDepoSub').textContent = `${yiDepoRit.toLocaleString('id-ID')} total ritase`;
     }
 
     function renderPaginationBar(el, tableName, totalRows, curPage, totalPages) {
@@ -2230,15 +2654,29 @@
             else unmatched.push(f.label);
           });
 
+          // Fungsi pembersih nilai CSV: hapus spasi berlebih & kosongkan error Excel (#N/A, #NAME?, #VALUE!, dll)
+          const cleanCsvValue = (val) => {
+            if (val === null || val === undefined) return '';
+            const s = String(val).replace(/\s+/g, ' ').trim();
+            if (!s) return '';
+            if (/^#(N\/A|NA|NAME\??|VALUE!?|REF!?|DIV\/0!?|NUM!?|NULL!?|CALC!?|SPILL!?|ERROR!?|GETTING_DATA|FIELD!?)$/i.test(s)) {
+              return '';
+            }
+            return s;
+          };
+
           // Konversi baris CSV ke object siap insert ke Supabase
+          let cleanedErrorCount = 0;
           state.csvRows = rawRows.map(raw => {
             const obj = {};
             fields.forEach(f => {
               const pair = matched.find(m => m.field.key === f.key);
-              const rawVal = pair ? raw[pair.csvHeader] : '';
-              if (f.type === 'number') obj[f.key] = (f.nullable && String(rawVal ?? '').trim() === '') ? null : parseNumber(rawVal, !!f.decimalComma);
+              const origVal = pair ? raw[pair.csvHeader] : '';
+              const rawVal = cleanCsvValue(origVal);
+              if (rawVal === '' && String(origVal ?? '').trim() !== '') cleanedErrorCount++;
+              if (f.type === 'number') obj[f.key] = (f.nullable && rawVal === '') ? null : parseNumber(rawVal, !!f.decimalComma);
               else if (f.type === 'date') obj[f.key] = parseDateISO(rawVal);
-              else obj[f.key] = rawVal === null || rawVal === undefined ? '' : String(rawVal).trim();
+              else obj[f.key] = rawVal;
             });
             return obj;
           });
@@ -2246,6 +2684,7 @@
           $('csvSummary').innerHTML = `
             <div><strong>${state.csvRows.length.toLocaleString('id-ID')} baris</strong> siap diupload dari file <code>${escapeHtml(file.name)}</code>.</div>
             <div>Kolom cocok: <strong>${matched.length} / ${fields.length}</strong>${unmatched.length ? ` · Tidak ditemukan di CSV: <em>${escapeHtml(unmatched.join(', '))}</em>` : ''}</div>
+            ${cleanedErrorCount > 0 ? `<div style="color:var(--warning); margin-top:2px;">Auto-cleaning: <strong>${cleanedErrorCount.toLocaleString('id-ID')}</strong> sel error Excel (#N/A, #NAME?, #VALUE!, dll.) dikosongkan & spasi dirapikan.</div>` : '<div style="color:var(--muted); margin-top:2px;">Auto-cleaning aktif: error Excel dikosongkan & spasi ganda/awal/akhir dirapikan.</div>'}
           `;
 
           $('csvPreviewHead').innerHTML = `<tr>${fields.map(f => `<th>${escapeHtml(f.label)}</th>`).join('')}</tr>`;
@@ -2310,6 +2749,8 @@
     let routeMarkersLayer = null;
     let searchSingleLayer = null;
     let searchListLayer = null;
+    let depoLayer = null;
+    let depoPinsVisible = false;
     let navPointsLayer = null;
     let navRouteLayer = null;
     let navModeActive = false;
@@ -2418,6 +2859,7 @@
       routeMarkersLayer = L.layerGroup().addTo(routeMap);
       searchSingleLayer = L.layerGroup().addTo(routeMap);
       searchListLayer = L.layerGroup().addTo(routeMap);
+      depoLayer = L.layerGroup().addTo(routeMap);
       navRouteLayer = L.layerGroup().addTo(routeMap);
       navPointsLayer = L.layerGroup().addTo(routeMap);
 
@@ -2529,7 +2971,7 @@
       // 3. RIT (kolom rute) menyesuaikan LOG + JWK terpilih
       const byLogJwk = byLog.filter(c => routeFilter.jwk.size === 0 || routeFilter.jwk.has(String(c.grup || '').trim()));
       const availRits = [...new Set(byLogJwk.map(c => String(c.rute || '').trim()).filter(Boolean))].sort();
-      renderMsDropdown('rit', 'Semua Rit', availRits, $('msRitSearch').value);
+      renderMsDropdown('rit', 'Semua RIT', availRits, $('msRitSearch').value);
 
       // Default CLEAN: hanya tampilkan titik saat user memilih filter (LOG / JWK / RIT)
       if (routeFilter.log.size === 0 && routeFilter.jwk.size === 0 && routeFilter.rit.size === 0) {
@@ -2570,18 +3012,7 @@
           fillOpacity: 0.92
         });
 
-        const gmapsUrl = `https://www.google.com/maps?q=${lat},${lng}`;
-        marker.bindPopup(`
-          <div style="min-width:210px;">
-            <strong>${escapeHtml(c.nama_toko || c.toko || '-')}</strong><br/>
-            <span>Kode: <strong>${escapeHtml(c.kode || '-')}</strong></span><br/>
-            <span>LOG: <strong>${escapeHtml(c.logteam || '-')}</strong> · JWK: <strong>${escapeHtml(c.grup || '-')}</strong></span><br/>
-            <span>RIT: <strong>${escapeHtml(c.rute || '-')}</strong> (${escapeHtml(c.rit_name || '-')})</span><br/>
-            <span>Alamat: ${escapeHtml(c.alamat || '-')}</span><br/>
-            <span>Koordinat: ${lat.toFixed(6)}, ${lng.toFixed(6)}</span><br/>
-            <a href="${gmapsUrl}" target="_blank" rel="noopener">Google Maps ↗</a> · <a href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${lat},${lng}" target="_blank" rel="noopener">Street View ↗</a> · <a href="#" onclick="event.preventDefault(); addNavStop(${lat}, ${lng}, ${JSON.stringify(c.nama_toko || c.kode || 'Titik').replace(/"/g, '&quot;')});">+ Rute</a>
-          </div>
-        `);
+        marker.bindPopup(() => buildCustomerPopupHtml(c, lat, lng), { maxWidth: 320 });
         marker.addTo(routeMarkersLayer);
         const legKey = colorMode === 'log'
           ? (String(c.logteam || '').trim() || 'Lainnya')
@@ -2795,16 +3226,9 @@
           const coords = getValidCustomerCoords(cust);
           if (coords) {
             const { lat, lng } = coords;
-            const gmaps = `https://www.google.com/maps?q=${lat},${lng}`;
             L.circleMarker([lat, lng], {
               radius: 11, fillColor: '#facc15', color: '#0f172a', weight: 2.5, fillOpacity: 0.98
-            }).bindPopup(
-              `<strong>#${num} · ${escapeHtml(cust.nama_toko || cust.toko || cust.kode)}</strong><br/>` +
-              `Kode: <strong>${escapeHtml(cust.kode || '-')}</strong><br/>` +
-              `LOG: ${escapeHtml(cust.logteam || '-')} · JWK: ${escapeHtml(cust.grup || '-')} · RIT: ${escapeHtml(cust.rute || '-')}<br/>` +
-              `${lat.toFixed(6)}, ${lng.toFixed(6)}<br/>` +
-              `<a href="${gmaps}" target="_blank" rel="noopener">Google Maps ↗</a> · <a href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${lat},${lng}" target="_blank" rel="noopener">Street View ↗</a>`
-            ).addTo(searchListLayer);
+            }).bindPopup(() => buildCustomerPopupHtml(cust, lat, lng), { maxWidth: 320 }).addTo(searchListLayer);
             pts.push([lat, lng]);
             kodeHits++;
           } else {
@@ -2822,16 +3246,9 @@
             const coords = getValidCustomerCoords(rc);
             if (!coords) return;
             const { lat, lng } = coords;
-            const gmaps = `https://www.google.com/maps?q=${lat},${lng}`;
             L.circleMarker([lat, lng], {
               radius: 10, fillColor: ritColor, color: '#0f172a', weight: 2.5, fillOpacity: 0.96
-            }).bindPopup(
-              `<strong>RIT ${escapeHtml(rc.rute || upper)}</strong><br/>` +
-              `<strong>${escapeHtml(rc.nama_toko || rc.toko || rc.kode || '-')}</strong><br/>` +
-              `Kode: <strong>${escapeHtml(rc.kode || '-')}</strong> · LOG: ${escapeHtml(rc.logteam || '-')} · JWK: ${escapeHtml(rc.grup || '-')}<br/>` +
-              `${lat.toFixed(6)}, ${lng.toFixed(6)}<br/>` +
-              `<a href="${gmaps}" target="_blank" rel="noopener">Google Maps ↗</a> · <a href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${lat},${lng}" target="_blank" rel="noopener">Street View ↗</a>`
-            ).addTo(searchListLayer);
+            }).bindPopup(() => buildCustomerPopupHtml(rc, lat, lng), { maxWidth: 320 }).addTo(searchListLayer);
             pts.push([lat, lng]);
             addedForRit++;
             ritStoreHits++;
@@ -3019,22 +3436,38 @@
       $('singleRitDatalist').innerHTML = rutes.map(r => `<option value="${escapeHtml(r)}"></option>`).join('');
     }
 
-    function openSingleRitModal() {
-      populateSingleRitDatalist();
-      $('singleRitModal').classList.add('open');
-      $('singleRitInput').focus();
+    let lastSingleRitCustRows = [];
+    let singleRitDetailOpen = false;
+
+    function getLatestSalesMonth() {
+      let latest = '';
+      for (const s of state.sales) {
+        const m = String(s.delivery_date || '').trim().match(/^(\d{4}-\d{2})/);
+        if (m && m[1] > latest) latest = m[1];
+      }
+      return latest;
     }
 
-    function runSingleRit() {
-      const code = ($('singleRitInput').value || '').trim().toUpperCase();
-      if (!code) {
-        showToast('Masukkan kode RIT terlebih dulu.', 'err');
-        return;
+    function getStoreMaxSo(kode, latestMonth) {
+      const k = String(kode || '').trim().toUpperCase();
+      if (!k) return 0;
+      const lm = latestMonth !== undefined ? latestMonth : getLatestSalesMonth();
+      let maxVal = 0;
+      for (const s of state.sales) {
+        if (String(s.outlet_id || '').trim().toUpperCase() !== k) continue;
+        if (lm) {
+          const dt = String(s.delivery_date || '').trim();
+          if (!dt.startsWith(lm)) continue;
+        }
+        const amt = Number(s.sum_total_amount || 0);
+        if (amt > maxVal) maxVal = amt;
       }
-      lastSingleRitCode = code;
+      return maxVal;
+    }
 
-      // 1. Data dari tabel customers
-      const custRows = state.customers.filter(c => String(c.rute || '').trim().toUpperCase() === code);
+    function getRitSummaryData(code) {
+      const uCode = String(code || '').trim().toUpperCase();
+      const custRows = state.customers.filter(c => String(c.rute || '').trim().toUpperCase() === uCode);
       const ruteName = (custRows.find(c => c.rit_name)?.rit_name || '').trim() || '-';
       let mm = 0, mti = 0, gt = 0;
       custRows.forEach(c => {
@@ -3045,8 +3478,7 @@
       });
       const totalToko = custRows.length;
 
-      // 2. Data dari tabel sales (group per delivery_date)
-      const salesRows = state.sales.filter(s => String(s.rit || '').trim().toUpperCase() === code);
+      const salesRows = state.sales.filter(s => String(s.rit || '').trim().toUpperCase() === uCode);
       const byDate = {};
       salesRows.forEach(s => {
         const dt = String(s.delivery_date || '').trim() || 'no-date';
@@ -3061,19 +3493,11 @@
       const minSO = dayStats.length ? Math.min(...dayStats.map(d => d.amount)) : 0;
       const avgSO = dayStats.length ? dayStats.reduce((a, d) => a + d.amount, 0) / dayStats.length : 0;
 
-      // 3. Data dari tabel costs (regular unit/depo + additional per bulan)
-      const exactCostMatches = state.costs.filter(co => String(co.rute || '').trim().toUpperCase() === code);
-      if (custRows.length === 0 && salesRows.length === 0 && exactCostMatches.length === 0) {
-        lastSingleRitCode = '';
-        $('singleRitResult').innerHTML = '<p class="page-sub" style="margin-top:12px; color:#f87171; font-weight:600;">Error: Kode tidak ada dalam daftar rit.</p>';
-        $('showSingleRitMapBtn').disabled = true;
-        return;
-      }
-      const costMatches = state.costs.filter(co => String(co.rute || '').trim().toUpperCase().includes(code));
+      const costMatches = state.costs.filter(co => String(co.rute || '').trim().toUpperCase().includes(uCode));
       const regCosts = costMatches.filter(co => !/addi?tional/i.test(String(co.jenis || '')));
       const addCosts = costMatches.filter(co => /addi?tional/i.test(String(co.jenis || '')));
+      const addRitCount = addCosts.reduce((acc, ac) => acc + Math.max(1, Number(ac.ritase || 1)), 0);
 
-      // Ambil Unit & Depo paling sering muncul
       const modeVal = (arr, key) => {
         const cnt = {};
         arr.forEach(x => {
@@ -3084,8 +3508,125 @@
         return sorted.length ? sorted[0][0] : '';
       };
 
-      const depo = modeVal(regCosts, 'jenis') || modeVal(custRows, 'dc') || modeVal(custRows, 'new_kode_dc') || '-';
+      const depo = modeVal(custRows, 'depo') || modeVal(regCosts, 'jenis') || modeVal(custRows, 'dc') || modeVal(custRows, 'new_kode_dc') || '-';
       const unit = modeVal(regCosts, 'tipe_unit') || modeVal(costMatches, 'tipe_unit') || '-';
+
+      return { custRows, ruteName, mm, mti, gt, totalToko, dayStats, maxJmlAktual, maxSO, minSO, avgSO, regCosts, addCosts, addRitCount, depo, unit };
+    }
+
+    function fmtNumDot(v) {
+      return v > 0 ? Math.round(v).toLocaleString('id-ID') : '-';
+    }
+
+    function buildCustomerPopupHtml(c, lat, lng) {
+      const latestMonth = getLatestSalesMonth();
+      const storeMaxSo = getStoreMaxSo(c.kode, latestMonth);
+      const ritCode = String(c.rute || '').trim().toUpperCase();
+      const rs = ritCode ? getRitSummaryData(ritCode) : { ruteName: '-', depo: '-', mm: 0, mti: 0, gt: 0, totalToko: 0, maxSO: 0, addRitCount: 0 };
+      const depoVal = String(c.depo || '').trim() || rs.depo || '-';
+      const titleName = String(c.nama_toko || c.toko || '-').trim();
+      const kodeLabel = String(c.kode || '-').trim();
+      const gmapsUrl = `https://www.google.com/maps?q=${lat},${lng}`;
+      const svUrl = `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${lat},${lng}`;
+      const stopName = JSON.stringify(c.nama_toko || c.kode || 'Titik').replace(/"/g, '&quot;');
+
+      return `
+        <div class="rp-popup">
+          <div class="rp-popup-title">${escapeHtml(titleName)} (${escapeHtml(kodeLabel)})</div>
+          <table class="rp-popup-tbl">
+            <tr><td class="k">TOKO</td><td class="sep">:</td><td class="v">${escapeHtml(c.toko || '-')}</td></tr>
+            <tr><td class="k">CHANNEL</td><td class="sep">:</td><td class="v">${escapeHtml(c.channel || '-')}</td></tr>
+            <tr><td class="k">SO MAX</td><td class="sep">:</td><td class="v">${fmtNumDot(storeMaxSo)}</td></tr>
+            <tr><td class="k">ESTIMATOR</td><td class="sep">:</td><td class="v">${escapeHtml(c.estimator || '-')}</td></tr>
+            <tr><td class="k">RIT</td><td class="sep">:</td><td class="v">${escapeHtml(c.rute || '-')}</td></tr>
+            <tr><td class="k">RIT NAME</td><td class="sep">:</td><td class="v">${escapeHtml(c.rit_name || rs.ruteName || '-')}</td></tr>
+            <tr><td class="k">DEPO</td><td class="sep">:</td><td class="v">${escapeHtml(depoVal)}</td></tr>
+            <tr><td class="k">MM</td><td class="sep">:</td><td class="v">${rs.mm.toLocaleString('id-ID')}</td></tr>
+            <tr><td class="k">MTI</td><td class="sep">:</td><td class="v">${rs.mti.toLocaleString('id-ID')}</td></tr>
+            <tr><td class="k">GT</td><td class="sep">:</td><td class="v">${rs.gt.toLocaleString('id-ID')}</td></tr>
+            <tr><td class="k">JML TOKO</td><td class="sep">:</td><td class="v">${rs.totalToko.toLocaleString('id-ID')}</td></tr>
+            <tr><td class="k">SO MAX RIT</td><td class="sep">:</td><td class="v">${fmtNumDot(rs.maxSO)}</td></tr>
+            <tr><td class="k">ADD RIT</td><td class="sep">:</td><td class="v ${rs.addRitCount > 0 ? 'v-red' : ''}">${rs.addRitCount.toLocaleString('id-ID')}</td></tr>
+          </table>
+          <div class="rp-popup-actions">
+            <a class="rp-pill" href="${gmapsUrl}" target="_blank" rel="noopener">Google Maps</a>
+            <a class="rp-pill" href="${svUrl}" target="_blank" rel="noopener">Street View</a>
+            <a class="rp-pill" href="#" onclick="event.preventDefault(); addNavStop(${lat}, ${lng}, ${stopName});">+ Rute</a>
+          </div>
+        </div>
+      `;
+    }
+
+    function setSingleRitDetailOpen(open) {
+      singleRitDetailOpen = !!open;
+      $('singleRitDetailWrap').classList.toggle('open', singleRitDetailOpen);
+      $('singleRitModalBox').classList.toggle('modal-sr-expanded', singleRitDetailOpen);
+      $('toggleSingleRitDetailBtn').textContent = singleRitDetailOpen ? 'Tutup Detail' : 'Detail Toko';
+      if (singleRitDetailOpen) renderSingleRitDetailTable();
+    }
+
+    function renderSingleRitDetailTable() {
+      const chFilter = ($('singleRitChannelFilter').value || '').trim().toUpperCase();
+      const latestMonth = getLatestSalesMonth();
+      const rows = lastSingleRitCustRows
+        .filter(c => !chFilter || String(c.channel || '').trim().toUpperCase() === chFilter)
+        .slice()
+        .sort((a, b) => String(a.kode || '').localeCompare(String(b.kode || '')));
+
+      $('singleRitDetailCount').textContent = `${rows.length.toLocaleString('id-ID')} toko` + (latestMonth ? ` · SO Max: ${latestMonth}` : '');
+      if (!rows.length) {
+        $('singleRitDetailBody').innerHTML = `<tr><td colspan="7" style="padding:14px; color:var(--muted);">Tidak ada toko pada filter channel ini.</td></tr>`;
+        return;
+      }
+
+      $('singleRitDetailBody').innerHTML = rows.map((c, idx) => {
+        const ch = String(c.channel || '').trim().toUpperCase();
+        const chClass = ch === 'MTI' ? 'ch-mti' : (ch === 'GT' ? 'ch-gt' : 'ch-mm');
+        const maxSo = getStoreMaxSo(c.kode, latestMonth);
+        const soClass = maxSo >= 1000000 ? 'so-high' : '';
+        return `
+          <tr>
+            <td>${idx + 1}</td>
+            <td>${escapeHtml(c.kode || '-')}</td>
+            <td class="td-left">${escapeHtml(c.nama_toko || '-')}</td>
+            <td>${escapeHtml(c.toko || '-')}</td>
+            <td class="${chClass}">${escapeHtml(ch || '-')}</td>
+            <td class="${soClass}">${maxSo > 0 ? Math.round(maxSo).toLocaleString('id-ID') : ''}</td>
+            <td class="sr-est">${escapeHtml(c.estimator || '-')}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openSingleRitModal() {
+      setSingleRitDetailOpen(false);
+      populateSingleRitDatalist();
+      $('singleRitModal').classList.add('open');
+      $('singleRitInput').focus();
+    }
+
+    function runSingleRit() {
+      const code = ($('singleRitInput').value || '').trim().toUpperCase();
+      if (!code) {
+        showToast('Masukkan kode RIT terlebih dulu.', 'err');
+        return;
+      }
+      lastSingleRitCode = code;
+
+      const rs = getRitSummaryData(code);
+      const { custRows, ruteName, mm, mti, gt, totalToko, dayStats, maxJmlAktual, maxSO, minSO, avgSO, addCosts, depo, unit } = rs;
+      const salesRows = state.sales.filter(s => String(s.rit || '').trim().toUpperCase() === code);
+      const exactCostMatches = state.costs.filter(co => String(co.rute || '').trim().toUpperCase() === code);
+      if (custRows.length === 0 && salesRows.length === 0 && exactCostMatches.length === 0) {
+        lastSingleRitCode = '';
+        lastSingleRitCustRows = [];
+        $('singleRitResult').innerHTML = '<p class="page-sub" style="margin-top:12px; color:#f87171; font-weight:600;">Error: Kode tidak ada dalam daftar rit.</p>';
+        $('showSingleRitMapBtn').disabled = true;
+        $('toggleSingleRitDetailBtn').disabled = true;
+        setSingleRitDetailOpen(false);
+        return;
+      }
+      lastSingleRitCustRows = custRows;
 
       // 4. Max Loading dari tabel armada berdasarkan Unit
       const armadaRow = state.armada.find(a => String(a.unit || '').trim().toUpperCase() === unit.toUpperCase());
@@ -3125,7 +3666,7 @@
           <tr><th>Depo</th><td>${escapeHtml(depo)}</td></tr>
           <tr><th>Unit</th><td>${escapeHtml(unit)}</td></tr>
           <tr><th>Max Loading</th><td>${maxLoading > 0 ? formatRupiah(maxLoading) : '-'}</td></tr>
-          <tr><th>Max SO</th><td>${dayStats.length ? formatRupiah(maxSO) : '-'}</td></tr>
+          <tr><th>Max SO</th><td class="${maxLoading > 0 && maxSO > maxLoading ? 'val-over' : ''}">${dayStats.length ? formatRupiah(maxSO) : '-'}</td></tr>
           <tr><th>Avg SO</th><td>${dayStats.length ? formatRupiah(Math.round(avgSO)) : '-'}</td></tr>
           <tr><th>Min SO</th><td>${dayStats.length ? formatRupiah(minSO) : '-'}</td></tr>
           <tr><th>Max Load %</th><td class="${maxLoadPct !== null && maxLoadPct > 100 ? 'val-over' : 'val-ok'}">${fmtPct(maxLoadPct)}</td></tr>
@@ -3134,6 +3675,11 @@
         </table>
       `;
       $('showSingleRitMapBtn').disabled = custRows.length === 0;
+      $('toggleSingleRitDetailBtn').disabled = custRows.length === 0;
+      if (singleRitDetailOpen) {
+        if (custRows.length === 0) setSingleRitDetailOpen(false);
+        else renderSingleRitDetailTable();
+      }
     }
 
     // =====================================================
@@ -3182,14 +3728,11 @@
     $('addCostBtn').addEventListener('click', () => openFormModal('costs'));
     $('csvCostBtn').addEventListener('click', () => openCsvModal('costs'));
     $('searchCost').addEventListener('input', debounce(() => { state.page.costs = 1; renderCostTable(); }));
-    ['filterLogistik', 'filterJenis', 'filterArea', 'filterGroup'].forEach(id => {
-      $(id).addEventListener('change', () => { state.page.costs = 1; renderCostTable(); });
-    });
     // Toggle multi-select dropdowns & close on outside click
     [
       ['msLogBtn', 'msLogMenu', 'msLogSearch', 'log', 'Semua LOG'],
       ['msJwkBtn', 'msJwkMenu', 'msJwkSearch', 'jwk', 'Semua JWK'],
-      ['msRitBtn', 'msRitMenu', 'msRitSearch', 'rit', 'Semua Rit']
+      ['msRitBtn', 'msRitMenu', 'msRitSearch', 'rit', 'Semua RIT']
     ].forEach(([btnId, menuId, searchId, kind, defLabel]) => {
       $(btnId).addEventListener('click', (e) => {
         e.stopPropagation();
@@ -3249,7 +3792,14 @@
     $('optRouteBtn').addEventListener('click', () => computeOsrmRoute(true));
     $('clearNavBtn').addEventListener('click', clearNavAll);
     $('openSingleRitBtn').addEventListener('click', openSingleRitModal);
-    $('closeSingleRitFooterBtn').addEventListener('click', () => $('singleRitModal').classList.remove('open'));
+    $('closeSingleRitFooterBtn').addEventListener('click', () => {
+      setSingleRitDetailOpen(false);
+      $('singleRitModal').classList.remove('open');
+    });
+    $('toggleSingleRitDetailBtn').addEventListener('click', () => setSingleRitDetailOpen(!singleRitDetailOpen));
+    $('singleRitChannelFilter').addEventListener('change', () => {
+      if (singleRitDetailOpen) renderSingleRitDetailTable();
+    });
     $('runSingleRitBtn').addEventListener('click', runSingleRit);
     $('singleRitInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') runSingleRit(); });
     $('showSingleRitMapBtn').addEventListener('click', () => {
@@ -3277,6 +3827,7 @@
       $('routeSearch').value = '';
       if (searchSingleLayer) searchSingleLayer.clearLayers();
       if (searchListLayer) searchListLayer.clearLayers();
+      setDepoPinsVisible(false);
       updateRouteCascadingFilters();
     });
 
@@ -3301,14 +3852,6 @@
       if ($('tab-route').classList.contains('map-fullscreen')) {
         setMapFullscreen(false);
       }
-    });
-    $('resetCostFiltersBtn').addEventListener('click', () => {
-      $('searchCost').value = '';
-      $('filterLogistik').value = '';
-      $('filterJenis').value = '';
-      $('filterArea').value = '';
-      $('filterGroup').value = '';
-      renderCostTable();
     });
     $('searchCustommer').addEventListener('input', debounce(() => {
       state.page.customers = 1;
@@ -3377,6 +3920,253 @@
 
     // Boot
     initSupabase();
+    // =====================================================
+    // DEPO MANAGEMENT & MAP PINS (SEGITIGA UNGU)
+    // =====================================================
+    const DEPO_STORAGE_KEY = 'route_planner_depos';
+    function loadDeposFromLocal() {
+      try {
+        const raw = localStorage.getItem(DEPO_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+    function saveDeposToLocal(list) {
+      try { localStorage.setItem(DEPO_STORAGE_KEY, JSON.stringify(list)); } catch {}
+    }
+
+    function getDepoTriangleIcon() {
+      return L.divIcon({
+        className: 'depo-tri-icon',
+        html: '<svg width="20" height="19" viewBox="0 0 20 19" xmlns="http://www.w3.org/2000/svg" style="display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,0.45));"><polygon points="10,1.5 18.5,17 1.5,17" fill="#9333ea" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/></svg>',
+        iconSize: [20, 19],
+        iconAnchor: [10, 17],
+        popupAnchor: [0, -16]
+      });
+    }
+
+    function buildDepoPopupHtml(d, lat, lng) {
+      const gmapsUrl = `https://www.google.com/maps?q=${lat},${lng}`;
+      const svUrl = `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${lat},${lng}`;
+      const stopName = JSON.stringify(d.nama || d.kode_depo || 'Depo').replace(/"/g, '&quot;');
+      return `
+        <div class="rp-popup">
+          <div class="rp-popup-title">${escapeHtml(d.nama || '-')} (${escapeHtml(d.kode_depo || '-')})</div>
+          <table class="rp-popup-tbl">
+            <tr><td class="k">KODE DEPO</td><td class="sep">:</td><td class="v">${escapeHtml(d.kode_depo || '-')}</td></tr>
+            <tr><td class="k">NAMA</td><td class="sep">:</td><td class="v">${escapeHtml(d.nama || '-')}</td></tr>
+            <tr><td class="k">ALAMAT</td><td class="sep">:</td><td class="v">${escapeHtml(d.alamat || '-')}</td></tr>
+            <tr><td class="k">KOORDINAT</td><td class="sep">:</td><td class="v">${lat.toFixed(6)}, ${lng.toFixed(6)}</td></tr>
+          </table>
+          <div class="rp-popup-actions">
+            <a class="rp-pill" href="${gmapsUrl}" target="_blank" rel="noopener">Google Maps</a>
+            <a class="rp-pill" href="${svUrl}" target="_blank" rel="noopener">Street View</a>
+            <a class="rp-pill" href="#" onclick="event.preventDefault(); addNavStop(${lat}, ${lng}, ${stopName});">+ Rute</a>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDepoMarkers(focusDepo = null) {
+      if (!depoLayer || !routeMap) return;
+      depoLayer.clearLayers();
+      if (!depoPinsVisible) return;
+      const pts = [];
+      let focusMarker = null;
+      state.depos.forEach(d => {
+        const lat = Number(d.latitude);
+        const lng = Number(d.longitude);
+        if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat === 0 || lng === 0) return;
+        const m = L.marker([lat, lng], { icon: getDepoTriangleIcon() })
+          .bindPopup(() => buildDepoPopupHtml(d, lat, lng), { maxWidth: 260 })
+          .addTo(depoLayer);
+        pts.push([lat, lng]);
+        if (focusDepo && String(d.id) === String(focusDepo.id)) {
+          focusMarker = { marker: m, lat, lng };
+        }
+      });
+      if (focusMarker) {
+        routeMap.setView([focusMarker.lat, focusMarker.lng], 14);
+        focusMarker.marker.openPopup();
+      } else if (pts.length > 0) {
+        routeMap.fitBounds(pts, { padding: [40, 40], maxZoom: 12 });
+      }
+    }
+
+    function setDepoPinsVisible(visible, focusDepo = null) {
+      depoPinsVisible = !!visible;
+      const ctrl = $('depoCtrl');
+      if (ctrl) ctrl.classList.toggle('active', depoPinsVisible);
+      renderDepoMarkers(focusDepo);
+    }
+
+    function renderDepoDropdown() {
+      const menu = $('depoDropdownMenu');
+      if (!menu) return;
+      const items = state.depos.length
+        ? state.depos.map(d => `
+            <button class="depo-dd-item" type="button" onclick="selectDepoFromDropdown('${escapeHtml(String(d.id))}')">
+              <svg width="11" height="10" viewBox="0 0 20 19" style="flex-shrink:0;"><polygon points="10,1.5 18.5,17 1.5,17" fill="#9333ea" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>
+              <span>${escapeHtml(d.kode_depo || '-')} · ${escapeHtml(d.nama || '-')}</span>
+            </button>
+          `).join('')
+        : `<div class="depo-dd-empty">Belum ada data depo.</div>`;
+      menu.innerHTML = `${items}<div class="depo-dd-sep"></div><button class="depo-dd-item depo-dd-add" type="button" onclick="openDepoModal()">+ TAMBAH DEPO</button>`;
+    }
+
+    window.selectDepoFromDropdown = (id) => {
+      $('depoDropdownMenu').classList.remove('open');
+      const d = state.depos.find(x => String(x.id) === String(id));
+      if (!d) return;
+      setDepoPinsVisible(true, d);
+    };
+
+    function renderDepoModalTable() {
+      const note = $('depoStorageNote');
+      note.textContent = state.depoUsingFallback
+        ? 'Mode lokal browser (jalankan SQL tabel public.depos di Supabase agar tersinkron ke semua perangkat).'
+        : 'Tersinkron ke tabel public.depos di Supabase.';
+      const tbody = $('depoListTbody');
+      if (!state.depos.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:12px; color:var(--muted);">Belum ada data depo.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = state.depos.map(d => `
+        <tr>
+          <td><strong>${escapeHtml(d.kode_depo || '-')}</strong></td>
+          <td>${escapeHtml(d.nama || '-')}</td>
+          <td>${escapeHtml(d.alamat || '-')}</td>
+          <td>${escapeHtml(d.latitude ?? '-')}</td>
+          <td>${escapeHtml(d.longitude ?? '-')}</td>
+          <td style="white-space:nowrap;">
+            <button class="btn btn-sm" type="button" onclick="editDepo('${escapeHtml(String(d.id))}')">Edit</button>
+            <button class="btn btn-sm btn-danger" type="button" onclick="deleteDepo('${escapeHtml(String(d.id))}')">Hapus</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function resetDepoForm() {
+      state.editingDepoId = null;
+      $('depoKodeInput').value = '';
+      $('depoNamaInput').value = '';
+      $('depoAlamatInput').value = '';
+      $('depoLatInput').value = '';
+      $('depoLngInput').value = '';
+      $('saveDepoBtn').textContent = 'Simpan Depo';
+      $('cancelEditDepoBtn').classList.add('hidden');
+    }
+
+    window.openDepoModal = () => {
+      $('depoDropdownMenu').classList.remove('open');
+      resetDepoForm();
+      renderDepoModalTable();
+      $('depoModal').classList.add('open');
+      $('depoKodeInput').focus();
+    };
+
+    window.editDepo = (id) => {
+      const d = state.depos.find(x => String(x.id) === String(id));
+      if (!d) return;
+      state.editingDepoId = d.id;
+      $('depoKodeInput').value = d.kode_depo || '';
+      $('depoNamaInput').value = d.nama || '';
+      $('depoAlamatInput').value = d.alamat || '';
+      $('depoLatInput').value = d.latitude ?? '';
+      $('depoLngInput').value = d.longitude ?? '';
+      $('saveDepoBtn').textContent = 'Update Depo';
+      $('cancelEditDepoBtn').classList.remove('hidden');
+      $('depoKodeInput').focus();
+    };
+
+    window.deleteDepo = async (id) => {
+      const d = state.depos.find(x => String(x.id) === String(id));
+      if (!d) return;
+      if (!confirm(`Hapus depo "${d.kode_depo} - ${d.nama}"?`)) return;
+      try {
+        if (!state.depoUsingFallback && sb) {
+          const { error } = await sb.from('depos').delete().eq('id', d.id);
+          if (error) throw error;
+        }
+        state.depos = state.depos.filter(x => String(x.id) !== String(id));
+        if (state.depoUsingFallback) saveDeposToLocal(state.depos);
+        if (String(state.editingDepoId) === String(id)) resetDepoForm();
+        renderDepoModalTable();
+        renderDepoDropdown();
+        if (depoPinsVisible) renderDepoMarkers();
+        showToast('Depo berhasil dihapus.', 'ok');
+      } catch (err) {
+        showToast('Gagal menghapus depo: ' + err.message, 'err');
+      }
+    };
+
+    $('toggleDepoPinsBtn').addEventListener('click', () => {
+      setDepoPinsVisible(!depoPinsVisible);
+    });
+    $('depoMenuToggleBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      renderDepoDropdown();
+      $('depoDropdownMenu').classList.toggle('open');
+    });
+    document.addEventListener('click', (e) => {
+      const ctrl = $('depoCtrl');
+      if (ctrl && !ctrl.contains(e.target)) {
+        $('depoDropdownMenu').classList.remove('open');
+      }
+    });
+    $('closeDepoModalBtn').addEventListener('click', () => $('depoModal').classList.remove('open'));
+    $('cancelEditDepoBtn').addEventListener('click', resetDepoForm);
+    $('saveDepoBtn').addEventListener('click', async () => {
+      const kode_depo = ($('depoKodeInput').value || '').trim().toUpperCase();
+      const nama = ($('depoNamaInput').value || '').trim();
+      const alamat = ($('depoAlamatInput').value || '').trim();
+      const lat = parseNumber($('depoLatInput').value, true);
+      const lng = parseNumber($('depoLngInput').value, true);
+      if (!kode_depo || !nama) {
+        showToast('Kode Depo dan Nama wajib diisi.', 'err');
+        return;
+      }
+      if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat === 0 || lng === 0 || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+        showToast('Latitude / Longitude tidak valid.', 'err');
+        return;
+      }
+      const payload = { kode_depo, nama, alamat, latitude: lat, longitude: lng };
+      try {
+        if (!state.depoUsingFallback && sb) {
+          if (state.editingDepoId) {
+            const { data, error } = await sb.from('depos').update(payload).eq('id', state.editingDepoId).select().single();
+            if (error) throw error;
+            state.depos = state.depos.map(x => String(x.id) === String(state.editingDepoId) ? data : x);
+          } else {
+            const { data, error } = await sb.from('depos').insert([payload]).select().single();
+            if (error) throw error;
+            state.depos.push(data);
+          }
+        } else {
+          if (state.editingDepoId) {
+            state.depos = state.depos.map(x => String(x.id) === String(state.editingDepoId) ? { ...x, ...payload } : x);
+          } else {
+            state.depos.push({ id: 'local_' + Date.now(), ...payload });
+          }
+          saveDeposToLocal(state.depos);
+        }
+        state.depos.sort((a, b) => String(a.kode_depo || '').localeCompare(String(b.kode_depo || '')));
+        resetDepoForm();
+        renderDepoModalTable();
+        renderDepoDropdown();
+        if (depoPinsVisible) renderDepoMarkers();
+        showToast('Data depo berhasil disimpan.', 'ok');
+      } catch (err) {
+        showToast('Gagal menyimpan depo: ' + err.message, 'err');
+      }
+    });
+
+    // Inisialisasi awal lokal sebelum Supabase selesai memuat
+    state.depos = loadDeposFromLocal();
+    renderDepoDropdown();
+
     loadAllData();
   </script>
 </body>
