@@ -510,6 +510,69 @@
     .single-rit-table td.val-over { color: #f87171; }
     .single-rit-table td.val-ok { color: #4ade80; }
     .modal.modal-sr-expanded { max-width: 920px !important; width: 96vw; }
+    .lr-log-pill {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px 14px;
+      flex-wrap: wrap;
+    }
+    .lr-log-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 34px;
+    }
+    .lr-log-item .k {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .lr-log-item .v {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--heading);
+    }
+    .lr-table-wrap {
+      max-height: 48vh;
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-top: 10px;
+    }
+    .lr-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.72rem;
+    }
+    .lr-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 7px 8px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      font-weight: 700;
+    }
+    .lr-table thead th.num, .lr-table tbody td.num { text-align: right; }
+    .lr-table tbody td {
+      padding: 5px 8px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .lr-table tbody tr:nth-child(even) { background: rgba(255,255,255,0.025); }
+    body.light-theme .lr-table tbody tr:nth-child(even) { background: rgba(0,0,0,0.025); }
+    .lr-table tbody td.val-over { color: #f87171; font-weight: 700; }
+    .lr-table tbody td.val-ok { color: #4ade80; font-weight: 700; }
+    body.light-theme .lr-table tbody td.val-over { color: #dc2626; }
+    body.light-theme .lr-table tbody td.val-ok { color: #16a34a; }
     .sr-detail-wrap {
       margin-top: 12px;
       border-top: 1px solid var(--border);
@@ -645,6 +708,245 @@
       line-height: 1.1;
     }
     .rp-pill:hover { background: #eab308; }
+    .dash-top-pills {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-left: auto;
+      flex-wrap: wrap;
+    }
+    .dash-yellow-pill {
+      background: #facc15;
+      color: #09090b;
+      border-radius: 12px;
+      padding: 8px 16px;
+      min-width: 132px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      box-shadow: 0 4px 16px rgba(250, 204, 21, 0.18);
+    }
+    .dash-yellow-pill .dyp-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #18181b;
+      line-height: 1.2;
+      opacity: 0.85;
+    }
+    .dash-yellow-pill .dyp-val {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #09090b;
+      line-height: 1.2;
+      margin-top: 2px;
+    }
+    .dash-grid-2 {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .dash-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .dash-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .dash-card-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--heading);
+    }
+    .dash-card-sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+    .dash-stat-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .dash-mini-stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .dash-mini-stat .dms-k {
+      font-size: 0.68rem;
+      color: var(--muted);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .dash-mini-stat .dms-v {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--heading);
+      margin-top: 2px;
+    }
+    .dash-mini-stat .dms-s {
+      font-size: 0.66rem;
+      color: var(--muted);
+    }
+    .dash-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .dash-stack-bar {
+      width: 100%;
+      height: 18px;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+    .dash-stack-seg {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.66rem;
+      font-weight: 700;
+      color: #09090b;
+      transition: width 0.3s ease;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .dash-add-tbl-wrap {
+      max-height: 220px;
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .dash-add-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.73rem;
+    }
+    .dash-add-tbl th {
+      position: sticky;
+      top: 0;
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 6px 8px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      z-index: 1;
+    }
+    .dash-add-tbl td {
+      padding: 5px 8px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .dash-add-tbl td.num, .dash-add-tbl th.num { text-align: right; }
+    .dash-add-tbl tr:last-child td { border-bottom: none; }
+    .dash-hbar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .dash-hbar-row {
+      display: grid;
+      grid-template-columns: 92px 1fr 44px;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.73rem;
+    }
+    .dash-hbar-label {
+      color: var(--text);
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .dash-hbar-track {
+      height: 12px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+    }
+    .dash-hbar-fill {
+      height: 100%;
+      border-radius: 0;
+    }
+    .dash-hbar-val {
+      text-align: right;
+      font-weight: 700;
+      color: var(--heading);
+      font-size: 0.72rem;
+    }
+    .dash-donut-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      flex: 1;
+      padding: 8px 0;
+      flex-wrap: wrap;
+    }
+    .dash-legend {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 145px;
+    }
+    .dash-legend-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.78rem;
+    }
+    .dash-legend-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--text);
+      font-weight: 600;
+    }
+    .dash-legend-right {
+      color: var(--heading);
+      font-weight: 700;
+    }
+    .dash-cost-chips {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .dash-cost-chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 10px;
+    }
+    .dash-cost-chip .dcc-k { font-size: 0.67rem; color: var(--muted); }
+    .dash-cost-chip .dcc-v { font-size: 0.82rem; font-weight: 700; color: var(--heading); margin-top: 2px; }
+    @media (max-width: 1050px) {
+      .dash-grid-2 { grid-template-columns: 1fr; }
+    }
     #toggleNavModeBtn,
     #toggleFullscreenBtn {
       font-weight: 400;
@@ -1378,6 +1680,7 @@
       .dash-grid, .mode-grid { grid-template-columns: 1fr; }
     }
   </style>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
 </head>
 <body>
   <header class="topbar">
@@ -1475,37 +1778,101 @@
 
       <!-- TAB: DASHBOARD -->
       <section class="panel" id="tab-dashboard">
-        <div class="page-header">
+        <div class="page-header" style="align-items:center;">
           <div>
             <div class="page-title"><span class="title-bar"></span> Dashboard</div>
             <p class="page-sub" id="dashSyncText">Ringkasan data Custommer dan Sales.</p>
           </div>
+          <div class="dash-top-pills">
+            <div class="dash-yellow-pill">
+              <span class="dyp-label">Total Rute</span>
+              <span class="dyp-val" id="kpiTotalRit">0</span>
+            </div>
+            <div class="dash-yellow-pill">
+              <span class="dyp-label">Total Custommer</span>
+              <span class="dyp-val" id="kpiCustomers">0</span>
+            </div>
+          </div>
         </div>
 
-        <div class="kpi-grid">
-          <div class="kpi-card">
-            <div class="kpi-label">Total Custommer</div>
-            <div class="kpi-val" id="kpiCustomers">0</div>
+        <div class="dash-grid-2">
+          <div class="dash-card">
+            <div class="dash-card-head">
+              <div>
+                <div class="dash-card-title">Grafik & Rincian Additional (YI-Outlet vs YI-Depo)</div>
+                <div class="dash-card-sub" id="dashAddSub">Berdasarkan kolom ADDITIONAL pada tabel Cost</div>
+              </div>
+              <select class="filter-select" id="dashAddFilter" style="height:28px; padding:0 8px; font-size:0.74rem; width:auto;">
+                <option value="all">Semua Additional</option>
+                <option value="outlet">Add YI-Outlet</option>
+                <option value="depo">Add YI-Depo</option>
+              </select>
+            </div>
+            <div class="dash-stat-row">
+              <div class="dash-mini-stat">
+                <div class="dms-k"><span class="dash-dot" style="background:#a855f7;"></span>Total Additional</div>
+                <div class="dms-v" id="dashAddTotalVal">0</div>
+                <div class="dms-s" id="dashAddTotalSub">0 rute · 0 ritase</div>
+              </div>
+              <div class="dash-mini-stat">
+                <div class="dms-k"><span class="dash-dot" style="background:#38bdf8;"></span>Add YI-Outlet</div>
+                <div class="dms-v" id="dashYiOutletVal">0</div>
+                <div class="dms-s" id="dashYiOutletSub">0 baris · 0 ritase</div>
+              </div>
+              <div class="dash-mini-stat">
+                <div class="dms-k"><span class="dash-dot" style="background:#facc15;"></span>Add YI-Depo</div>
+                <div class="dms-v" id="dashYiDepoVal">0</div>
+                <div class="dms-s" id="dashYiDepoSub">0 baris · 0 ritase</div>
+              </div>
+            </div>
+            <div class="dash-stack-bar" id="dashAddStackBar"></div>
+            <div class="dash-add-tbl-wrap">
+              <table class="dash-add-tbl">
+                <thead>
+                  <tr>
+                    <th>Rute</th>
+                    <th>Nama Rute</th>
+                    <th class="num">YI-Outlet</th>
+                    <th class="num">YI-Depo</th>
+                    <th class="num">Total</th>
+                  </tr>
+                </thead>
+                <tbody id="dashAddTbody"></tbody>
+              </table>
+            </div>
           </div>
-          <div class="kpi-card">
-            <div class="kpi-label">Total Rute / Rit</div>
-            <div class="kpi-val" id="kpiTotalRit">0</div>
-            <div class="kpi-sub" id="kpiUniqueRute">Distinct count RUTE</div>
+
+          <div class="dash-card">
+            <div class="dash-card-head">
+              <div>
+                <div class="dash-card-title">Distribusi Channel Custommer</div>
+                <div class="dash-card-sub">Komposisi toko MM, MTI, GT & lainnya</div>
+              </div>
+            </div>
+            <div class="dash-donut-wrap" id="dashChannelDonut"></div>
           </div>
-          <div class="kpi-card">
-            <div class="kpi-label">Total Rit Additional</div>
-            <div class="kpi-val" id="kpiAddRit">0</div>
-            <div class="kpi-sub" id="kpiAddRitSub">Distinct count RUTE (Additional)</div>
+        </div>
+
+        <div class="dash-grid-2">
+          <div class="dash-card">
+            <div class="dash-card-head">
+              <div>
+                <div class="dash-card-title">Top 8 Rute Additional (Ritase)</div>
+                <div class="dash-card-sub"><span class="dash-dot" style="background:#38bdf8;margin-right:4px;"></span>YI-Outlet &nbsp; <span class="dash-dot" style="background:#facc15;margin-right:4px;"></span>YI-Depo</div>
+              </div>
+            </div>
+            <div class="dash-hbar-list" id="dashTopAddBars"></div>
           </div>
-          <div class="kpi-card">
-            <div class="kpi-label">Add YI-Outlet</div>
-            <div class="kpi-val" id="kpiAddYiOutlet">0</div>
-            <div class="kpi-sub" id="kpiAddYiOutletSub">Baris dari kolom ADDITIONAL</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-label">Add YI-Depo</div>
-            <div class="kpi-val" id="kpiAddYiDepo">0</div>
-            <div class="kpi-sub" id="kpiAddYiDepoSub">Baris dari kolom ADDITIONAL</div>
+
+          <div class="dash-card">
+            <div class="dash-card-head">
+              <div>
+                <div class="dash-card-title">Sebaran Toko per LogTeam & Cost</div>
+                <div class="dash-card-sub">Top 6 LogTeam + ringkasan biaya bulanan & aset</div>
+              </div>
+            </div>
+            <div class="dash-hbar-list" id="dashLogBars"></div>
+            <div class="dash-cost-chips" id="dashExtraChips"></div>
           </div>
         </div>
       </section>
@@ -1613,7 +1980,7 @@
           </div>
           <div style="display:flex; gap:8px; align-items:center;">
             <button class="btn btn-sm btn-primary" id="openSingleRitBtn" type="button">Single Rit</button>
-            <button class="btn btn-sm" id="resetRouteFiltersBtn" type="button">Reset Filter</button>
+            <button class="btn btn-sm" id="openListRouteBtn" type="button">List Route</button>
           </div>
         </div>
 
@@ -1665,17 +2032,25 @@
               </svg>
             </button>
           </div>
-          <button class="icon-action-btn" id="openSearchListBtn" type="button" title="Cari List (Koordinat / Kode Toko / RIT)">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="4" y1="5" x2="17" y2="5"/>
-              <line x1="4" y1="9" x2="12" y2="9"/>
-              <line x1="4" y1="13" x2="8" y2="13"/>
-              <line x1="4" y1="17" x2="7" y2="17"/>
-              <line x1="4" y1="21" x2="9" y2="21"/>
-              <circle cx="15.5" cy="15.5" r="4"/>
-              <line x1="18.5" y1="18.5" x2="21.5" y2="21.5"/>
-            </svg>
-          </button>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <button class="icon-action-btn" id="openSearchListBtn" type="button" title="Cari List (Koordinat / Kode Toko / RIT)">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="4" y1="5" x2="17" y2="5"/>
+                <line x1="4" y1="9" x2="12" y2="9"/>
+                <line x1="4" y1="13" x2="8" y2="13"/>
+                <line x1="4" y1="17" x2="7" y2="17"/>
+                <line x1="4" y1="21" x2="9" y2="21"/>
+                <circle cx="15.5" cy="15.5" r="4"/>
+                <line x1="18.5" y1="18.5" x2="21.5" y2="21.5"/>
+              </svg>
+            </button>
+            <button class="icon-action-btn" id="resetRouteFiltersBtn" type="button" title="Reset Filter">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+                <path d="M3 3v5h5"/>
+              </svg>
+            </button>
+          </div>
         </div>
 
         <div class="color-mode-bar">
@@ -1950,6 +2325,55 @@
       </div>
       <div class="modal-footer">
         <button class="btn" id="closeDepoModalBtn" type="button">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: LIST ROUTE -->
+  <div class="modal-backdrop" id="listRouteModal">
+    <div class="modal" style="max-width:1180px; width:96vw;">
+      <div class="modal-header" style="padding:12px 18px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+        <div>
+          <h2 style="font-size:1.05rem; display:flex; align-items:center; gap:8px; margin:0;">
+            <span class="title-bar" style="height:18px;"></span>
+            <span>LIST ROUTE</span>
+          </h2>
+          <div id="listRouteCountSub" style="font-size:0.75rem; color:var(--muted); margin-top:2px;">0 Rute tersimpan</div>
+        </div>
+        <div class="lr-log-pill" id="listRouteLogSummary"></div>
+      </div>
+      <div class="modal-body" style="padding:12px 18px; overflow-y:visible;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+          <input type="search" class="search-input" id="listRouteSearch" placeholder="Cari kode rute, nama rute, unit, depo..." style="max-width:340px; flex:1;" />
+          <button class="btn btn-sm btn-primary" id="exportListRouteBtn" type="button">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Export Excel</span>
+          </button>
+        </div>
+        <div class="lr-table-wrap">
+          <table class="lr-table">
+            <thead>
+              <tr>
+                <th>KODE ROUTE</th>
+                <th>NAMA RUTE</th>
+                <th class="num">MM</th>
+                <th class="num">MTI</th>
+                <th class="num">GT</th>
+                <th class="num">TOTAL TOKO</th>
+                <th>TIPE UNIT</th>
+                <th class="num">SO MAX (AMOUNT)</th>
+                <th class="num">SO MAX (QTY)</th>
+                <th class="num">LOAD (%)</th>
+                <th>DEPO</th>
+                <th class="num">ADDITIONAL</th>
+              </tr>
+            </thead>
+            <tbody id="listRouteTbody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer" style="padding:10px 18px;">
+        <button class="btn" id="closeListRouteModalBtn" type="button">Tutup</button>
       </div>
     </div>
   </div>
@@ -2413,33 +2837,181 @@
 
     function renderDashboard() {
       $('kpiCustomers').textContent = state.customers.length.toLocaleString('id-ID');
-
-      // Distinct count RUTE dari tabel Custommer (seperti Distinct Count pada Pivot)
       const uniqueCustomerRutes = new Set(
         state.customers.map(c => String(c.rute || '').trim().toUpperCase()).filter(Boolean)
       );
       $('kpiTotalRit').textContent = uniqueCustomerRutes.size.toLocaleString('id-ID');
-      $('kpiUniqueRute').textContent = 'Distinct count RUTE dari Custommer';
 
-      // Distinct count RUTE kategori Additional (kolom JENIS mengandung 'additional' / 'aditional')
-      const addRows = state.costs.filter(r => /addi?tional/i.test(String(r.jenis || '')));
-      const uniqueAddRutes = new Set(
-        addRows.map(r => String(r.rute || '').trim().toUpperCase()).filter(Boolean)
-      );
-      const addRitSum = addRows.reduce((acc, r) => acc + Number(r.ritase || 0), 0);
-      $('kpiAddRit').textContent = uniqueAddRutes.size.toLocaleString('id-ID');
-      $('kpiAddRitSub').textContent = `Distinct count Additional · ${addRitSum.toLocaleString('id-ID')} total ritase`;
-
-      // Hitung add yi-outlet & add yi-depo dari kolom ADDITIONAL pada tabel costs
+      // 1. Additional YI-Outlet & YI-Depo gabungan + rincian rute (1 bulan data terakhir)
+      const latestCostYm = getLatestCostMonth();
+      const dashAddSubEl = $('dashAddSub');
+      if (dashAddSubEl) {
+        dashAddSubEl.textContent = latestCostYm
+          ? `Data 1 bulan terakhir: ${formatMonthId(latestCostYm)}`
+          : 'Belum ada data bulan di tabel Cost';
+      }
       const normAdd = (v) => String(v || '').toLowerCase().replace(/\s+/g, ' ').trim();
-      const yiOutletRows = state.costs.filter(r => normAdd(r.additional) === 'add yi-outlet');
-      const yiDepoRows = state.costs.filter(r => normAdd(r.additional) === 'add yi-depo');
-      const yiOutletRit = yiOutletRows.reduce((acc, r) => acc + Number(r.ritase || 0), 0);
-      const yiDepoRit = yiDepoRows.reduce((acc, r) => acc + Number(r.ritase || 0), 0);
-      $('kpiAddYiOutlet').textContent = yiOutletRows.length.toLocaleString('id-ID');
-      $('kpiAddYiOutletSub').textContent = `${yiOutletRit.toLocaleString('id-ID')} total ritase`;
-      $('kpiAddYiDepo').textContent = yiDepoRows.length.toLocaleString('id-ID');
-      $('kpiAddYiDepoSub').textContent = `${yiDepoRit.toLocaleString('id-ID')} total ritase`;
+      const routeMap = new Map();
+      let outletRowsCount = 0, depoRowsCount = 0, outletRitSum = 0, depoRitSum = 0;
+
+      state.costs.forEach(r => {
+        if (latestCostYm && !String(r.tanggal || '').trim().startsWith(latestCostYm)) return;
+        const tag = normAdd(r.additional);
+        if (tag !== 'add yi-outlet' && tag !== 'add yi-depo') return;
+        const rit = Math.max(0, Number(r.ritase || 0));
+        const ruteKey = String(r.rute || '-').trim().toUpperCase() || '-';
+        if (!routeMap.has(ruteKey)) {
+          routeMap.set(ruteKey, { rute: ruteKey, nama: String(r.nama_rute || '').trim() || '-', outlet: 0, depo: 0 });
+        }
+        const entry = routeMap.get(ruteKey);
+        if (entry.nama === '-' && String(r.nama_rute || '').trim()) entry.nama = String(r.nama_rute).trim();
+        if (tag === 'add yi-outlet') {
+          outletRowsCount++;
+          outletRitSum += rit;
+          entry.outlet += rit;
+        } else {
+          depoRowsCount++;
+          depoRitSum += rit;
+          entry.depo += rit;
+        }
+      });
+
+      const addRutesAll = [...routeMap.values()]
+        .map(e => ({ ...e, total: e.outlet + e.depo }))
+        .sort((a, b) => b.total - a.total || a.rute.localeCompare(b.rute));
+
+      const totalAddRit = outletRitSum + depoRitSum;
+      const totalAddRows = outletRowsCount + depoRowsCount;
+      $('dashAddTotalVal').textContent = totalAddRit.toLocaleString('id-ID');
+      $('dashAddTotalSub').textContent = `${addRutesAll.length.toLocaleString('id-ID')} rute · ${totalAddRows.toLocaleString('id-ID')} baris`;
+      $('dashYiOutletVal').textContent = outletRitSum.toLocaleString('id-ID');
+      $('dashYiOutletSub').textContent = `${outletRowsCount.toLocaleString('id-ID')} baris`;
+      $('dashYiDepoVal').textContent = depoRitSum.toLocaleString('id-ID');
+      $('dashYiDepoSub').textContent = `${depoRowsCount.toLocaleString('id-ID')} baris`;
+
+      const outPct = totalAddRit > 0 ? (outletRitSum / totalAddRit) * 100 : 0;
+      const depoPct = totalAddRit > 0 ? (depoRitSum / totalAddRit) * 100 : 0;
+      $('dashAddStackBar').innerHTML = totalAddRit > 0
+        ? `<div class="dash-stack-seg" style="width:${outPct.toFixed(1)}%; background:#38bdf8;">${outPct >= 14 ? outPct.toFixed(0) + '%' : ''}</div>` +
+          `<div class="dash-stack-seg" style="width:${depoPct.toFixed(1)}%; background:#facc15;">${depoPct >= 14 ? depoPct.toFixed(0) + '%' : ''}</div>`
+        : `<div style="width:100%; text-align:center; font-size:0.66rem; color:var(--muted); line-height:18px;">Belum ada data Additional</div>`;
+
+      const addFilterEl = $('dashAddFilter');
+      const addFilter = addFilterEl ? addFilterEl.value : 'all';
+      const filteredAddRutes = addRutesAll.filter(e => {
+        if (addFilter === 'outlet') return e.outlet > 0;
+        if (addFilter === 'depo') return e.depo > 0;
+        return true;
+      });
+      $('dashAddTbody').innerHTML = filteredAddRutes.length
+        ? filteredAddRutes.map(e => `
+            <tr>
+              <td><strong>${escapeHtml(e.rute)}</strong></td>
+              <td>${escapeHtml(e.nama)}</td>
+              <td class="num" style="color:${e.outlet > 0 ? '#38bdf8' : 'var(--muted)'}; font-weight:${e.outlet > 0 ? '700' : '400'};">${e.outlet.toLocaleString('id-ID')}</td>
+              <td class="num" style="color:${e.depo > 0 ? '#facc15' : 'var(--muted)'}; font-weight:${e.depo > 0 ? '700' : '400'};">${e.depo.toLocaleString('id-ID')}</td>
+              <td class="num"><strong>${e.total.toLocaleString('id-ID')}</strong></td>
+            </tr>
+          `).join('')
+        : '<tr><td colspan="5" style="text-align:center; padding:14px; color:var(--muted);">Belum ada rute pada kategori Additional ini.</td></tr>';
+
+      // Top 8 bar chart Additional
+      const topAdd = addRutesAll.slice(0, 8);
+      const maxTopAdd = topAdd.length ? Math.max(...topAdd.map(x => x.total), 1) : 1;
+      $('dashTopAddBars').innerHTML = topAdd.length
+        ? topAdd.map(e => `
+            <div class="dash-hbar-row">
+              <div class="dash-hbar-label" title="${escapeHtml(e.nama)}">${escapeHtml(e.rute)}</div>
+              <div class="dash-hbar-track">
+                <div class="dash-hbar-fill" style="width:${((e.outlet / maxTopAdd) * 100).toFixed(1)}%; background:#38bdf8;"></div>
+                <div class="dash-hbar-fill" style="width:${((e.depo / maxTopAdd) * 100).toFixed(1)}%; background:#facc15;"></div>
+              </div>
+              <div class="dash-hbar-val">${e.total.toLocaleString('id-ID')}</div>
+            </div>
+          `).join('')
+        : '<div style="font-size:0.76rem; color:var(--muted); padding:10px 0;">Belum ada data Additional YI-Outlet / YI-Depo.</div>';
+
+      // 2. Donut Chart Distribusi Channel Custommer
+      const chCount = { MM: 0, MTI: 0, GT: 0, Lainnya: 0 };
+      state.customers.forEach(c => {
+        const ch = String(c.channel || '').trim().toUpperCase();
+        if (ch === 'MM') chCount.MM++;
+        else if (ch === 'MTI') chCount.MTI++;
+        else if (ch === 'GT') chCount.GT++;
+        else chCount.Lainnya++;
+      });
+      const chTotal = state.customers.length;
+      const chMeta = [
+        { k: 'MM', color: '#38bdf8', val: chCount.MM },
+        { k: 'MTI', color: '#f87171', val: chCount.MTI },
+        { k: 'GT', color: '#4ade80', val: chCount.GT },
+        { k: 'Lainnya', color: '#64748b', val: chCount.Lainnya }
+      ].filter(x => x.val > 0 || x.k !== 'Lainnya');
+      const r = 52, circ = 2 * Math.PI * r;
+      let offset = 0;
+      const slices = chTotal > 0 ? chMeta.map(x => {
+        const seg = (x.val / chTotal) * circ;
+        const el = `<circle cx="70" cy="70" r="${r}" fill="none" stroke="${x.color}" stroke-width="20" stroke-dasharray="${seg.toFixed(2)} ${circ.toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 70 70)" />`;
+        offset += seg;
+        return el;
+      }).join('') : `<circle cx="70" cy="70" r="${r}" fill="none" stroke="var(--surface-2)" stroke-width="20" />`;
+      $('dashChannelDonut').innerHTML = `
+        <svg width="144" height="144" viewBox="0 0 140 140">
+          ${slices}
+          <text x="70" y="66" text-anchor="middle" fill="var(--muted)" font-size="10" font-weight="600">Total Toko</text>
+          <text x="70" y="83" text-anchor="middle" fill="var(--heading)" font-size="16" font-weight="800">${chTotal.toLocaleString('id-ID')}</text>
+        </svg>
+        <div class="dash-legend">
+          ${chMeta.map(x => {
+            const p = chTotal > 0 ? ((x.val / chTotal) * 100).toFixed(1) : '0.0';
+            return `<div class="dash-legend-row">
+              <span class="dash-legend-left"><span class="dash-dot" style="background:${x.color};"></span>${x.k}</span>
+              <span class="dash-legend-right">${x.val.toLocaleString('id-ID')} <span style="color:var(--muted);font-weight:500;">(${p}%)</span></span>
+            </div>`;
+          }).join('')}
+        </div>
+      `;
+
+      // 3. Sebaran Toko per LogTeam (Top 6)
+      const logCounts = {};
+      state.customers.forEach(c => {
+        const lg = String(c.logteam || '').trim() || 'Lainnya';
+        logCounts[lg] = (logCounts[lg] || 0) + 1;
+      });
+      const logEntries = Object.entries(logCounts).sort((a, b) => b[1] - a[1]).slice(0, 6);
+      const maxLog = logEntries.length ? logEntries[0][1] : 1;
+      const logColors = ['#facc15', '#38bdf8', '#4ade80', '#a855f7', '#fb923c', '#94a3b8'];
+      $('dashLogBars').innerHTML = logEntries.length
+        ? logEntries.map(([name, cnt], idx) => `
+            <div class="dash-hbar-row">
+              <div class="dash-hbar-label">${escapeHtml(name)}</div>
+              <div class="dash-hbar-track">
+                <div class="dash-hbar-fill" style="width:${((cnt / maxLog) * 100).toFixed(1)}%; background:${logColors[idx % logColors.length]}; border-radius:999px;"></div>
+              </div>
+              <div class="dash-hbar-val">${cnt.toLocaleString('id-ID')}</div>
+            </div>
+          `).join('')
+        : '<div style="font-size:0.76rem; color:var(--muted);">Belum ada data custommer.</div>';
+
+      // Ringkasan Cost Bulanan + Jumlah Depo & Armada
+      const mNames = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      const costByMonth = {};
+      state.costs.forEach(co => {
+        const m = String(co.tanggal || '').match(/^(\d{4})-(\d{2})/);
+        if (!m) return;
+        const k = `${m[1]}-${m[2]}`;
+        costByMonth[k] = (costByMonth[k] || 0) + Number(co.harga || 0);
+      });
+      const costKeys = Object.keys(costByMonth).sort().slice(-2);
+      const costChips = costKeys.map(k => {
+        const [yr, mo] = k.split('-');
+        return `<div class="dash-cost-chip"><div class="dcc-k">Cost ${mNames[parseInt(mo,10)-1]} ${yr}</div><div class="dcc-v">${formatRupiah(costByMonth[k])}</div></div>`;
+      }).join('');
+      const assetChips = `
+        <div class="dash-cost-chip"><div class="dcc-k">Total Depo</div><div class="dcc-v">${state.depos.length.toLocaleString('id-ID')} lokasi</div></div>
+        <div class="dash-cost-chip"><div class="dcc-k">Tipe Armada</div><div class="dcc-v">${state.armada.length.toLocaleString('id-ID')} unit</div></div>
+      `;
+      $('dashExtraChips').innerHTML = costChips + assetChips;
     }
 
     function renderPaginationBar(el, tableName, totalRows, curPage, totalPages) {
@@ -4163,9 +4735,273 @@
       }
     });
 
+    if ($('dashAddFilter')) {
+      $('dashAddFilter').addEventListener('change', renderDashboard);
+    }
+
     // Inisialisasi awal lokal sebelum Supabase selesai memuat
     state.depos = loadDeposFromLocal();
     renderDepoDropdown();
+
+    // =====================================================
+    // LIST ROUTE SUMMARY MODAL & EXPORT EXCEL
+    // =====================================================
+    let listRouteAllRows = [];
+
+    function getLatestCostMonth() {
+      let latest = '';
+      for (const co of state.costs) {
+        const m = String(co.tanggal || '').trim().match(/^(\d{4}-\d{2})/);
+        if (m && m[1] > latest) latest = m[1];
+      }
+      return latest;
+    }
+
+    function formatMonthId(ym) {
+      if (!ym || !/^\d{4}-\d{2}$/.test(ym)) return '-';
+      const names = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+      const [yr, mo] = ym.split('-');
+      return `${names[parseInt(mo, 10) - 1]} ${yr}`;
+    }
+
+    function buildListRouteRows() {
+      const custByRute = new Map();
+      const modePick = (obj) => {
+        let bestK = '', bestV = 0;
+        for (const [k, v] of Object.entries(obj)) {
+          if (v > bestV) { bestV = v; bestK = k; }
+        }
+        return bestK;
+      };
+
+      for (const c of state.customers) {
+        const rute = String(c.rute || '').trim().toUpperCase();
+        if (!rute) continue;
+        if (!custByRute.has(rute)) {
+          custByRute.set(rute, { rute, nama: '', mm: 0, mti: 0, gt: 0, total: 0, logCnt: {}, depoCnt: {}, dcCnt: {} });
+        }
+        const g = custByRute.get(rute);
+        g.total++;
+        const ch = String(c.channel || '').trim().toUpperCase();
+        if (ch === 'MM') g.mm++;
+        else if (ch === 'MTI') g.mti++;
+        else if (ch === 'GT') g.gt++;
+        if (!g.nama && String(c.rit_name || '').trim()) g.nama = String(c.rit_name).trim();
+        const lg = String(c.logteam || '').trim().toUpperCase();
+        if (lg) g.logCnt[lg] = (g.logCnt[lg] || 0) + 1;
+        const dp = String(c.depo || '').trim();
+        if (dp) g.depoCnt[dp] = (g.depoCnt[dp] || 0) + 1;
+        const dc = String(c.dc || c.new_kode_dc || '').trim();
+        if (dc) g.dcCnt[dc] = (g.dcCnt[dc] || 0) + 1;
+      }
+
+      const salesByRit = new Map();
+      for (const s of state.sales) {
+        const rit = String(s.rit || '').trim().toUpperCase();
+        if (!rit) continue;
+        const dt = String(s.delivery_date || '').trim() || 'no-date';
+        if (!salesByRit.has(rit)) salesByRit.set(rit, {});
+        const byDt = salesByRit.get(rit);
+        if (!byDt[dt]) byDt[dt] = { amount: 0, qty: 0 };
+        byDt[dt].amount += Number(s.sum_total_amount || 0);
+        byDt[dt].qty += Number(s.sum_quantity || 0);
+      }
+
+      const latestCostYm = getLatestCostMonth();
+      const costByRute = new Map();
+      const addCostRows = [];
+      for (const co of state.costs) {
+        const rawRute = String(co.rute || '').trim().toUpperCase();
+        if (!rawRute) continue;
+        const isAdd = /addi?tional/i.test(String(co.jenis || '')) || /add\s+yi-/i.test(String(co.additional || ''));
+        if (isAdd) {
+          // Hanya hitung Additional pada 1 bulan data terakhir
+          if (!latestCostYm || String(co.tanggal || '').trim().startsWith(latestCostYm)) {
+            addCostRows.push({ rute: rawRute, rit: Math.max(1, Number(co.ritase || 1)) });
+          }
+          continue;
+        }
+        if (!costByRute.has(rawRute)) {
+          costByRute.set(rawRute, { unitCnt: {}, regJenisCnt: {}, addCount: 0 });
+        }
+        const cc = costByRute.get(rawRute);
+        const unit = String(co.tipe_unit || '').trim();
+        if (unit) cc.unitCnt[unit] = (cc.unitCnt[unit] || 0) + 1;
+        const jn = String(co.jenis || '').trim();
+        if (jn) cc.regJenisCnt[jn] = (cc.regJenisCnt[jn] || 0) + 1;
+      }
+
+      // Cocokkan baris Additional (mis. "ADD E3AD601") ke kode rute customer ("E3AD601")
+      for (const ar of addCostRows) {
+        // 1) Stripped exact match jika ada awalan ADD
+        const stripped = ar.rute.replace(/^ADD\s+/i, '').trim();
+        if (custByRute.has(stripped)) {
+          if (!costByRute.has(stripped)) costByRute.set(stripped, { unitCnt: {}, regJenisCnt: {}, addCount: 0 });
+          costByRute.get(stripped).addCount += ar.rit;
+        } else {
+          // 2) Token match untuk format lain yang memuat kode rute
+          const tokens = ar.rute.split(/[^A-Z0-9]+/).filter(Boolean);
+          const matched = new Set();
+          for (const tk of tokens) {
+            if (custByRute.has(tk) && !matched.has(tk)) {
+              matched.add(tk);
+              if (!costByRute.has(tk)) costByRute.set(tk, { unitCnt: {}, regJenisCnt: {}, addCount: 0 });
+              costByRute.get(tk).addCount += ar.rit;
+            }
+          }
+        }
+      }
+
+      const armadaMap = new Map();
+      for (const a of state.armada) {
+        const u = String(a.unit || '').trim().toUpperCase();
+        if (u) armadaMap.set(u, Number(a.max_amount || 0));
+      }
+
+      const rows = [];
+      for (const g of custByRute.values()) {
+        const cc = costByRute.get(g.rute) || { unitCnt: {}, regJenisCnt: {}, addCount: 0 };
+        const tipeUnit = modePick(cc.unitCnt) || '-';
+        const depo = modePick(g.depoCnt) || modePick(cc.regJenisCnt) || modePick(g.dcCnt) || '-';
+        const logteam = modePick(g.logCnt) || '';
+        const byDt = salesByRit.get(g.rute) || {};
+        const dayVals = Object.values(byDt);
+        const maxAmount = dayVals.length ? Math.max(...dayVals.map(d => d.amount)) : 0;
+        const maxQty = dayVals.length ? Math.max(...dayVals.map(d => d.qty)) : 0;
+        const maxLoading = armadaMap.get(tipeUnit.toUpperCase()) || 0;
+        const loadPct = maxLoading > 0 ? (maxAmount / maxLoading) * 100 : null;
+        rows.push({
+          kode: g.rute,
+          nama: g.nama || '-',
+          logteam,
+          mm: g.mm,
+          mti: g.mti,
+          gt: g.gt,
+          total: g.total,
+          tipeUnit,
+          maxAmount,
+          maxQty,
+          loadPct,
+          depo,
+          additional: cc.addCount
+        });
+      }
+      rows.sort((a, b) => a.kode.localeCompare(b.kode));
+      return rows;
+    }
+
+    function getFilteredListRouteRows() {
+      const q = ($('listRouteSearch').value || '').trim().toLowerCase();
+      if (!q) return listRouteAllRows;
+      return listRouteAllRows.filter(r =>
+        r.kode.toLowerCase().includes(q) ||
+        r.nama.toLowerCase().includes(q) ||
+        r.tipeUnit.toLowerCase().includes(q) ||
+        r.depo.toLowerCase().includes(q) ||
+        r.logteam.toLowerCase().includes(q)
+      );
+    }
+
+    function renderListRouteModal() {
+      const logOrder = ['AD', 'DS', 'TS', 'RJ', 'YI'];
+      const logCounts = { AD: 0, DS: 0, TS: 0, RJ: 0, YI: 0 };
+      listRouteAllRows.forEach(r => {
+        if (logCounts[r.logteam] !== undefined) logCounts[r.logteam]++;
+      });
+      $('listRouteLogSummary').innerHTML = logOrder.map(k =>
+        `<div class="lr-log-item"><span class="k">${k}</span><span class="v">${logCounts[k].toLocaleString('id-ID')}</span></div>`
+      ).join('');
+
+      const rows = getFilteredListRouteRows();
+      const ymLabel = getLatestCostMonth();
+      $('listRouteCountSub').textContent = `${rows.length.toLocaleString('id-ID')} Rute tersimpan` +
+        (rows.length !== listRouteAllRows.length ? ` (dari ${listRouteAllRows.length.toLocaleString('id-ID')})` : '') +
+        (ymLabel ? ` · Additional: ${formatMonthId(ymLabel)}` : '');
+
+      if (!rows.length) {
+        $('listRouteTbody').innerHTML = '<tr><td colspan="12" style="text-align:center; padding:18px; color:var(--muted);">Tidak ada data rute yang cocok.</td></tr>';
+        return;
+      }
+
+      $('listRouteTbody').innerHTML = rows.map(r => {
+        const loadCls = r.loadPct === null ? '' : (r.loadPct > 100 ? 'val-over' : 'val-ok');
+        const loadTxt = r.loadPct === null ? '-' : `${r.loadPct.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`;
+        return `
+          <tr>
+            <td><strong>${escapeHtml(r.kode)}</strong></td>
+            <td>${escapeHtml(r.nama)}</td>
+            <td class="num">${r.mm.toLocaleString('id-ID')}</td>
+            <td class="num">${r.mti.toLocaleString('id-ID')}</td>
+            <td class="num">${r.gt.toLocaleString('id-ID')}</td>
+            <td class="num"><strong>${r.total.toLocaleString('id-ID')}</strong></td>
+            <td>${escapeHtml(r.tipeUnit)}</td>
+            <td class="num">${r.maxAmount > 0 ? formatRupiah(r.maxAmount) : '-'}</td>
+            <td class="num">${r.maxQty > 0 ? r.maxQty.toLocaleString('id-ID') : '-'}</td>
+            <td class="num ${loadCls}">${loadTxt}</td>
+            <td>${escapeHtml(r.depo)}</td>
+            <td class="num ${r.additional > 0 ? 'val-over' : ''}">${r.additional.toLocaleString('id-ID')}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openListRouteModal() {
+      listRouteAllRows = buildListRouteRows();
+      $('listRouteSearch').value = '';
+      renderListRouteModal();
+      $('listRouteModal').classList.add('open');
+      $('listRouteSearch').focus();
+    }
+
+    function exportListRouteExcel() {
+      const rows = getFilteredListRouteRows();
+      if (!rows.length) {
+        showToast('Tidak ada data rute untuk diexport.', 'err');
+        return;
+      }
+      const headers = [
+        'KODE ROUTE', 'NAMA RUTE', 'MM', 'MTI', 'GT', 'TOTAL TOKO',
+        'TIPE UNIT', 'SO MAX (AMOUNT)', 'SO MAX (QTY)', 'LOAD (%)', 'DEPO', 'ADDITIONAL'
+      ];
+      const data = rows.map(r => [
+        r.kode,
+        r.nama,
+        r.mm,
+        r.mti,
+        r.gt,
+        r.total,
+        r.tipeUnit,
+        r.maxAmount,
+        r.maxQty,
+        r.loadPct === null ? '' : Number(r.loadPct.toFixed(2)),
+        r.depo,
+        r.additional
+      ]);
+
+      if (window.XLSX && XLSX.utils) {
+        const ws = XLSX.utils.aoa_to_sheet([headers, ...data]);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'List Route');
+        XLSX.writeFile(wb, 'list_route.xlsx');
+        showToast('File list_route.xlsx berhasil diunduh.', 'ok');
+      } else {
+        const csvLines = [headers, ...data].map(row =>
+          row.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')
+        );
+        const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'list_route.csv';
+        a.click();
+        URL.revokeObjectURL(a.href);
+        showToast('Export fallback CSV selesai (list_route.csv).', 'ok');
+      }
+    }
+
+    $('openListRouteBtn').addEventListener('click', openListRouteModal);
+    $('closeListRouteModalBtn').addEventListener('click', () => $('listRouteModal').classList.remove('open'));
+    $('listRouteSearch').addEventListener('input', debounce(renderListRouteModal, 160));
+    $('exportListRouteBtn').addEventListener('click', exportListRouteExcel);
 
     loadAllData();
   </script>
