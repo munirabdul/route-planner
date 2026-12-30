@@ -2902,6 +2902,32 @@
       cursor: pointer;
     }
     .dash-kpi-month-sel:hover, .dash-kpi-month-sel:focus { border-color: var(--primary); }
+
+    /* Responsive wrap for Sales Order filter controls */
+    #dashCardSalesOrder .sod-card-head {
+      flex-wrap: wrap !important;
+      gap: 8px 12px !important;
+    }
+    #dashCardSalesOrder .sod-card-controls {
+      flex-wrap: wrap !important;
+      justify-content: flex-end;
+      gap: 6px !important;
+      max-width: 100%;
+    }
+    #dashCardSalesOrder .multi-dd-btn,
+    #dashCardSalesOrder .date-dd-btn,
+    #dashCardSalesOrder .sod-mini-sel {
+      height: 28px;
+      padding: 0 9px;
+      font-size: 0.72rem;
+    }
+    @media (max-width: 980px) {
+      #dashCardSalesOrder .sod-card-controls {
+        justify-content: flex-start;
+        width: 100%;
+      }
+    }
+
   </style>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
 </head>
@@ -3129,6 +3155,12 @@
                   <div class="multi-dd-list" id="dashSalesRitList"></div>
                 </div>
               </div>
+              <select id="dashSalesLoadFilter" class="sod-mini-sel" title="Filter berdasarkan beban muatan (Low / Medium / Overload)">
+                <option value="all">Semua Load</option>
+                <option value="low">Low (&lt;50%)</option>
+                <option value="mid">Medium (50–100%)</option>
+                <option value="over">Overload (&gt;100%)</option>
+              </select>
               <div class="multi-dd" id="dashSalesDepoMulti">
                 <button type="button" class="multi-dd-btn" id="dashSalesDepoBtn" aria-expanded="false">
                   <span id="dashSalesDepoBtnText">Semua Depo</span>
@@ -7906,6 +7938,23 @@
       btn.addEventListener('click', () => switchArmadaSubtab(btn.getAttribute('data-armada-subtab')));
     });
     if ($('searchWbGroup')) $('searchWbGroup').addEventListener('input', renderArmadaWbTable);
+
+    // Pastikan tombol Batal & backdrop modal WB selalu berfungsi
+    if ($('closeWbGroupModalBtn')) {
+      $('closeWbGroupModalBtn').addEventListener('click', () => {
+        if (typeof closeWbGroupModal === 'function') closeWbGroupModal();
+        else if ($('wbGroupModal')) $('wbGroupModal').classList.remove('open');
+      });
+    }
+    if ($('wbGroupModal')) {
+      $('wbGroupModal').addEventListener('click', (e) => {
+        if (e.target === $('wbGroupModal')) {
+          if (typeof closeWbGroupModal === 'function') closeWbGroupModal();
+          else $('wbGroupModal').classList.remove('open');
+        }
+      });
+    }
+
     if ($('addWbGroupBtn')) $('addWbGroupBtn').addEventListener('click', () => window.openWbGroupModal(''));
 
     // =====================================================
@@ -9084,9 +9133,41 @@
             }))
             .sort((a, b) => b.total - a.total)
         : [];
-      const activeWbs = hasRouteFilter
+      let activeWbs = hasRouteFilter
         ? routeSeries
         : wbSeries.filter(w => !dashSalesExcludedWbs.has(w.id));
+
+      const loadFilterVal = $('dashSalesLoadFilter') ? $('dashSalesLoadFilter').value : 'all';
+      if (loadFilterVal && loadFilterVal !== 'all') {
+        const getArmadaCap = (u, def) => {
+          const row = (state.armada || []).find(a => String(a.unit || '').trim().toUpperCase() === u);
+          return (row && Number(row.max_amount) > 0) ? Number(row.max_amount) : def;
+        };
+        const capCDE = getArmadaCap('CDE', 25000000);
+        const capCDD = getArmadaCap('CDD', 70000000);
+        const capWB = getArmadaCap('WB', 180000000);
+        const unitByRt = new Map();
+        (state.costs || []).forEach(c => {
+          const rt = String(c.rute || '').trim().toUpperCase();
+          const tu = String(c.tipe_unit || '').trim().toUpperCase();
+          if (rt && tu && !unitByRt.has(rt)) unitByRt.set(rt, tu);
+        });
+        activeWbs = activeWbs.filter(item => {
+          const nonZero = item.daily.filter(v => v > 0);
+          if (!nonZero.length) return false;
+          const avg = nonZero.reduce((a, b) => a + b, 0) / nonZero.length;
+          let cap = capWB;
+          if (hasRouteFilter) {
+            const tu = unitByRt.get(String(item.name || '').toUpperCase()) || '';
+            cap = tu.includes('WB') ? capWB : (tu.includes('CDD') ? capCDD : capCDE);
+          }
+          const ratio = cap > 0 ? avg / cap : 0;
+          if (loadFilterVal === 'low') return ratio < 0.5;
+          if (loadFilterVal === 'mid') return ratio >= 0.5 && ratio <= 1;
+          if (loadFilterVal === 'over') return ratio > 1;
+          return true;
+        });
+      }
       const activeTotal = activeWbs.reduce((acc, w) => acc + w.total, 0);
 
       const metricLabel = metric === 'qty' ? 'Qty' : (metric === 'tate' ? 'Tate' : 'Amount');
@@ -9214,7 +9295,10 @@
               if (ly + boxH > H - 24) ly = Math.max(2, cyNum - boxH - 6 - k * (boxH + 2));
             }
             placedLabels.push({ x: lx, y: ly, w: boxW });
+            const anchorX = Math.max(lx + 6, Math.min(lx + boxW - 6, cxNum));
+            const anchorY = (ly + boxH < cyNum) ? (ly + boxH) : ly;
             labelsSvg += `<g pointer-events="none">
+              <line x1="${cxNum.toFixed(1)}" y1="${cyNum.toFixed(1)}" x2="${anchorX.toFixed(1)}" y2="${anchorY.toFixed(1)}" stroke="${col}" stroke-width="1" stroke-dasharray="2 2" opacity="0.78" />
               <rect x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" width="${boxW.toFixed(1)}" height="${boxH}" rx="4" fill="var(--surface)" stroke="${col}" stroke-width="0.9" opacity="0.93" />
               <text x="${(lx + boxW / 2).toFixed(1)}" y="${(ly + 10.5).toFixed(1)}" text-anchor="middle" fill="var(--heading)" font-size="8.2" font-weight="600">${escapeHtml(lblText)}</text>
             </g>`;
@@ -9322,6 +9406,7 @@
       if (!e.target.closest('#dashSalesJwkMulti')) $('dashSalesJwkMulti')?.classList.remove('open');
       if (!e.target.closest('#dashSalesRitMulti')) $('dashSalesRitMulti')?.classList.remove('open');
     });
+    if ($('dashSalesLoadFilter')) $('dashSalesLoadFilter').addEventListener('change', renderDashSalesByDepo);
     if ($('dashSalesShowLabelsBtn')) {
       $('dashSalesShowLabelsBtn').addEventListener('click', () => {
         dashSalesShowLabels = !dashSalesShowLabels;
