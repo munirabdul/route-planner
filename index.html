@@ -2981,6 +2981,17 @@
         </span>
         <span>Route</span>
       </button>
+      <button class="nav-btn" data-tab="catatan" type="button">
+        <span class="nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="8" y1="13" x2="16" y2="13"/>
+            <line x1="8" y1="17" x2="13" y2="17"/>
+          </svg>
+        </span>
+        <span>Catatan</span>
+      </button>
       <div class="sidebar-footer">
         <button class="nav-btn" id="themeToggleBtn" type="button" title="Ganti tema Dark / Light">
           <span class="nav-icon" id="themeIcon" aria-hidden="true">
@@ -3470,6 +3481,32 @@
           <div class="legend-inline" id="routeLegend"></div>
         </div>
       </section>
+
+      <!-- TAB: CATATAN -->
+      <section class="panel hidden" id="tab-catatan">
+        <div class="page-header" style="margin-bottom:10px;">
+          <div>
+            <div class="page-title"><span class="title-bar" style="background:var(--primary)"></span> Catatan</div>
+            <p class="page-sub" id="catatanSaveStatus">Tersimpan otomatis</p>
+          </div>
+        </div>
+
+        <div class="armada-subnav" role="tablist" aria-label="Sub navigasi Catatan">
+          <button type="button" class="armada-subtab catatan-subtab active" data-catatan-subtab="note">CATATAN</button>
+          <button type="button" class="armada-subtab catatan-subtab" data-catatan-subtab="readme">READ ME</button>
+        </div>
+
+        <div id="catatanSubNote" style="display:flex; flex-direction:column; gap:10px; max-width:960px;">
+          <input id="catatanNoteLabel" type="text" placeholder="Label catatan..." style="height:40px; padding:0 14px; border-radius:10px; border:1px solid var(--border); background:var(--surface-2); color:var(--heading); font-size:0.95rem; font-weight:600; font-family:inherit; outline:none;" />
+          <textarea id="catatanNoteBody" placeholder="Tulis catatan di sini..." style="width:100%; min-height:420px; padding:14px; border-radius:12px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:0.9rem; line-height:1.6; font-family:inherit; resize:vertical; outline:none;"></textarea>
+        </div>
+
+        <div id="catatanSubReadme" class="hidden" style="display:flex; flex-direction:column; gap:10px; max-width:960px;">
+          <input id="catatanReadmeLabel" type="text" placeholder="Label Read Me..." style="height:40px; padding:0 14px; border-radius:10px; border:1px solid var(--border); background:var(--surface-2); color:var(--heading); font-size:0.95rem; font-weight:600; font-family:inherit; outline:none;" />
+          <textarea id="catatanReadmeBody" placeholder="Tulis dokumentasi / panduan Read Me di sini..." style="width:100%; min-height:420px; padding:14px; border-radius:12px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:0.9rem; line-height:1.6; font-family:inherit; resize:vertical; outline:none;"></textarea>
+        </div>
+      </section>
+
     </main>
   </div>
 
@@ -6098,7 +6135,7 @@
       document.querySelectorAll('.nav-btn[data-tab]').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.tab === tab);
       });
-      ['dashboard', 'custommer', 'sales', 'cost', 'armada', 'route'].forEach(name => {
+      ['dashboard', 'custommer', 'sales', 'cost', 'armada', 'route', 'catatan'].forEach(name => {
         $(`tab-${name}`).classList.toggle('hidden', name !== tab);
       });
       if (tab === 'custommer') {
@@ -8390,6 +8427,64 @@
       if (typeof renderDashboard === 'function') renderDashboard();
       showToast(`Alias "${found.kode_lama}" dihapus.`);
     }
+
+
+    // =====================================================
+    // TAB: CATATAN & READ ME (AUTO-SAVE)
+    // =====================================================
+    const CATATAN_LS_KEY = 'route_planner_notes_v1';
+    function loadCatatanLocal() {
+      try {
+        const raw = localStorage.getItem(CATATAN_LS_KEY);
+        const obj = raw ? JSON.parse(raw) : null;
+        if (obj && typeof obj === 'object') return obj;
+      } catch (e) {}
+      return { noteLabel: 'Catatan', noteBody: '', readmeLabel: 'Read Me', readmeBody: '' };
+    }
+    let catatanData = loadCatatanLocal();
+    let catatanSaveTimer = null;
+
+    function hydrateCatatanInputs() {
+      if ($('catatanNoteLabel')) $('catatanNoteLabel').value = catatanData.noteLabel ?? 'Catatan';
+      if ($('catatanNoteBody')) $('catatanNoteBody').value = catatanData.noteBody ?? '';
+      if ($('catatanReadmeLabel')) $('catatanReadmeLabel').value = catatanData.readmeLabel ?? 'Read Me';
+      if ($('catatanReadmeBody')) $('catatanReadmeBody').value = catatanData.readmeBody ?? '';
+    }
+
+    function saveCatatanNow() {
+      catatanData = {
+        noteLabel: $('catatanNoteLabel')?.value ?? '',
+        noteBody: $('catatanNoteBody')?.value ?? '',
+        readmeLabel: $('catatanReadmeLabel')?.value ?? '',
+        readmeBody: $('catatanReadmeBody')?.value ?? ''
+      };
+      try { localStorage.setItem(CATATAN_LS_KEY, JSON.stringify(catatanData)); } catch (e) {}
+      const st = $('catatanSaveStatus');
+      if (st) {
+        const t = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        st.textContent = `Tersimpan otomatis (${t})`;
+      }
+    }
+
+    function scheduleCatatanSave() {
+      if ($('catatanSaveStatus')) $('catatanSaveStatus').textContent = 'Menyimpan...';
+      clearTimeout(catatanSaveTimer);
+      catatanSaveTimer = setTimeout(saveCatatanNow, 300);
+    }
+
+    document.querySelectorAll('.catatan-subtab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const sub = btn.getAttribute('data-catatan-subtab');
+        document.querySelectorAll('.catatan-subtab').forEach(b => b.classList.toggle('active', b === btn));
+        if ($('catatanSubNote')) $('catatanSubNote').classList.toggle('hidden', sub !== 'note');
+        if ($('catatanSubReadme')) $('catatanSubReadme').classList.toggle('hidden', sub !== 'readme');
+      });
+    });
+
+    ['catatanNoteLabel', 'catatanNoteBody', 'catatanReadmeLabel', 'catatanReadmeBody'].forEach(id => {
+      if ($(id)) $(id).addEventListener('input', scheduleCatatanSave);
+    });
+    hydrateCatatanInputs();
 
     if ($('openAliasModalBtn')) $('openAliasModalBtn').addEventListener('click', openAliasModal);
     if ($('closeAliasModalBtn')) $('closeAliasModalBtn').addEventListener('click', closeAliasModal);
