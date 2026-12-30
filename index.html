@@ -3107,7 +3107,10 @@
                   <span id="dashSalesRitBtnText">Semua Rute</span>
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.75;flex-shrink:0;"><polyline points="6 9 12 15 18 9"></polyline></svg>
                 </button>
-                <div class="multi-dd-menu" id="dashSalesRitMenu">
+                <div class="multi-dd-menu" id="dashSalesRitMenu" style="min-width:225px;">
+                  <div style="padding:6px 6px 4px;">
+                    <input type="search" id="dashSalesRitSearch" placeholder="Cari: C2DS101, C2DS117..." style="width:100%; height:26px; padding:0 8px; border-radius:6px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:0.72rem; outline:none; font-family:inherit;" />
+                  </div>
                   <div class="multi-dd-actions">
                     <button type="button" id="dashSalesRitAll">Semua</button>
                     <button type="button" id="dashSalesRitNone">Kosongkan</button>
@@ -8843,7 +8846,15 @@
       };
       renderMultiList($('dashSalesLogList'), allLogs, selLogs, 'dash-sod-log-cb', 'data-val', 'Tidak ada LOG');
       renderMultiList($('dashSalesJwkList'), validJwks, selJwks, 'dash-sod-jwk-cb', 'data-val', 'Tidak ada JWK');
-      renderMultiList($('dashSalesRitList'), validRutes, selRits, 'dash-sod-rit-cb', 'data-val', 'Tidak ada Rute');
+      const ritSearchRaw = ($('dashSalesRitSearch')?.value || '').trim().toUpperCase();
+      const ritSearchTokens = ritSearchRaw
+        ? ritSearchRaw.split(',').map(t => t.trim()).filter(Boolean)
+        : [];
+      const displayRutes = ritSearchTokens.length
+        ? validRutes.filter(rt => ritSearchTokens.some(tok => rt.includes(tok)))
+        : validRutes;
+      window._dashSalesDisplayRutes = displayRutes;
+      renderMultiList($('dashSalesRitList'), displayRutes, selRits, 'dash-sod-rit-cb', 'data-val', 'Tidak ada Rute');
 
       const updBtnText = (id, selSet, defaultLbl, unitLbl) => {
         const el = $(id);
@@ -9184,6 +9195,33 @@
     wireSodMulti('dashSalesLogBtn', 'dashSalesLogMenu', 'dashSalesLogList', 'dashSalesLogAll', 'dashSalesLogNone', 'dash-sod-log-cb', () => (window._dashSalesSelLogs || (window._dashSalesSelLogs = new Set())));
     wireSodMulti('dashSalesJwkBtn', 'dashSalesJwkMenu', 'dashSalesJwkList', 'dashSalesJwkAll', 'dashSalesJwkNone', 'dash-sod-jwk-cb', () => (window._dashSalesSelJwks || (window._dashSalesSelJwks = new Set())));
     wireSodMulti('dashSalesRitBtn', 'dashSalesRitMenu', 'dashSalesRitList', 'dashSalesRitAll', 'dashSalesRitNone', 'dash-sod-rit-cb', () => (window._dashSalesSelRits || (window._dashSalesSelRits = new Set())));
+    if ($('dashSalesRitSearch')) {
+      $('dashSalesRitSearch').addEventListener('click', (e) => e.stopPropagation());
+      $('dashSalesRitSearch').addEventListener('input', () => renderDashSalesByDepo());
+      $('dashSalesRitSearch').addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter') return;
+        e.preventDefault();
+        const disp = window._dashSalesDisplayRutes || [];
+        if (!disp.length) return;
+        const s = window._dashSalesSelRits || (window._dashSalesSelRits = new Set());
+        s.clear();
+        disp.forEach(rt => s.add(rt));
+        dashSalesExcludedWbs = new Set(wbGroups.map(g => g.id));
+        renderDashSalesByDepo();
+      });
+    }
+    if ($('dashSalesRitAll')) {
+      $('dashSalesRitAll').addEventListener('click', (e) => {
+        const q = ($('dashSalesRitSearch')?.value || '').trim();
+        if (!q) return;
+        e.stopImmediatePropagation();
+        const disp = window._dashSalesDisplayRutes || [];
+        const s = window._dashSalesSelRits || (window._dashSalesSelRits = new Set());
+        disp.forEach(rt => s.add(rt));
+        if (disp.length) dashSalesExcludedWbs = new Set(wbGroups.map(g => g.id));
+        renderDashSalesByDepo();
+      }, true);
+    }
     document.addEventListener('click', (e) => {
       if (!e.target.closest('#dashSalesLogMulti')) $('dashSalesLogMulti')?.classList.remove('open');
       if (!e.target.closest('#dashSalesJwkMulti')) $('dashSalesJwkMulti')?.classList.remove('open');
