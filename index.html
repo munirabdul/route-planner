@@ -3070,7 +3070,19 @@
           <div class="sod-card-head">
             <div class="dash-card-title" style="white-space:nowrap;">Sales Order</div>
             <div class="sod-card-controls">
-              <button type="button" class="radio-pill sod-label-toggle" id="dashSalesShowLabelsBtn" aria-pressed="false" title="Tampilkan keterangan pada semua titik grafik"><span class="sod-dot"></span><span>Label</span></button>
+              <div class="multi-dd" id="dashSalesCustDepoMulti">
+                <button type="button" class="multi-dd-btn" id="dashSalesCustDepoBtn" aria-expanded="false">
+                  <span id="dashSalesCustDepoBtnText">0 DEPO</span>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.75;flex-shrink:0;"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </button>
+                <div class="multi-dd-menu" id="dashSalesCustDepoMenu">
+                  <div class="multi-dd-actions">
+                    <button type="button" id="dashSalesCustDepoAll">Semua</button>
+                    <button type="button" id="dashSalesCustDepoNone">Kosongkan</button>
+                  </div>
+                  <div class="multi-dd-list" id="dashSalesCustDepoList"></div>
+                </div>
+              </div>
               <div class="multi-dd" id="dashSalesLogMulti">
                 <button type="button" class="multi-dd-btn" id="dashSalesLogBtn" aria-expanded="false">
                   <span id="dashSalesLogBtnText">0 LOG</span>
@@ -3151,6 +3163,7 @@
                   </div>
                 </div>
               </div>
+              <button type="button" class="radio-pill sod-label-toggle" id="dashSalesShowLabelsBtn" aria-pressed="false" title="Tampilkan keterangan pada semua titik grafik"><span class="sod-dot"></span><span>Label</span></button>
               <button type="button" class="multi-dd-btn" id="dashSalesResetBtn" title="Reset semua filter Sales Order ke default (1 tanggal terbaru, <50%)" style="padding:0 9px; gap:5px; min-width:auto;">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
                 <span>Reset</span>
@@ -9091,6 +9104,7 @@
           : 'Belum ada data sales.';
         chartEl.innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%; height:auto; display:block;">${gSvg}${cSvg}<text x="${(pL + (W - pR)) / 2}" y="${(pT + plotH / 2).toFixed(1)}" text-anchor="middle" fill="var(--muted)" font-size="11.5">${escapeHtml(msg)}</text></svg>`;
         if (legendEl) legendEl.innerHTML = `<div class="sod-legend-row">${cLeg}</div>`;
+        if ($('dashSalesCustDepoBtnText')) $('dashSalesCustDepoBtnText').textContent = '0 DEPO';
         if ($('dashSalesLogBtnText')) $('dashSalesLogBtnText').textContent = '0 LOG';
         if ($('dashSalesJwkBtnText')) $('dashSalesJwkBtnText').textContent = '0 JWK';
         if ($('dashSalesRitBtnText')) $('dashSalesRitBtnText').textContent = '0 RUTE';
@@ -9103,40 +9117,58 @@
 
       const metric = 'amount';
 
-      // Lookup log, jwk, dan rute dari customers (untuk cascading multi-select LOG -> JWK -> Rute)
+      // Lookup depo, log, jwk, dan rute dari customers (untuk cascading multi-select DEPO -> LOG -> JWK -> Rute)
+      const custDepoByRute = new Map();
       const logByRute = new Map();
       const jwkByRute = new Map();
+      const allCustDeposSet = new Set();
       const allLogsSet = new Set();
       const allJwksSet = new Set();
       const allRutesSet = new Set();
       state.customers.forEach(c => {
+        const dpCust = String(c.depo || '').trim().toUpperCase();
         const rt = String(c.rute || '').trim().toUpperCase();
         const lg = String(c.logteam || '').trim().toUpperCase();
         const jw = rt.length >= 2 ? rt.slice(0, 2) : '';
+        if (dpCust) allCustDeposSet.add(dpCust);
         if (lg) allLogsSet.add(lg);
         if (jw) allJwksSet.add(jw);
         if (rt) {
           allRutesSet.add(rt);
+          if (dpCust && !custDepoByRute.has(rt)) custDepoByRute.set(rt, dpCust);
           if (lg && !logByRute.has(rt)) logByRute.set(rt, lg);
           if (jw && !jwkByRute.has(rt)) jwkByRute.set(rt, jw);
         }
       });
 
-      const allLogs = [...allLogsSet].sort();
+      const allCustDepos = [...allCustDeposSet].sort();
+      const selDepos = window._dashSalesSelDepos || (window._dashSalesSelDepos = new Set());
       const selLogs = window._dashSalesSelLogs || (window._dashSalesSelLogs = new Set());
       const selJwks = window._dashSalesSelJwks || (window._dashSalesSelJwks = new Set());
       const selRits = window._dashSalesSelRits || (window._dashSalesSelRits = new Set());
 
-      // Prune stale selections
-      [...selLogs].forEach(v => { if (!allLogsSet.has(v)) selLogs.delete(v); });
+      // Prune stale selections & cascade DEPO -> LOG -> JWK -> Rute
+      [...selDepos].forEach(v => { if (!allCustDeposSet.has(v)) selDepos.delete(v); });
+      const validLogs = [...allLogsSet].filter(lg => {
+        if (!selDepos.size) return true;
+        return [...allRutesSet].some(rt => selDepos.has(custDepoByRute.get(rt)) && logByRute.get(rt) === lg);
+      }).sort();
+      const validLogsSet = new Set(validLogs);
+      [...selLogs].forEach(v => { if (!validLogsSet.has(v)) selLogs.delete(v); });
+
       const validJwks = [...allJwksSet].filter(jw => {
-        if (!selLogs.size) return true;
-        return [...allRutesSet].some(rt => selLogs.has(logByRute.get(rt)) && jwkByRute.get(rt) === jw);
+        if (!selDepos.size && !selLogs.size) return true;
+        return [...allRutesSet].some(rt =>
+          (!selDepos.size || selDepos.has(custDepoByRute.get(rt))) &&
+          (!selLogs.size || selLogs.has(logByRute.get(rt))) &&
+          jwkByRute.get(rt) === jw
+        );
       }).sort();
       const validJwksSet = new Set(validJwks);
       [...selJwks].forEach(v => { if (!validJwksSet.has(v)) selJwks.delete(v); });
 
       const validRutes = [...allRutesSet].filter(rt => {
+        if (selDepos.size && !selDepos.has(custDepoByRute.get(rt))) return false;
         if (selLogs.size && !selLogs.has(logByRute.get(rt))) return false;
         if (selJwks.size && !selJwks.has(jwkByRute.get(rt))) return false;
         return true;
@@ -9160,7 +9192,8 @@
           </label>`;
         }).join('');
       };
-      renderMultiList($('dashSalesLogList'), allLogs, selLogs, 'dash-sod-log-cb', 'data-val', 'Tidak ada LOG');
+      renderMultiList($('dashSalesCustDepoList'), allCustDepos, selDepos, 'dash-sod-depo-cb', 'data-val', 'Tidak ada DEPO');
+      renderMultiList($('dashSalesLogList'), validLogs, selLogs, 'dash-sod-log-cb', 'data-val', 'Tidak ada LOG');
       renderMultiList($('dashSalesJwkList'), validJwks, selJwks, 'dash-sod-jwk-cb', 'data-val', 'Tidak ada JWK');
       const ritSearchRaw = ($('dashSalesRitSearch')?.value || '').trim().toUpperCase();
       const ritSearchTokens = ritSearchRaw
@@ -9181,14 +9214,15 @@
       };
 
 
+      updBtnText('dashSalesCustDepoBtnText', selDepos, '0 DEPO', 'DEPO');
       updBtnText('dashSalesLogBtnText', selLogs, '0 LOG', 'LOG');
       updBtnText('dashSalesJwkBtnText', selJwks, '0 JWK', 'JWK');
       updBtnText('dashSalesRitBtnText', selRits, '0 RUTE', 'Rute');
 
-      const hasRouteFilter = selLogs.size > 0 || selJwks.size > 0 || selRits.size > 0;
+      const hasRouteFilter = selDepos.size > 0 || selLogs.size > 0 || selJwks.size > 0 || selRits.size > 0;
       const useRouteMode = hasRouteFilter || (dashSalesDefaultRouteMode && wbGroups.every(g => dashSalesExcludedWbs.has(g.id)));
       const wbBtnEl = $('dashSalesDepoBtn');
-      const rtBtnEls = [$('dashSalesLogBtn'), $('dashSalesJwkBtn'), $('dashSalesRitBtn')];
+      const rtBtnEls = [$('dashSalesCustDepoBtn'), $('dashSalesLogBtn'), $('dashSalesJwkBtn'), $('dashSalesRitBtn')];
       if (wbBtnEl) wbBtnEl.style.opacity = hasRouteFilter ? '0.42' : '1';
       rtBtnEls.forEach(b => { if (b) b.style.opacity = useRouteMode ? '1' : '0.8'; });
       if (hasRouteFilter) {
@@ -9237,10 +9271,11 @@
         byDepoDaily.get(dp)[dIdx] += val;
 
         if (useRouteMode) {
+          const matchDepo = !selDepos.size || selDepos.has(dp) || selDepos.has(custDepoByRute.get(rt));
           const matchLog = !selLogs.size || selLogs.has(logByRute.get(rt));
           const matchJwk = !selJwks.size || selJwks.has(jwkByRute.get(rt) || rt.slice(0, 2));
           const matchRit = !selRits.size || selRits.has(rt);
-          if (matchLog && matchJwk && matchRit) {
+          if (matchDepo && matchLog && matchJwk && matchRit) {
             const key = rt || '(Tanpa Rute)';
             if (!byRouteDaily.has(key)) byRouteDaily.set(key, new Array(dateList.length).fill(0));
             byRouteDaily.get(key)[dIdx] += val;
@@ -9449,11 +9484,14 @@
           state.sales.forEach(s => {
             const m = String(s.delivery_date || '').trim().match(/^(\d{4}-\d{2}-\d{2})/);
             if (!m || m[1] !== singleIso) return;
+            const oid = resolveCanonicalOutletCode(s.outlet_id);
             const rt = String(s.rit || '').trim().toUpperCase();
+            const dp = depoByOutlet.get(oid) || depoByRute.get(rt) || 'LAINNYA';
+            const matchDepo = !selDepos.size || selDepos.has(dp) || selDepos.has(custDepoByRute.get(rt));
             const matchLog = !selLogs.size || selLogs.has(logByRute.get(rt));
             const matchJwk = !selJwks.size || selJwks.has(jwkByRute.get(rt) || rt.slice(0, 2));
             const matchRit = !selRits.size || selRits.has(rt);
-            if (!(matchLog && matchJwk && matchRit)) return;
+            if (!(matchDepo && matchLog && matchJwk && matchRit)) return;
             const key = rt || '(Tanpa Rute)';
             rtMap.set(key, (rtMap.get(key) || 0) + Number(s.sum_total_amount || 0));
           });
@@ -9800,6 +9838,7 @@
         renderDashSalesByDepo();
       });
     };
+    wireSodMulti('dashSalesCustDepoBtn', 'dashSalesCustDepoMenu', 'dashSalesCustDepoList', 'dashSalesCustDepoAll', 'dashSalesCustDepoNone', 'dash-sod-depo-cb', () => (window._dashSalesSelDepos || (window._dashSalesSelDepos = new Set())));
     wireSodMulti('dashSalesLogBtn', 'dashSalesLogMenu', 'dashSalesLogList', 'dashSalesLogAll', 'dashSalesLogNone', 'dash-sod-log-cb', () => (window._dashSalesSelLogs || (window._dashSalesSelLogs = new Set())));
     wireSodMulti('dashSalesJwkBtn', 'dashSalesJwkMenu', 'dashSalesJwkList', 'dashSalesJwkAll', 'dashSalesJwkNone', 'dash-sod-jwk-cb', () => (window._dashSalesSelJwks || (window._dashSalesSelJwks = new Set())));
     wireSodMulti('dashSalesRitBtn', 'dashSalesRitMenu', 'dashSalesRitList', 'dashSalesRitAll', 'dashSalesRitNone', 'dash-sod-rit-cb', () => (window._dashSalesSelRits || (window._dashSalesSelRits = new Set())));
@@ -9831,6 +9870,7 @@
       }, true);
     }
     document.addEventListener('click', (e) => {
+      if (!e.target.closest('#dashSalesCustDepoMulti')) $('dashSalesCustDepoMulti')?.classList.remove('open');
       if (!e.target.closest('#dashSalesLogMulti')) $('dashSalesLogMulti')?.classList.remove('open');
       if (!e.target.closest('#dashSalesJwkMulti')) $('dashSalesJwkMulti')?.classList.remove('open');
       if (!e.target.closest('#dashSalesRitMulti')) $('dashSalesRitMulti')?.classList.remove('open');
@@ -9838,6 +9878,7 @@
     if ($('dashSalesLoadFilter')) $('dashSalesLoadFilter').addEventListener('change', renderDashSalesByDepo);
     if ($('dashSalesResetBtn')) {
       $('dashSalesResetBtn').addEventListener('click', () => {
+        if (window._dashSalesSelDepos) window._dashSalesSelDepos.clear();
         if (window._dashSalesSelLogs) window._dashSalesSelLogs.clear();
         if (window._dashSalesSelJwks) window._dashSalesSelJwks.clear();
         if (window._dashSalesSelRits) window._dashSalesSelRits.clear();
@@ -9868,7 +9909,7 @@
 
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
-        ['dashSalesDateMulti', 'dashSalesLogMulti', 'dashSalesJwkMulti', 'dashSalesRitMulti'].forEach(mid => {
+        ['dashSalesDateMulti', 'dashSalesCustDepoMulti', 'dashSalesLogMulti', 'dashSalesJwkMulti', 'dashSalesRitMulti'].forEach(mid => {
           if ($(mid)) $(mid).classList.remove('open');
         });
         const isOpen = wrap.classList.toggle('open');
@@ -9886,6 +9927,7 @@
         const wbCb = e.target.closest('.dash-wb-cb');
         if (!wbCb) return;
         const id = wbCb.getAttribute('data-wb');
+        if (window._dashSalesSelDepos) window._dashSalesSelDepos.clear();
         if (window._dashSalesSelLogs) window._dashSalesSelLogs.clear();
         if (window._dashSalesSelJwks) window._dashSalesSelJwks.clear();
         if (window._dashSalesSelRits) window._dashSalesSelRits.clear();
@@ -9898,6 +9940,7 @@
       if ($('dashSalesDepoAll')) {
         $('dashSalesDepoAll').addEventListener('click', () => {
           dashSalesDefaultRouteMode = false;
+          if (window._dashSalesSelDepos) window._dashSalesSelDepos.clear();
           if (window._dashSalesSelLogs) window._dashSalesSelLogs.clear();
           if (window._dashSalesSelJwks) window._dashSalesSelJwks.clear();
           if (window._dashSalesSelRits) window._dashSalesSelRits.clear();
