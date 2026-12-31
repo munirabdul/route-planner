@@ -2985,27 +2985,51 @@
     }
     #dashCardSalesOrder .sod-row-bottom {
       display: flex;
-      align-items: center;
+      align-items: flex-end;
       justify-content: space-between;
-      gap: 6px 10px;
-      flex-wrap: nowrap;
+      gap: 8px 12px;
+      flex-wrap: wrap;
+    }
+    #dashCardSalesOrder #dashSalesSummaryText {
+      font-size: 0.73rem;
+      line-height: 1.25;
+      padding-bottom: 3px;
+      flex: 0 1 auto;
+      min-width: 0;
+      white-space: normal;
     }
     #dashCardSalesOrder .sod-card-controls {
       display: flex;
       align-items: center;
-      flex-wrap: nowrap !important;
+      flex-wrap: wrap !important;
       justify-content: flex-end;
       gap: 5px !important;
+      margin-left: auto;
       max-width: 100%;
-      flex-shrink: 1;
-      min-width: 0;
     }
     #dashCardSalesOrder .multi-dd-btn,
-    #dashCardSalesOrder .date-dd-btn,
     #dashCardSalesOrder .sod-mini-sel,
     #dashCardSalesOrder .sod-label-toggle {
-      height: 28px;
+      height: 26px;
+      min-width: 0 !important;
+      width: auto !important;
       padding: 0 7px;
+      font-size: 0.68rem;
+      gap: 4px;
+      border-radius: 7px;
+      white-space: nowrap;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, color 0.16s ease, background 0.16s ease;
+    }
+    #dashCardSalesOrder .multi-dd-btn {
+      min-width: 68px !important;
+    }
+    #dashCardSalesOrder .sod-mini-sel {
+      padding-right: 18px;
+    }
+    #dashCardSalesOrder .date-dd-btn {
+      height: 28px;
+      min-width: 28px;
+      padding: 0 8px;
       font-size: 0.7rem;
       border-radius: 7px;
       white-space: nowrap;
@@ -3257,7 +3281,7 @@
               </div>
             </div>
             <div class="sod-row-bottom">
-              <div id="dashSalesSummaryText" style="font-size:0.75rem; color:var(--primary); font-weight:600; white-space:nowrap;">0 Rute, 0MM, 0MTI, 0GT, Rp 0</div>
+              <div id="dashSalesSummaryText" style="color:var(--primary); font-weight:600;">0 Rute, 0MM, 0MTI, 0GT, Rp 0</div>
               <div class="sod-card-controls">
                 <div class="multi-dd" id="dashSalesCustDepoMulti">
                   <button type="button" class="multi-dd-btn" id="dashSalesCustDepoBtn" aria-expanded="false">
@@ -4791,7 +4815,7 @@
     // =====================================================
     // 3. MUAT DATA DARI SUPABASE
     // =====================================================
-    async function fetchAllRows(tableName, maxRows = Infinity) {
+    async function fetchAllRows(tableName, maxRows = Infinity, onProgress = null) {
       const pageSize = 1000;
       let all = [];
       let from = 0;
@@ -4804,6 +4828,7 @@
         if (error) throw error;
         if (!data || data.length === 0) break;
         all = all.concat(data);
+        if (typeof onProgress === 'function') onProgress(data.length, all.length);
         if (data.length < pageSize) break;
         from += pageSize;
       }
@@ -4813,18 +4838,43 @@
     async function loadAllData() {
       if (!sb) {
         if (typeof loadAliasesFromSupabase === 'function') { loadAliasesFromSupabase().then(() => { if (typeof updateCustAliasHint === 'function') updateCustAliasHint(); if (typeof renderDashboard === 'function') renderDashboard(); }); }
-      renderAll();
+        renderAll();
         return;
       }
+      const syncEl = $('dashSyncText');
+      const setSyncProgress = (pct, detailTxt = '') => {
+        if (!syncEl) return;
+        const p = Math.max(0, Math.min(100, Math.round(pct)));
+        syncEl.innerHTML = `<span style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span>Menghubungkan Supabase... <strong style="color:var(--primary);">${p}%</strong>${detailTxt ? ` <span style="opacity:0.78;">(${detailTxt})</span>` : ''}</span>
+          <span style="display:inline-block;width:110px;height:5px;border-radius:999px;background:rgba(148,163,184,0.22);overflow:hidden;vertical-align:middle;">
+            <span style="display:block;height:100%;width:${p}%;background:var(--primary,#facc15);border-radius:999px;transition:width 0.18s ease;"></span>
+          </span>
+        </span>`;
+      };
       try {
-        $('dashSyncText').textContent = 'Memuat seluruh data dari Supabase...';
+        setSyncProgress(0, 'menghitung data');
+        const [cCntRes, sCntRes, kCntRes] = await Promise.all([
+          sb.from('customers').select('id', { count: 'exact', head: true }),
+          sb.from('sales').select('id', { count: 'exact', head: true }),
+          sb.from('costs').select('id', { count: 'exact', head: true })
+        ]);
+        const estTotal = Math.max(1, (cCntRes.count || 0) + (sCntRes.count || 0) + (kCntRes.count || 0));
+        let loadedRows = 0;
+        const onBatch = (added) => {
+          loadedRows += added;
+          const pct = Math.min(98, (loadedRows / estTotal) * 100);
+          setSyncProgress(pct, `${loadedRows.toLocaleString('id-ID')} / ${estTotal.toLocaleString('id-ID')} baris`);
+        };
+        setSyncProgress(1, `0 / ${estTotal.toLocaleString('id-ID')} baris`);
         const [custData, salesData, costData, armadaRes, depoRes] = await Promise.all([
-          fetchAllRows('customers'),
-          fetchAllRows('sales'),
-          fetchAllRows('costs'),
+          fetchAllRows('customers', Infinity, onBatch),
+          fetchAllRows('sales', Infinity, onBatch),
+          fetchAllRows('costs', Infinity, onBatch),
           sb.from('armada').select('*').order('max_amount', { ascending: true }),
           sb.from('depos').select('*').order('kode_depo', { ascending: true })
         ]);
+        setSyncProgress(99, 'merender tampilan');
 
         state.customers = custData;
         state.sales = salesData;
@@ -5647,6 +5697,9 @@
         if (tableName === 'customers' && chosenCustPeriod) {
           try { localStorage.setItem(CUST_PERIOD_LS_KEY, chosenCustPeriod); } catch {}
           updateCustPeriodSubtitle();
+        }
+        if (tableName === 'sales') {
+          window._dashSalesDefaultApplied = false;
         }
         $('csvModal').classList.remove('open');
         showToast(`Berhasil ${mode === 'replace' ? 'mengganti' : 'menambahkan'} ${rows.length.toLocaleString('id-ID')} baris.`, 'ok');
@@ -10304,6 +10357,49 @@
       }
     }
 
+    window.applyDashSalesDefaultYiF2 = function(forceDate = false) {
+      const salesDates = getSalesDateSet();
+      if (!salesDates.size || !state.customers.length) return false;
+      if (forceDate) {
+        const sortedD = [...salesDates].sort();
+        const latestIso = sortedD[sortedD.length - 1];
+        dashSalesDateCleared = false;
+        dashSalesDateStart = latestIso;
+        dashSalesDateEnd = latestIso;
+        dashCalViewYear = parseInt(latestIso.slice(0, 4), 10);
+        dashCalViewMonth = parseInt(latestIso.slice(5, 7), 10) - 1;
+      }
+      dashSalesExcludedWbs = new Set(wbGroups.map(g => g.id));
+      dashSalesDefaultRouteMode = false;
+      if ($('dashSalesLoadFilter')) $('dashSalesLoadFilter').value = '';
+      if ($('dashSalesTopFilter')) $('dashSalesTopFilter').value = '';
+
+      const sd = window._dashSalesSelDepos || (window._dashSalesSelDepos = new Set());
+      const sl = window._dashSalesSelLogs || (window._dashSalesSelLogs = new Set());
+      const sj = window._dashSalesSelJwks || (window._dashSalesSelJwks = new Set());
+      const sr = window._dashSalesSelRits || (window._dashSalesSelRits = new Set());
+      sd.clear(); sl.clear(); sj.clear(); sr.clear();
+
+      let hasYiF2 = false;
+      const yiJwks = new Set();
+      state.customers.forEach(c => {
+        const dpC = String(c.depo || '').trim().toUpperCase();
+        if (dpC === 'YI-F2') {
+          hasYiF2 = true;
+          const rt = String(c.rute || '').trim().toUpperCase();
+          if (rt.length >= 2) {
+            const jw = rt.slice(0, 2);
+            if (jw && jw !== '00') yiJwks.add(jw);
+          }
+        }
+      });
+      if (hasYiF2) {
+        sd.add('YI-F2');
+        yiJwks.forEach(jw => sj.add(jw));
+      }
+      return true;
+    };
+
     function renderDashSalesByDepo() {
       const depoListEl = $('dashSalesDepoList');
       const chartEl = $('dashSalesDepoChart');
@@ -10314,38 +10410,8 @@
       const salesDates = getSalesDateSet();
       if (!window._dashSalesDefaultApplied && salesDates.size > 0 && state.customers.length > 0) {
         window._dashSalesDefaultApplied = true;
-        const sortedD = [...salesDates].sort();
-        const latestIso = sortedD[sortedD.length - 1];
-        dashSalesDateCleared = false;
-        dashSalesDateStart = latestIso;
-        dashSalesDateEnd = latestIso;
-        dashCalViewYear = parseInt(latestIso.slice(0, 4), 10);
-        dashCalViewMonth = parseInt(latestIso.slice(5, 7), 10) - 1;
-        dashSalesExcludedWbs = new Set(wbGroups.map(g => g.id));
-        dashSalesDefaultRouteMode = false;
-
-        const sd = window._dashSalesSelDepos || (window._dashSalesSelDepos = new Set());
-        const sl = window._dashSalesSelLogs || (window._dashSalesSelLogs = new Set());
-        const sj = window._dashSalesSelJwks || (window._dashSalesSelJwks = new Set());
-        const sr = window._dashSalesSelRits || (window._dashSalesSelRits = new Set());
-        sd.clear(); sl.clear(); sj.clear(); sr.clear();
-
-        let hasYiF2 = false;
-        const yiJwks = new Set();
-        state.customers.forEach(c => {
-          const dpC = String(c.depo || '').trim().toUpperCase();
-          if (dpC === 'YI-F2') {
-            hasYiF2 = true;
-            const rt = String(c.rute || '').trim().toUpperCase();
-            if (rt.length >= 2) {
-              const jw = rt.slice(0, 2);
-              if (jw && jw !== '00') yiJwks.add(jw);
-            }
-          }
-        });
-        if (hasYiF2) {
-          sd.add('YI-F2');
-          yiJwks.forEach(jw => sj.add(jw));
+        if (typeof window.applyDashSalesDefaultYiF2 === 'function') {
+          window.applyDashSalesDefaultYiF2(true);
         }
       }
       ensureDefaultSalesDateRange(salesDates);
@@ -10978,7 +11044,7 @@
 
         const nBars = barItems.length;
         const rotateLabels = nBars > 8;
-        const pL = 56, pR = 10, pT = 24, pB = rotateLabels ? 68 : 40;
+        const pL = 56, pR = 10, pT = 32, pB = rotateLabels ? 68 : 40;
         const minPlotW = Math.max(832, nBars * (rotateLabels ? 38 : 64));
         const W = pL + minPlotW + pR;
         const H = rotateLabels ? 350 : 316;
@@ -11012,6 +11078,14 @@
 
         const slotW = plotW / nBars;
         const barW = Math.max(10, Math.min(48, slotW * 0.66));
+        const rtChCounts = new Map();
+        finalStoreRows.forEach(r => {
+          if (!rtChCounts.has(r.rute)) rtChCounts.set(r.rute, { mm: 0, mti: 0, gt: 0 });
+          const cObj = rtChCounts.get(r.rute);
+          if (r.channel === 'MM') cObj.mm++;
+          else if (r.channel === 'MTI') cObj.mti++;
+          else if (r.channel === 'GT') cObj.gt++;
+        });
         let barsSvg = '';
         let xSvg = '';
         let labelsSvg = '';
@@ -11039,7 +11113,12 @@
           }
 
           if (dashSalesShowLabels) {
-            labelsSvg += `<text x="${cx.toFixed(1)}" y="${Math.max(11, by - 5).toFixed(1)}" text-anchor="middle" fill="var(--heading)" font-size="8.6" font-weight="700">${escapeHtml(fmtBarNominal(b.amount))}</text>`;
+            const cnt = rtChCounts.get(b.route) || { mm: 0, mti: 0, gt: 0 };
+            const cntTxt = `${cnt.mm}.${cnt.mti}.${cnt.gt}`;
+            const yNom = Math.max(12, by - 14);
+            const yCnt = yNom + 9.5;
+            labelsSvg += `<text x="${cx.toFixed(1)}" y="${yNom.toFixed(1)}" text-anchor="middle" fill="var(--heading)" font-size="8.5" font-weight="700">${escapeHtml(fmtBarNominal(b.amount))}</text>`;
+            labelsSvg += `<text x="${cx.toFixed(1)}" y="${yCnt.toFixed(1)}" text-anchor="middle" fill="#facc15" font-size="7.4" font-weight="600">${escapeHtml(cntTxt)}</text>`;
           }
         });
 
@@ -11485,6 +11564,15 @@
         const iso = dayBtn.getAttribute('data-iso');
         if (!iso) return;
         dashSalesDateCleared = false;
+        const sdC = window._dashSalesSelDepos;
+        const slC = window._dashSalesSelLogs;
+        const sjC = window._dashSalesSelJwks;
+        const srC = window._dashSalesSelRits;
+        const noRouteFlt = (!sdC || !sdC.size) && (!slC || !slC.size) && (!sjC || !sjC.size) && (!srC || !srC.size);
+        const noWbFlt = wbGroups.every(g => dashSalesExcludedWbs.has(g.id));
+        if (noRouteFlt && noWbFlt && typeof window.applyDashSalesDefaultYiF2 === 'function') {
+          window.applyDashSalesDefaultYiF2(false);
+        }
         if (dashCalPickPhase === 0) {
           dashSalesDateStart = iso;
           dashSalesDateEnd = iso;
