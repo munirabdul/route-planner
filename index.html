@@ -713,6 +713,64 @@
       display: none;
     }
     .sr-detail-wrap.open { display: block; }
+    .sr-pill {
+      display: inline-flex;
+      align-items: stretch;
+      height: 30px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2, #0b0d12);
+      overflow: hidden;
+      transition: border-color 0.15s ease;
+    }
+    .sr-pill:hover, .sr-pill:focus-within { border-color: rgba(250, 204, 21, 0.7); }
+    .sr-pill-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 0 9px;
+      background: #facc15;
+      color: #09090b;
+      font-size: 0.67rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+      user-select: none;
+    }
+    .sr-pill select, .sr-pill .sr-pill-btn {
+      border: none !important;
+      background: transparent !important;
+      color: var(--text);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 0 8px;
+      height: 100%;
+      outline: none;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .sr-pill select option {
+      background: var(--surface, #11131a);
+      color: var(--text, #f1f5f9);
+    }
+    .sr-cal-dd { position: relative; display: inline-flex; }
+    .sr-cal-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      z-index: 60;
+      width: 248px;
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface, #11131a);
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.55);
+      display: none;
+    }
+    .sr-cal-dd.open .sr-cal-menu { display: block; }
     .sr-detail-toolbar {
       display: flex;
       align-items: center;
@@ -3699,27 +3757,52 @@
         <div class="sr-detail-wrap" id="singleRitDetailWrap">
           <div class="sr-detail-toolbar" style="flex-wrap:wrap;">
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-              <label for="singleRitChannelFilter" style="font-size:0.76rem; font-weight:600; color:var(--muted);">Channel:</label>
-              <select class="select-input" id="singleRitChannelFilter" style="height:30px; padding:0 8px; font-size:0.75rem; min-width:118px;">
-                <option value="">Semua Channel</option>
-                <option value="MM">MM</option>
-                <option value="MTI">MTI</option>
-                <option value="GT">GT</option>
-              </select>
-              <label for="singleRitDateFilter" style="font-size:0.76rem; font-weight:600; color:var(--muted);">Tgl:</label>
-              <select class="select-input" id="singleRitDateFilter" style="height:30px; padding:0 8px; font-size:0.75rem; min-width:112px;">
-                <option value="">Semua Tgl</option>
-              </select>
-              <label for="singleRitSalesFilter" style="font-size:0.76rem; font-weight:600; color:var(--muted);">Sales:</label>
-              <select class="select-input" id="singleRitSalesFilter" style="height:30px; padding:0 8px; font-size:0.75rem; min-width:116px;">
-                <option value="">Semua Sales</option>
-                <option value="isi">Sales Isi</option>
-                <option value="kosong">Sales Kosong</option>
-              </select>
+              <div class="sr-pill">
+                <span class="sr-pill-tag">CHANNEL</span>
+                <select id="singleRitChannelFilter" style="min-width:112px;">
+                  <option value="">Semua</option>
+                  <option value="MM">MM</option>
+                  <option value="MTI">MTI</option>
+                  <option value="GT">GT</option>
+                </select>
+              </div>
+              <div class="sr-cal-dd" id="srCalWrap">
+                <div class="sr-pill">
+                  <span class="sr-pill-tag">TANGGAL</span>
+                  <button type="button" class="sr-pill-btn" id="srCalBtn" aria-expanded="false">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.8;"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    <span id="srCalBtnText">Semua Tgl</span>
+                  </button>
+                </div>
+                <div class="sr-cal-menu" id="srCalMenu">
+                  <div class="date-cal-head">
+                    <button type="button" class="date-cal-nav" id="srCalPrev" title="Bulan sebelumnya">&#8249;</button>
+                    <div class="date-cal-month" id="srCalMonthLabel">-</div>
+                    <button type="button" class="date-cal-nav" id="srCalNext" title="Bulan berikutnya">&#8250;</button>
+                  </div>
+                  <div class="date-cal-grid" id="srCalGrid"></div>
+                  <div class="date-cal-foot" style="margin-top:8px;">
+                    <span style="font-size:0.68rem; color:var(--muted);">Titik kuning = ada sales</span>
+                    <button type="button" id="srCalAllBtn">Semua Tgl</button>
+                  </div>
+                </div>
+              </div>
+              <div class="sr-pill">
+                <span class="sr-pill-tag">SALES</span>
+                <select id="singleRitSalesFilter" style="min-width:112px;">
+                  <option value="">Semua</option>
+                  <option value="isi">Sales Isi</option>
+                  <option value="kosong">Sales Kosong</option>
+                </select>
+              </div>
+              <button type="button" class="btn btn-sm" id="singleRitResetFilterBtn" title="Reset filter Channel, Tanggal &amp; Sales" style="height:30px; padding:0 9px; gap:5px; display:inline-flex; align-items:center;">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+                <span>Reset</span>
+              </button>
             </div>
             <div style="display:flex; align-items:center; gap:8px; margin-left:auto;">
               <span id="singleRitDetailCount" style="font-size:0.75rem; color:var(--muted);"></span>
-              <button type="button" class="btn btn-sm btn-primary" id="exportSingleRitDetailBtn" style="height:28px; font-size:0.73rem; padding:0 10px;">
+              <button type="button" class="btn btn-sm btn-primary" id="exportSingleRitDetailBtn" style="height:30px; font-size:0.74rem; padding:0 11px;">
                 Export Excel
               </button>
             </div>
@@ -6114,20 +6197,52 @@
       return { dates, byStore };
     }
 
+    let srSelectedDate = '';
+    let srCalViewYear = 0;
+    let srCalViewMonth = 0;
+
+    function renderSrCalGrid(srDatesArr) {
+      const grid = $('srCalGrid');
+      const mLabel = $('srCalMonthLabel');
+      const btnText = $('srCalBtnText');
+      if (btnText) {
+        btnText.textContent = srSelectedDate ? fmtLrDateHeader(srSelectedDate) : 'Semua Tgl';
+      }
+      if (!grid || !mLabel) return;
+      const dateSet = new Set(srDatesArr || []);
+      if (!srCalViewYear) {
+        const ref = srSelectedDate || (srDatesArr && srDatesArr[0]) || new Date().toISOString().slice(0, 10);
+        srCalViewYear = parseInt(ref.slice(0, 4), 10);
+        srCalViewMonth = parseInt(ref.slice(5, 7), 10) - 1;
+      }
+      mLabel.textContent = `${MONTH_LONG_ID[srCalViewMonth]} ${srCalViewYear}`;
+      const dows = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+      let html = dows.map(d => `<div class="date-cal-dow">${d}</div>`).join('');
+      const firstJsDow = new Date(srCalViewYear, srCalViewMonth, 1).getDay();
+      const padStart = (firstJsDow + 6) % 7;
+      for (let i = 0; i < padStart; i++) html += '<div></div>';
+      const daysInMo = new Date(srCalViewYear, srCalViewMonth + 1, 0).getDate();
+      for (let d = 1; d <= daysInMo; d++) {
+        const iso = `${srCalViewYear}-${String(srCalViewMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const hasSales = dateSet.has(iso);
+        const isSel = iso === srSelectedDate;
+        const cls = ['date-cal-day', hasSales ? 'has-sales' : 'no-sales', isSel ? 'is-edge' : ''].filter(Boolean).join(' ');
+        html += `<button type="button" class="${cls}" data-iso="${iso}" title="${hasSales ? 'Ada sales' : 'Tidak ada sales'}">${d}</button>`;
+      }
+      grid.innerHTML = html;
+    }
+
     function getFilteredSingleRitDetailData() {
       const chFilter = ($('singleRitChannelFilter')?.value || '').trim().toUpperCase();
-      const dateSel = $('singleRitDateFilter');
       const salesFilter = ($('singleRitSalesFilter')?.value || '').trim();
       const latestMonth = getLatestSalesMonth();
-      const { dates: srDates, byStore } = getSingleRitStoreSalesDaily(lastSingleRitCode);
+      const { dates: allSrDates, byStore } = getSingleRitStoreSalesDaily(lastSingleRitCode);
+      const selectedDate = srSelectedDate || '';
 
-      if (dateSel) {
-        const prev = dateSel.value;
-        dateSel.innerHTML = `<option value="">Semua Tgl</option>` +
-          srDates.map(iso => `<option value="${escapeHtml(iso)}">${escapeHtml(fmtLrDateHeader(iso))}</option>`).join('');
-        if (prev && srDates.includes(prev)) dateSel.value = prev;
-      }
-      const selectedDate = dateSel ? dateSel.value : '';
+      renderSrCalGrid(allSrDates);
+
+      // Jika 1 tanggal dipilih, tampilkan HANYA kolom tanggal tersebut!
+      const srDates = selectedDate ? [selectedDate] : allSrDates;
 
       const rows = lastSingleRitCustRows
         .filter(c => !chFilter || String(c.channel || '').trim().toUpperCase() === chFilter)
@@ -6148,7 +6263,7 @@
         .slice()
         .sort((a, b) => String(a.kode || '').localeCompare(String(b.kode || '')));
 
-      return { rows, srDates, byStore, latestMonth, selectedDate };
+      return { rows, srDates, allSrDates, byStore, latestMonth, selectedDate };
     }
 
     function renderSingleRitDetailTable() {
@@ -6450,8 +6565,71 @@
     $('singleRitChannelFilter').addEventListener('change', () => {
       if (singleRitDetailOpen) renderSingleRitDetailTable();
     });
-    if ($('singleRitDateFilter')) {
-      $('singleRitDateFilter').addEventListener('change', () => {
+    (function initSrCal() {
+      const wrap = $('srCalWrap');
+      const btn = $('srCalBtn');
+      const grid = $('srCalGrid');
+      if (!wrap || !btn || !grid) return;
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = wrap.classList.toggle('open');
+        btn.setAttribute('aria-expanded', String(isOpen));
+        if (isOpen && singleRitDetailOpen) {
+          const { dates } = getSingleRitStoreSalesDaily(lastSingleRitCode);
+          renderSrCalGrid(dates);
+        }
+      });
+      document.addEventListener('click', (e) => {
+        if (!wrap.contains(e.target)) {
+          wrap.classList.remove('open');
+          btn.setAttribute('aria-expanded', 'false');
+        }
+      });
+      if ($('srCalPrev')) {
+        $('srCalPrev').addEventListener('click', (e) => {
+          e.stopPropagation();
+          srCalViewMonth--;
+          if (srCalViewMonth < 0) { srCalViewMonth = 11; srCalViewYear--; }
+          const { dates } = getSingleRitStoreSalesDaily(lastSingleRitCode);
+          renderSrCalGrid(dates);
+        });
+      }
+      if ($('srCalNext')) {
+        $('srCalNext').addEventListener('click', (e) => {
+          e.stopPropagation();
+          srCalViewMonth++;
+          if (srCalViewMonth > 11) { srCalViewMonth = 0; srCalViewYear++; }
+          const { dates } = getSingleRitStoreSalesDaily(lastSingleRitCode);
+          renderSrCalGrid(dates);
+        });
+      }
+      if ($('srCalAllBtn')) {
+        $('srCalAllBtn').addEventListener('click', (e) => {
+          e.stopPropagation();
+          srSelectedDate = '';
+          wrap.classList.remove('open');
+          btn.setAttribute('aria-expanded', 'false');
+          if (singleRitDetailOpen) renderSingleRitDetailTable();
+        });
+      }
+      grid.addEventListener('click', (e) => {
+        const dayBtn = e.target.closest('.date-cal-day');
+        if (!dayBtn) return;
+        e.stopPropagation();
+        const iso = dayBtn.getAttribute('data-iso');
+        if (!iso) return;
+        srSelectedDate = iso;
+        wrap.classList.remove('open');
+        btn.setAttribute('aria-expanded', 'false');
+        if (singleRitDetailOpen) renderSingleRitDetailTable();
+      });
+    })();
+    if ($('singleRitResetFilterBtn')) {
+      $('singleRitResetFilterBtn').addEventListener('click', () => {
+        if ($('singleRitChannelFilter')) $('singleRitChannelFilter').value = '';
+        if ($('singleRitSalesFilter')) $('singleRitSalesFilter').value = '';
+        srSelectedDate = '';
+        srCalViewYear = 0;
         if (singleRitDetailOpen) renderSingleRitDetailTable();
       });
     }
