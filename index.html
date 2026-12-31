@@ -8986,11 +8986,11 @@
       mLabel.textContent = `${MONTH_LONG_ID[dashCalViewMonth]} ${dashCalViewYear}`;
       if (hint) {
         if (!dashSalesDateStart && !dashSalesDateEnd) {
-          hint.innerHTML = `<span style="color:var(--muted);">-- --- -- s/d -- --- --</span> <span style="color:#facc15;font-weight:700;">Pilih tanggal!</span>`;
+          hint.innerHTML = `<div style="line-height:1.35;"><div style="color:var(--muted);">-- --- -- s/d -- --- --</div><div style="color:#facc15;font-weight:700;">Pilih tanggal!</div></div>`;
         } else if (dashCalPickPhase === 1) {
-          hint.innerHTML = `<span style="color:var(--muted);">${fmtIsoDateCompact(dashSalesDateStart)} s/d -- --- --</span> <span style="color:#facc15;font-weight:700;">Pilih tanggal akhir!</span>`;
+          hint.innerHTML = `<div style="line-height:1.35;"><div style="color:var(--muted);">${fmtIsoDateCompact(dashSalesDateStart)} s/d -- --- --</div><div style="color:#facc15;font-weight:700;">Pilih tanggal akhirnya!</div></div>`;
         } else {
-          hint.innerHTML = `<span style="color:var(--muted);">${fmtIsoDateCompact(dashSalesDateStart)} s/d ${fmtIsoDateCompact(dashSalesDateEnd)}</span>`;
+          hint.innerHTML = `<div style="color:var(--muted);line-height:1.35;">${fmtIsoDateCompact(dashSalesDateStart)} s/d ${fmtIsoDateCompact(dashSalesDateEnd)}</div>`;
         }
       }
 
@@ -9068,7 +9068,7 @@
         let yMaxE = cmList.length ? Math.max(...cmList.map(c => c.val)) : 180000000;
         if (yMaxE <= 0) yMaxE = 180000000;
         yMaxE *= 1.15;
-        const W = 980, H = 310, pL = 62, pR = 86, pT = 16, pB = 34;
+        const W = 980, H = 310, pL = 56, pR = 6, pT = 18, pB = 34;
         const plotH = H - pT - pB;
         const yPosE = (val) => pT + plotH - (val / yMaxE) * plotH;
         let gSvg = '';
@@ -9083,7 +9083,7 @@
         cmList.forEach(cm => {
           const y = yPosE(cm.val);
           cSvg += `<line x1="${pL}" y1="${y.toFixed(1)}" x2="${W - pR}" y2="${y.toFixed(1)}" stroke="${cm.color}" stroke-width="1.8" stroke-dasharray="${cm.dash}" />`;
-          cSvg += `<text x="${W - pR + 6}" y="${(y + 3.5).toFixed(1)}" fill="${cm.color}" font-size="9.5" font-weight="700">${cm.unit}: ${fmtShortEarly(cm.val)}</text>`;
+          cSvg += `<text x="${W - pR - 2}" y="${(y - 4).toFixed(1)}" text-anchor="end" fill="${cm.color}" font-size="9.5" font-weight="700">${cm.unit}: ${fmtShortEarly(cm.val)}</text>`;
           cLeg += `<span style="display:inline-flex;align-items:center;gap:5px;color:${cm.color};font-weight:700;"><span style="display:inline-block;width:14px;border-top:2px dashed ${cm.color};"></span>Max ${cm.unit} (${fmtFullEarly(cm.val)})</span>`;
         });
         const msg = dashSalesDateCleared
@@ -9367,7 +9367,7 @@
         let yMaxE = cmList.length ? Math.max(...cmList.map(c => c.val)) : 180000000;
         if (yMaxE <= 0) yMaxE = 180000000;
         yMaxE *= 1.15;
-        const W = 980, H = 310, pL = 62, pR = 86, pT = 16, pB = 34;
+        const W = 980, H = 310, pL = 56, pR = 6, pT = 18, pB = 34;
         const plotH = H - pT - pB;
         const yPosE = (val) => pT + plotH - (val / yMaxE) * plotH;
         let gSvg = '';
@@ -9382,7 +9382,7 @@
         cmList.forEach(cm => {
           const y = yPosE(cm.val);
           cSvg += `<line x1="${pL}" y1="${y.toFixed(1)}" x2="${W - pR}" y2="${y.toFixed(1)}" stroke="${cm.color}" stroke-width="1.8" stroke-dasharray="${cm.dash}" />`;
-          cSvg += `<text x="${W - pR + 6}" y="${(y + 3.5).toFixed(1)}" fill="${cm.color}" font-size="9.5" font-weight="700">${cm.unit}: ${fmtShort(cm.val)}</text>`;
+          cSvg += `<text x="${W - pR - 2}" y="${(y - 4).toFixed(1)}" text-anchor="end" fill="${cm.color}" font-size="9.5" font-weight="700">${cm.unit}: ${fmtShort(cm.val)}</text>`;
           cLeg += `<span style="display:inline-flex;align-items:center;gap:5px;color:${cm.color};font-weight:700;"><span style="display:inline-block;width:14px;border-top:2px dashed ${cm.color};"></span>Max ${cm.unit} (${fmtFull(cm.val)})</span>`;
         });
         const msgSvg = msgText
@@ -9534,7 +9534,7 @@
 
         const nBars = barItems.length;
         const rotateLabels = nBars > 8;
-        const pL = 62, pR = 86, pT = 22, pB = rotateLabels ? 68 : 40;
+        const pL = 56, pR = 6, pT = 22, pB = rotateLabels ? 68 : 40;
         const minPlotW = Math.max(832, nBars * (rotateLabels ? 34 : 58));
         const W = pL + minPlotW + pR;
         const H = rotateLabels ? 350 : 316;
@@ -9556,7 +9556,7 @@
           if (cm.val > yMax) return;
           const y = yPos(cm.val);
           capSvg += `<line x1="${pL}" y1="${y.toFixed(1)}" x2="${W - pR}" y2="${y.toFixed(1)}" stroke="${cm.color}" stroke-width="1.6" stroke-dasharray="${cm.dash}" opacity="0.9" />`;
-          capSvg += `<text x="${W - pR + 6}" y="${(y + 3.5).toFixed(1)}" fill="${cm.color}" font-size="9.5" font-weight="700">${cm.unit}: ${fmtShort(cm.val)}</text>`;
+          capSvg += `<text x="${W - pR - 2}" y="${(y - 4).toFixed(1)}" text-anchor="end" fill="${cm.color}" font-size="9.5" font-weight="700">${cm.unit}: ${fmtShort(cm.val)}</text>`;
         });
 
         const slotW = plotW / nBars;
@@ -9632,7 +9632,7 @@
       yMax *= 1.15;
 
       const W = 980, H = 310;
-      const pL = 62, pR = 86, pT = 16, pB = 34;
+      const pL = 56, pR = 6, pT = 18, pB = 34;
       const plotW = W - pL - pR;
       const plotH = H - pT - pB;
 
@@ -9667,7 +9667,7 @@
         if (cm.val > yMax) return;
         const y = yPos(cm.val);
         capSvg += `<line x1="${pL}" y1="${y.toFixed(1)}" x2="${W - pR}" y2="${y.toFixed(1)}" stroke="${cm.color}" stroke-width="1.8" stroke-dasharray="${cm.dash}" />`;
-        capSvg += `<text x="${W - pR + 6}" y="${(y + 3.5).toFixed(1)}" fill="${cm.color}" font-size="9.5" font-weight="700">${cm.unit}: ${fmtShort(cm.val)}</text>`;
+        capSvg += `<text x="${W - pR - 2}" y="${(y - 4).toFixed(1)}" text-anchor="end" fill="${cm.color}" font-size="9.5" font-weight="700">${cm.unit}: ${fmtShort(cm.val)}</text>`;
       });
 
       let linesSvg = '';
@@ -9844,13 +9844,9 @@
         if ($('dashSalesRitSearch')) $('dashSalesRitSearch').value = '';
         dashSalesExcludedWbs = new Set(wbGroups.map(g => g.id));
         if ($('dashSalesLoadFilter')) $('dashSalesLoadFilter').value = '';
-        dashSalesDateStart = '';
-        dashSalesDateEnd = '';
-        dashSalesDateCleared = true;
-        dashCalPickPhase = 0;
         dashSalesDefaultRouteMode = false;
         renderDashSalesByDepo();
-        showToast('Semua filter Sales Order dikosongkan.');
+        showToast('Filter LOG, JWK, Rute, Load & WB dikosongkan (tanggal tetap).');
       });
     }
     if ($('dashSalesShowLabelsBtn')) {
