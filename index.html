@@ -5299,6 +5299,15 @@
     }
     updateCustPeriodSubtitle();
 
+    function cleanWeirdChars(val) {
+      if (val === null || val === undefined) return val;
+      if (typeof val !== 'string') return val;
+      return val.replace(/[\uFFFD\u00A0]+/g, ' ').replace(/\s+/g, ' ').trim();
+    }
+    function cleanSheetMatrix(matrix) {
+      return matrix.map(row => row.map(v => typeof v === 'string' ? cleanWeirdChars(v) : v));
+    }
+
     function openCsvModal(tableName) {
       if (!sb) {
         openConfigModal();
@@ -5366,7 +5375,7 @@
           // Fungsi pembersih nilai CSV: hapus spasi berlebih & kosongkan error Excel (#N/A, #NAME?, #VALUE!, dll)
           const cleanCsvValue = (val) => {
             if (val === null || val === undefined) return '';
-            const s = String(val).replace(/\s+/g, ' ').trim();
+            const s = cleanWeirdChars(String(val));
             if (!s) return '';
             if (/^#(N\/A|NA|NAME\??|VALUE!?|REF!?|DIV\/0!?|NUM!?|NULL!?|CALC!?|SPILL!?|ERROR!?|GETTING_DATA|FIELD!?)$/i.test(s)) {
               return '';
@@ -6526,13 +6535,13 @@
       });
       const fname = `single_rit_${(lastSingleRitCode || 'detail').toLowerCase()}.xlsx`;
       if (window.XLSX && XLSX.utils) {
-        const ws = XLSX.utils.aoa_to_sheet([headers, ...data]);
+        const ws = XLSX.utils.aoa_to_sheet(cleanSheetMatrix([headers, ...data]));
         const wb = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, ws, 'List Toko');
         XLSX.writeFile(wb, fname);
         showToast(`File ${fname} berhasil diunduh.`, 'ok');
       } else {
-        const csvLines = [headers, ...data].map(row => row.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','));
+        const csvLines = [headers, ...data].map(row => row.map(v => `"${cleanWeirdChars(String(v ?? '')).replace(/"/g, '""')}"`).join(','));
         const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
@@ -7739,13 +7748,13 @@
           ];
         });
         if (window.XLSX && XLSX.utils) {
-          const ws = XLSX.utils.aoa_to_sheet([sHeaders, ...sData]);
+          const ws = XLSX.utils.aoa_to_sheet(cleanSheetMatrix([sHeaders, ...sData]));
           const wb = XLSX.utils.book_new();
           XLSX.utils.book_append_sheet(wb, ws, 'Search List Toko');
           XLSX.writeFile(wb, 'list_toko_search.xlsx');
           showToast('File list_toko_search.xlsx berhasil diunduh.', 'ok');
         } else {
-          const csvLines = [sHeaders, ...sData].map(row => row.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','));
+          const csvLines = [sHeaders, ...sData].map(row => row.map(v => `"${cleanWeirdChars(String(v ?? '')).replace(/"/g, '""')}"`).join(','));
           const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
           const a = document.createElement('a');
           a.href = URL.createObjectURL(blob);
@@ -7787,14 +7796,14 @@
       });
 
       if (window.XLSX && XLSX.utils) {
-        const ws = XLSX.utils.aoa_to_sheet([headers, ...data]);
+        const ws = XLSX.utils.aoa_to_sheet(cleanSheetMatrix([headers, ...data]));
         const wb = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, ws, 'List Route');
         XLSX.writeFile(wb, 'list_route.xlsx');
         showToast('File list_route.xlsx berhasil diunduh.', 'ok');
       } else {
         const csvLines = [headers, ...data].map(row =>
-          row.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')
+          row.map(v => `"${cleanWeirdChars(String(v ?? '')).replace(/"/g, '""')}"`).join(',')
         );
         const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
         const a = document.createElement('a');
@@ -9414,7 +9423,7 @@
             const pick = (row, cands) => {
               const h = cands.map(c => hMap[normalizeHeader(c)]).find(Boolean);
               if (!h) return '';
-              const v = String(row[h] ?? '').replace(/\s+/g, ' ').trim();
+              const v = cleanWeirdChars(String(row[h] ?? ''));
               return /^#(N\/A|NA|NAME\??|VALUE!?|REF!?)$/i.test(v) ? '' : v;
             };
             treeParsedCsvRows = (results.data || []).map(r => ({
@@ -9518,7 +9527,7 @@
           const pick = (row, aliases) => {
             for (const a of aliases) {
               const key = hMap[normalizeHeader(a)];
-              if (key !== undefined && row[key] !== undefined) return String(row[key]).trim();
+              if (key !== undefined && row[key] !== undefined) return cleanWeirdChars(String(row[key]));
             }
             return '';
           };
