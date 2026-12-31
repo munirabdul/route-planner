@@ -4082,7 +4082,7 @@
   <!-- MODAL: TABEL ALIAS KODE CUSTOMMER -->
   <!-- MODAL: TREE -->
   <div class="modal-backdrop" id="treeModal">
-    <div class="modal" style="max-width:980px; width:96vw;">
+    <div class="modal" style="max-width:1320px; width:98vw;">
       <div class="modal-header" style="padding:12px 18px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
         <h2 style="font-size:1.02rem; display:flex; align-items:center; gap:8px; margin:0;">
           <span class="title-bar" style="height:18px; background:var(--success);"></span>
@@ -4095,7 +4095,24 @@
       <div class="modal-body" style="padding:12px 18px;">
         <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
           <input type="search" class="search-input" id="treeSearchInput" placeholder="Cari kode, nama toko, rute, status, periode, minggu..." style="max-width:360px; flex:1;" />
-          <div style="display:flex; align-items:center; gap:6px;">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div class="multi-dd" id="treePeriodMulti">
+              <button type="button" class="multi-dd-btn" id="treePeriodBtn" aria-expanded="false" style="height:30px; min-width:140px;">
+                <span id="treePeriodBtnText">0 Periode</span>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.75;flex-shrink:0;"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </button>
+              <div class="multi-dd-menu" id="treePeriodMenu" style="min-width:250px; right:0; left:auto;">
+                <div class="multi-dd-actions">
+                  <button type="button" id="treePeriodAll">Semua</button>
+                  <button type="button" id="treePeriodNone">Kosongkan</button>
+                </div>
+                <div class="multi-dd-list" id="treePeriodList" style="max-height:260px;"></div>
+              </div>
+            </div>
+            <button class="btn btn-sm btn-danger hidden" id="treeDeletePeriodBtn" type="button" title="Hapus semua data pada periode yang dipilih" style="height:30px; padding:0 10px; gap:5px; display:inline-flex; align-items:center;">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+              <span>Hapus</span>
+            </button>
             <button class="btn btn-sm btn-success" id="toggleTreeCsvBtn" type="button">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
               <span>Upload CSV</span>
@@ -4131,8 +4148,8 @@
         </div>
 
         <div id="treeStorageNote" style="font-size:0.7rem; color:var(--muted); margin-bottom:8px;"></div>
-        <div class="table-wrap" style="max-height:380px; overflow:auto;">
-          <table>
+        <div class="table-wrap" style="max-height:60vh; overflow-y:auto; overflow-x:auto;">
+          <table style="font-size:0.74rem; width:100%;">
             <thead>
               <tr>
                 <th>Kode</th>
@@ -9318,7 +9335,50 @@
       }
     }
 
+    let treeSelectedPeriods = new Set();
+
+    function renderTreePeriodDropdown() {
+      const listEl = $('treePeriodList');
+      const btnText = $('treePeriodBtnText');
+      const delBtn = $('treeDeletePeriodBtn');
+      const counts = new Map();
+      treeRows.forEach(r => {
+        const p = String(r.periode || '').trim();
+        if (!p) return;
+        counts.set(p, (counts.get(p) || 0) + 1);
+      });
+      const periods = [...counts.keys()].sort();
+      const validSet = new Set(periods);
+      [...treeSelectedPeriods].forEach(p => { if (!validSet.has(p)) treeSelectedPeriods.delete(p); });
+
+      if (btnText) {
+        btnText.textContent = treeSelectedPeriods.size > 0
+          ? `${treeSelectedPeriods.size} periode dipilih`
+          : '0 Periode';
+      }
+      if (delBtn) {
+        delBtn.classList.toggle('hidden', treeSelectedPeriods.size === 0);
+      }
+      if (!listEl) return;
+      if (!periods.length) {
+        listEl.innerHTML = '<div style="font-size:0.72rem; color:var(--muted); padding:8px; text-align:center;">Tidak ada periode</div>';
+        return;
+      }
+      listEl.innerHTML = periods.map(p => {
+        const checked = treeSelectedPeriods.has(p);
+        const cnt = counts.get(p) || 0;
+        return `<label class="multi-dd-item${checked ? '' : ' is-unchecked'}">
+          <span class="multi-dd-item-left">
+            <input type="checkbox" class="tree-period-cb" data-val="${escapeHtml(p)}" ${checked ? 'checked' : ''} />
+            <span>${escapeHtml(p)}</span>
+          </span>
+          <span class="multi-dd-item-pct">${cnt.toLocaleString('id-ID')}</span>
+        </label>`;
+      }).join('');
+    }
+
     function renderTreeTable() {
+      renderTreePeriodDropdown();
       const tbody = $('treeTbody');
       const note = $('treeStorageNote');
       const info = $('treeCountInfo');
@@ -9329,18 +9389,25 @@
       }
       if (!tbody) return;
       const q = ($('treeSearchInput')?.value || '').trim().toLowerCase();
-      const filtered = !q ? treeRows : treeRows.filter(r =>
-        String(r.kode || '').toLowerCase().includes(q) ||
-        String(r.nama_toko || '').toLowerCase().includes(q) ||
-        String(r.rute || '').toLowerCase().includes(q) ||
-        String(r.status_toko || '').toLowerCase().includes(q) ||
-        String(r.periode || '').toLowerCase().includes(q) ||
-        String(r.minggu_ke || '').toLowerCase().includes(q)
-      );
+      const filtered = treeRows.filter(r => {
+        if (treeSelectedPeriods.size > 0 && !treeSelectedPeriods.has(String(r.periode || '').trim())) return false;
+        if (!q) return true;
+        return (
+          String(r.kode || '').toLowerCase().includes(q) ||
+          String(r.nama_toko || '').toLowerCase().includes(q) ||
+          String(r.rute || '').toLowerCase().includes(q) ||
+          String(r.status_toko || '').toLowerCase().includes(q) ||
+          String(r.periode || '').toLowerCase().includes(q) ||
+          String(r.minggu_ke || '').toLowerCase().includes(q)
+        );
+      });
       if (info) {
-        info.textContent = q
+        const parts = [];
+        if (treeSelectedPeriods.size > 0) parts.push(`${treeSelectedPeriods.size} periode dipilih`);
+        parts.push((q || treeSelectedPeriods.size > 0)
           ? `${filtered.length.toLocaleString('id-ID')} dari ${treeRows.length.toLocaleString('id-ID')} data`
-          : `${treeRows.length.toLocaleString('id-ID')} data tersimpan`;
+          : `${treeRows.length.toLocaleString('id-ID')} data tersimpan`);
+        info.textContent = parts.join(' · ');
       }
       if (!filtered.length) {
         tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:18px; color:var(--muted);">Belum ada data Tree yang cocok.</td></tr>';
@@ -9386,6 +9453,77 @@
     }
     if ($('treeSearchInput')) {
       $('treeSearchInput').addEventListener('input', debounce(renderTreeTable, 150));
+    }
+    (function initTreePeriodMulti() {
+      const wrap = $('treePeriodMulti');
+      const btn = $('treePeriodBtn');
+      const list = $('treePeriodList');
+      if (!wrap || !btn || !list) return;
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = wrap.classList.toggle('open');
+        btn.setAttribute('aria-expanded', String(isOpen));
+      });
+      document.addEventListener('click', (e) => {
+        if (!wrap.contains(e.target)) {
+          wrap.classList.remove('open');
+          btn.setAttribute('aria-expanded', 'false');
+        }
+      });
+      list.addEventListener('change', (e) => {
+        const cb = e.target.closest('.tree-period-cb');
+        if (!cb) return;
+        const v = cb.getAttribute('data-val');
+        if (cb.checked) treeSelectedPeriods.add(v);
+        else treeSelectedPeriods.delete(v);
+        renderTreeTable();
+      });
+      if ($('treePeriodAll')) {
+        $('treePeriodAll').addEventListener('click', (e) => {
+          e.stopPropagation();
+          list.querySelectorAll('.tree-period-cb').forEach(cb => {
+            const v = cb.getAttribute('data-val');
+            if (v) treeSelectedPeriods.add(v);
+          });
+          renderTreeTable();
+        });
+      }
+      if ($('treePeriodNone')) {
+        $('treePeriodNone').addEventListener('click', (e) => {
+          e.stopPropagation();
+          treeSelectedPeriods.clear();
+          renderTreeTable();
+        });
+      }
+    })();
+    if ($('treeDeletePeriodBtn')) {
+      $('treeDeletePeriodBtn').addEventListener('click', async () => {
+        const targets = [...treeSelectedPeriods];
+        if (!targets.length) return;
+        const delCount = treeRows.filter(r => targets.includes(String(r.periode || '').trim())).length;
+        if (!confirm(`Hapus ${delCount.toLocaleString('id-ID')} data dari ${targets.length} periode yang dipilih?`)) return;
+        const btn = $('treeDeletePeriodBtn');
+        btn.disabled = true;
+        let synced = false;
+        if (typeof sb !== 'undefined' && sb && !treeLocalOnly) {
+          try {
+            const { error } = await sb.from('store_trees').delete().in('periode', targets);
+            if (error) throw error;
+            synced = true;
+          } catch (err) {
+            showToast('Gagal hapus di Supabase: ' + err.message, 'err');
+          }
+        }
+        const targetSet = new Set(targets);
+        treeRows = treeRows.filter(r => !targetSet.has(String(r.periode || '').trim()));
+        treeSelectedPeriods.clear();
+        saveTreeToLocal(treeRows.slice(0, 5000));
+        btn.disabled = false;
+        renderTreeTable();
+        showToast(synced
+          ? `${targets.length} periode (${delCount.toLocaleString('id-ID')} baris) dihapus dari Supabase.`
+          : `${targets.length} periode (${delCount.toLocaleString('id-ID')} baris) dihapus dari lokal.`);
+      });
     }
     if ($('toggleTreeCsvBtn')) {
       $('toggleTreeCsvBtn').addEventListener('click', () => {
