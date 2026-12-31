@@ -3233,18 +3233,18 @@
         </div>
 
         <div class="dash-card" id="dashCardMonitorHarian" style="margin-top:14px; scroll-margin-top:76px;">
-          <div class="sod-card-head" style="flex-wrap:wrap;">
+          <div class="sod-card-head" style="flex-wrap:wrap !important; gap:10px; align-items:flex-start;">
             <div>
               <div class="dash-card-title" style="white-space:nowrap;">Monitor Sales Harian</div>
               <div id="mshSummaryText" style="font-size:0.75rem; color:var(--primary); font-weight:600; margin-top:2px;">0 Rute terpilih · Total SO Rp 0</div>
             </div>
-            <div class="sod-card-controls" style="flex-wrap:wrap;">
+            <div class="sod-card-controls" style="flex-wrap:wrap !important; max-width:100%; gap:6px; justify-content:flex-start;">
               <div class="sr-cal-dd" id="mshCalWrap">
                 <button type="button" class="date-dd-btn" id="mshCalBtn" aria-expanded="false">
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.8;"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
                   <span id="mshCalBtnText">-</span>
                 </button>
-                <div class="sr-cal-menu" id="mshCalMenu" style="left:auto; right:0;">
+                <div class="sr-cal-menu" id="mshCalMenu" style="left:0; right:auto;">
                   <div class="date-cal-head">
                     <button type="button" class="date-cal-nav" id="mshCalPrev">&#8249;</button>
                     <div class="date-cal-month" id="mshCalMonthLabel">-</div>
@@ -3257,17 +3257,63 @@
                   </div>
                 </div>
               </div>
-              <select id="mshDepoFilter" class="sod-mini-sel" title="Filter Depo">
-                <option value="">Semua Depo</option>
-              </select>
-              <select id="mshLogFilter" class="sod-mini-sel" title="Filter LOG">
-                <option value="">Semua LOG</option>
-              </select>
-              <select id="mshRuteFilter" class="sod-mini-sel" title="Filter Rute">
-                <option value="">Semua Rute</option>
-              </select>
-              <button type="button" class="btn btn-sm" id="mshOpenListBtn" style="height:28px; font-size:0.72rem; padding:0 9px;">Lihat List Toko</button>
-              <button type="button" class="btn btn-sm btn-primary" id="mshShowMapBtn" style="height:28px; font-size:0.72rem; padding:0 9px;">Tampilkan di Maps</button>
+              <div class="multi-dd" id="mshDepoMulti">
+                <button type="button" class="multi-dd-btn" id="mshDepoBtn" aria-expanded="false">
+                  <span id="mshDepoBtnText">Semua Depo</span>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.75;flex-shrink:0;"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </button>
+                <div class="multi-dd-menu" id="mshDepoMenu">
+                  <div class="multi-dd-actions">
+                    <button type="button" id="mshDepoAll">Semua</button>
+                    <button type="button" id="mshDepoNone">Kosongkan</button>
+                  </div>
+                  <div class="multi-dd-list" id="mshDepoList"></div>
+                </div>
+              </div>
+              <div class="multi-dd" id="mshLogMulti">
+                <button type="button" class="multi-dd-btn" id="mshLogBtn" aria-expanded="false">
+                  <span id="mshLogBtnText">Semua LOG</span>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.75;flex-shrink:0;"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </button>
+                <div class="multi-dd-menu" id="mshLogMenu">
+                  <div class="multi-dd-actions">
+                    <button type="button" id="mshLogAll">Semua</button>
+                    <button type="button" id="mshLogNone">Kosongkan</button>
+                  </div>
+                  <div class="multi-dd-list" id="mshLogList"></div>
+                </div>
+              </div>
+              <div class="multi-dd" id="mshJwkMulti">
+                <button type="button" class="multi-dd-btn" id="mshJwkBtn" aria-expanded="false">
+                  <span id="mshJwkBtnText">Semua JWK</span>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.75;flex-shrink:0;"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </button>
+                <div class="multi-dd-menu" id="mshJwkMenu">
+                  <div class="multi-dd-actions">
+                    <button type="button" id="mshJwkAll">Semua</button>
+                    <button type="button" id="mshJwkNone">Kosongkan</button>
+                  </div>
+                  <div class="multi-dd-list" id="mshJwkList"></div>
+                </div>
+              </div>
+              <div class="multi-dd" id="mshRuteMulti">
+                <button type="button" class="multi-dd-btn" id="mshRuteBtn" aria-expanded="false">
+                  <span id="mshRuteBtnText">Semua Rute</span>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.75;flex-shrink:0;"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </button>
+                <div class="multi-dd-menu" id="mshRuteMenu" style="min-width:225px;">
+                  <div style="padding:6px 6px 4px;">
+                    <input type="search" id="mshRuteSearch" placeholder="Cari: C2DS101, C2DS117..." style="width:100%; height:26px; padding:0 8px; border-radius:6px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:0.72rem; outline:none; font-family:inherit;" />
+                  </div>
+                  <div class="multi-dd-actions">
+                    <button type="button" id="mshRuteAll">Semua</button>
+                    <button type="button" id="mshRuteNone">Kosongkan</button>
+                  </div>
+                  <div class="multi-dd-list" id="mshRuteList"></div>
+                </div>
+              </div>
+              <button type="button" class="btn btn-sm" id="mshOpenListBtn" style="height:28px; font-size:0.72rem; padding:0 9px; white-space:nowrap;">Lihat List Toko</button>
+              <button type="button" class="btn btn-sm btn-primary" id="mshShowMapBtn" style="height:28px; font-size:0.72rem; padding:0 9px; white-space:nowrap;">Tampilkan di Maps</button>
             </div>
           </div>
           <div id="mshBarChart" style="width:100%; overflow-x:auto; margin-top:8px;"></div>
@@ -11989,47 +12035,54 @@
       grid.innerHTML = html;
     }
 
+    const mshSelDepos = new Set();
+    const mshSelLogs = new Set();
+    const mshSelJwks = new Set();
+    const mshSelRutes = new Set();
+
+    function renderMshMultiList(listEl, items, selSet, cbCls, emptyTxt) {
+      if (!listEl) return;
+      if (!items.length) {
+        listEl.innerHTML = `<div style="font-size:0.72rem; color:var(--muted); padding:8px; text-align:center;">${emptyTxt}</div>`;
+        return;
+      }
+      listEl.innerHTML = items.map(v => {
+        const checked = selSet.has(v);
+        return `<label class="multi-dd-item${checked ? '' : ' is-unchecked'}">
+          <span class="multi-dd-item-left">
+            <input type="checkbox" class="${cbCls}" data-val="${escapeHtml(v)}" ${checked ? 'checked' : ''} />
+            <span>${escapeHtml(v)}</span>
+          </span>
+        </label>`;
+      }).join('');
+    }
+
+    function updMshBtnLabel(id, selSet, defTxt, unitTxt) {
+      const el = $(id);
+      if (!el) return;
+      if (!selSet.size) el.textContent = defTxt;
+      else if (selSet.size === 1) el.textContent = [...selSet][0];
+      else el.textContent = `${selSet.size} ${unitTxt}`;
+    }
+
     function getMshFilteredData() {
       const sortedDates = getMshSalesDates();
       ensureMshDefaultDate(sortedDates);
       const custMap = new Map();
       const depoByRt = new Map();
       const logByRt = new Map();
-      const deposSet = new Set();
-      const logsSet = new Set();
       (state.customers || []).forEach(c => {
         const oid = resolveCanonicalOutletCode(c.kode);
         if (oid && !custMap.has(oid)) custMap.set(oid, c);
         const rt = String(c.rute || '').trim().toUpperCase();
         const dp = String(c.depo || '').trim().toUpperCase();
         const lg = String(c.logteam || '').trim().toUpperCase();
-        if (dp) deposSet.add(dp);
-        if (lg) logsSet.add(lg);
         if (rt && dp && !depoByRt.has(rt)) depoByRt.set(rt, dp);
         if (rt && lg && !logByRt.has(rt)) logByRt.set(rt, lg);
       });
 
-      const depoSel = $('mshDepoFilter');
-      const logSel = $('mshLogFilter');
-      const ruteSel = $('mshRuteFilter');
-      const curDepo = depoSel ? depoSel.value : '';
-      const curLog = logSel ? logSel.value : '';
-      const curRute = ruteSel ? ruteSel.value : '';
-
-      if (depoSel) {
-        depoSel.innerHTML = '<option value="">Semua Depo</option>' + [...deposSet].sort().map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
-        if (curDepo && deposSet.has(curDepo)) depoSel.value = curDepo;
-      }
-      if (logSel) {
-        logSel.innerHTML = '<option value="">Semua LOG</option>' + [...logsSet].sort().map(l => `<option value="${escapeHtml(l)}">${escapeHtml(l)}</option>`).join('');
-        if (curLog && logsSet.has(curLog)) logSel.value = curLog;
-      }
-
-      const fDepo = depoSel ? depoSel.value : '';
-      const fLog = logSel ? logSel.value : '';
-
-      const dayRows = [];
-      const ruteSetForDd = new Set();
+      const allDayRows = [];
+      const deposSet = new Set();
       (state.sales || []).forEach(s => {
         const m = String(s.delivery_date || '').trim().match(/^(\d{4}-\d{2}-\d{2})/);
         if (!m || m[1] !== mshSelectedDate) return;
@@ -12038,10 +12091,9 @@
         const rt = String(s.rit || '').trim().toUpperCase() || '(TANPA RUTE)';
         const dp = String(cust?.depo || depoByRt.get(rt) || '').trim().toUpperCase();
         const lg = String(cust?.logteam || logByRt.get(rt) || '').trim().toUpperCase() || '-';
-        if (fDepo && dp !== fDepo) return;
-        if (fLog && lg !== fLog) return;
-        ruteSetForDd.add(rt);
-        dayRows.push({
+        const jw = rt.length >= 2 && rt !== '(TANPA RUTE)' ? rt.slice(0, 2) : '';
+        if (dp) deposSet.add(dp);
+        allDayRows.push({
           iso: m[1],
           kode: oid || String(s.outlet_id || '').trim().toUpperCase(),
           nama_toko: cust?.nama_toko || s.outlet_name || '-',
@@ -12050,6 +12102,7 @@
           rute: rt,
           depo: dp || '-',
           log: lg,
+          jwk: jw,
           amount: Number(s.sum_total_amount || 0),
           estimator: cust?.estimator || '-',
           lat: cust ? Number(cust.latitude ?? cust.lat) : NaN,
@@ -12057,12 +12110,37 @@
         });
       });
 
-      if (ruteSel) {
-        ruteSel.innerHTML = '<option value="">Semua Rute</option>' + [...ruteSetForDd].sort().map(r => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join('');
-        if (curRute && ruteSetForDd.has(curRute)) ruteSel.value = curRute;
-      }
-      const fRute = ruteSel ? ruteSel.value : '';
-      const filteredRows = fRute ? dayRows.filter(r => r.rute === fRute) : dayRows;
+      // Prune & cascade: DEPO -> LOG -> JWK -> Rute
+      [...mshSelDepos].forEach(v => { if (!deposSet.has(v)) mshSelDepos.delete(v); });
+      const rowsAfterDepo = mshSelDepos.size ? allDayRows.filter(r => mshSelDepos.has(r.depo)) : allDayRows;
+
+      const logsSet = new Set(rowsAfterDepo.map(r => r.log).filter(Boolean));
+      [...mshSelLogs].forEach(v => { if (!logsSet.has(v)) mshSelLogs.delete(v); });
+      const rowsAfterLog = mshSelLogs.size ? rowsAfterDepo.filter(r => mshSelLogs.has(r.log)) : rowsAfterDepo;
+
+      const jwksSet = new Set(rowsAfterLog.map(r => r.jwk).filter(Boolean));
+      [...mshSelJwks].forEach(v => { if (!jwksSet.has(v)) mshSelJwks.delete(v); });
+      const rowsAfterJwk = mshSelJwks.size ? rowsAfterLog.filter(r => mshSelJwks.has(r.jwk)) : rowsAfterLog;
+
+      const rutesAll = [...new Set(rowsAfterJwk.map(r => r.rute))].sort();
+      const rutesValidSet = new Set(rutesAll);
+      [...mshSelRutes].forEach(v => { if (!rutesValidSet.has(v)) mshSelRutes.delete(v); });
+
+      const qRaw = ($('mshRuteSearch')?.value || '').trim().toUpperCase();
+      const qTokens = qRaw ? qRaw.split(/[\s,;]+/).map(t => t.trim()).filter(Boolean) : [];
+      const rutesDisp = qTokens.length ? rutesAll.filter(rt => qTokens.some(t => rt.includes(t))) : rutesAll;
+
+      renderMshMultiList($('mshDepoList'), [...deposSet].sort(), mshSelDepos, 'msh-depo-cb', 'Tidak ada Depo');
+      renderMshMultiList($('mshLogList'), [...logsSet].sort(), mshSelLogs, 'msh-log-cb', 'Tidak ada LOG');
+      renderMshMultiList($('mshJwkList'), [...jwksSet].sort(), mshSelJwks, 'msh-jwk-cb', 'Tidak ada JWK');
+      renderMshMultiList($('mshRuteList'), rutesDisp, mshSelRutes, 'msh-rute-cb', 'Tidak ada Rute');
+
+      updMshBtnLabel('mshDepoBtnText', mshSelDepos, 'Semua Depo', 'Depo');
+      updMshBtnLabel('mshLogBtnText', mshSelLogs, 'Semua LOG', 'LOG');
+      updMshBtnLabel('mshJwkBtnText', mshSelJwks, 'Semua JWK', 'JWK');
+      updMshBtnLabel('mshRuteBtnText', mshSelRutes, 'Semua Rute', 'Rute');
+
+      const filteredRows = mshSelRutes.size ? rowsAfterJwk.filter(r => mshSelRutes.has(r.rute)) : rowsAfterJwk;
       return { sortedDates, filteredRows };
     }
 
@@ -12233,8 +12311,54 @@
           renderMonitorSalesHarian();
         });
       }
-      ['mshDepoFilter', 'mshLogFilter', 'mshRuteFilter'].forEach(id => {
-        if ($(id)) $(id).addEventListener('change', renderMonitorSalesHarian);
+      const wireMshMulti = (wrapId, btnId, listId, allId, noneId, cbCls, selSet) => {
+        const wrap = $(wrapId), btn = $(btnId), list = $(listId);
+        if (!wrap || !btn || !list) return;
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const willOpen = !wrap.classList.contains('open');
+          document.querySelectorAll('#dashCardMonitorHarian .multi-dd.open, #dashCardMonitorHarian .sr-cal-dd.open').forEach(w => {
+            w.classList.remove('open');
+            const b = w.querySelector('button[aria-expanded]');
+            if (b) b.setAttribute('aria-expanded', 'false');
+          });
+          if (willOpen) wrap.classList.add('open');
+          btn.setAttribute('aria-expanded', String(willOpen));
+        });
+        list.addEventListener('change', (e) => {
+          const cb = e.target.closest('.' + cbCls);
+          if (!cb) return;
+          const v = cb.getAttribute('data-val');
+          if (cb.checked) selSet.add(v); else selSet.delete(v);
+          renderMonitorSalesHarian();
+        });
+        if ($(allId)) $(allId).addEventListener('click', (e) => {
+          e.stopPropagation();
+          list.querySelectorAll('.' + cbCls).forEach(cb => {
+            const v = cb.getAttribute('data-val');
+            if (v) selSet.add(v);
+          });
+          renderMonitorSalesHarian();
+        });
+        if ($(noneId)) $(noneId).addEventListener('click', (e) => {
+          e.stopPropagation();
+          selSet.clear();
+          renderMonitorSalesHarian();
+        });
+      };
+      wireMshMulti('mshDepoMulti', 'mshDepoBtn', 'mshDepoList', 'mshDepoAll', 'mshDepoNone', 'msh-depo-cb', mshSelDepos);
+      wireMshMulti('mshLogMulti', 'mshLogBtn', 'mshLogList', 'mshLogAll', 'mshLogNone', 'msh-log-cb', mshSelLogs);
+      wireMshMulti('mshJwkMulti', 'mshJwkBtn', 'mshJwkList', 'mshJwkAll', 'mshJwkNone', 'msh-jwk-cb', mshSelJwks);
+      wireMshMulti('mshRuteMulti', 'mshRuteBtn', 'mshRuteList', 'mshRuteAll', 'mshRuteNone', 'msh-rute-cb', mshSelRutes);
+      if ($('mshRuteSearch')) {
+        $('mshRuteSearch').addEventListener('click', (e) => e.stopPropagation());
+        $('mshRuteSearch').addEventListener('input', () => renderMonitorSalesHarian());
+      }
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('#mshDepoMulti')) $('mshDepoMulti')?.classList.remove('open');
+        if (!e.target.closest('#mshLogMulti')) $('mshLogMulti')?.classList.remove('open');
+        if (!e.target.closest('#mshJwkMulti')) $('mshJwkMulti')?.classList.remove('open');
+        if (!e.target.closest('#mshRuteMulti')) $('mshRuteMulti')?.classList.remove('open');
       });
       if ($('mshOpenListBtn')) $('mshOpenListBtn').addEventListener('click', () => {
         renderMshStoreModalTable();
