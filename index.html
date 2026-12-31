@@ -3232,6 +3232,48 @@
           <div id="dashSalesDepoLegend" class="sod-legend-wrap"></div>
         </div>
 
+        <div class="dash-card" id="dashCardMonitorHarian" style="margin-top:14px; scroll-margin-top:76px;">
+          <div class="sod-card-head" style="flex-wrap:wrap;">
+            <div>
+              <div class="dash-card-title" style="white-space:nowrap;">Monitor Sales Harian</div>
+              <div id="mshSummaryText" style="font-size:0.75rem; color:var(--primary); font-weight:600; margin-top:2px;">0 Rute terpilih · Total SO Rp 0</div>
+            </div>
+            <div class="sod-card-controls" style="flex-wrap:wrap;">
+              <div class="sr-cal-dd" id="mshCalWrap">
+                <button type="button" class="date-dd-btn" id="mshCalBtn" aria-expanded="false">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.8;"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                  <span id="mshCalBtnText">-</span>
+                </button>
+                <div class="sr-cal-menu" id="mshCalMenu" style="left:auto; right:0;">
+                  <div class="date-cal-head">
+                    <button type="button" class="date-cal-nav" id="mshCalPrev">&#8249;</button>
+                    <div class="date-cal-month" id="mshCalMonthLabel">-</div>
+                    <button type="button" class="date-cal-nav" id="mshCalNext">&#8250;</button>
+                  </div>
+                  <div class="date-cal-grid" id="mshCalGrid"></div>
+                  <div class="date-cal-foot" style="margin-top:8px;">
+                    <span style="font-size:0.68rem; color:var(--muted);">Titik kuning = ada sales</span>
+                    <button type="button" id="mshCalLatestBtn">Terbaru</button>
+                  </div>
+                </div>
+              </div>
+              <select id="mshDepoFilter" class="sod-mini-sel" title="Filter Depo">
+                <option value="">Semua Depo</option>
+              </select>
+              <select id="mshLogFilter" class="sod-mini-sel" title="Filter LOG">
+                <option value="">Semua LOG</option>
+              </select>
+              <select id="mshRuteFilter" class="sod-mini-sel" title="Filter Rute">
+                <option value="">Semua Rute</option>
+              </select>
+              <button type="button" class="btn btn-sm" id="mshOpenListBtn" style="height:28px; font-size:0.72rem; padding:0 9px;">Lihat List Toko</button>
+              <button type="button" class="btn btn-sm btn-primary" id="mshShowMapBtn" style="height:28px; font-size:0.72rem; padding:0 9px;">Tampilkan di Maps</button>
+            </div>
+          </div>
+          <div id="mshBarChart" style="width:100%; overflow-x:auto; margin-top:8px;"></div>
+          <div id="mshBarLegend" class="sod-legend-wrap"></div>
+        </div>
+
         <div class="dash-card" id="dashCardAdditional" style="margin-top:14px; scroll-margin-top:76px;">
           <div class="sod-card-head">
             <div>
@@ -3556,8 +3598,7 @@
           <div class="nav-panel-top">
             <span><strong>Mode Navigasi Aktif:</strong> geser peta bebas seperti biasa — klik diam (atau tombol <em>+ Rute</em> di popup) untuk menambah titik.</span>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button class="btn btn-sm btn-primary" id="calcRouteBtn" type="button">Hitung Jalur</button>
-              <button class="btn btn-sm btn-success" id="optRouteBtn" type="button">Optimasi Rute</button>
+              <button class="btn btn-sm btn-success" id="optRouteBtn" type="button" title="Optimasi rute otomatis dari depo rute / depo terdekat">Optimasi Rute</button>
               <button class="btn btn-sm btn-danger" id="clearNavBtn" type="button">Reset Navigasi</button>
             </div>
           </div>
@@ -4167,6 +4208,57 @@
       <div class="modal-footer" style="padding:10px 18px; display:flex; align-items:center; justify-content:space-between;">
         <span id="treeCountInfo" style="font-size:0.74rem; color:var(--muted);">0 data tersimpan</span>
         <button class="btn btn-sm" id="closeTreeFooterBtn" type="button">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: MONITOR SALES HARIAN - LIST TOKO -->
+  <div class="modal-backdrop" id="mshStoreModal">
+    <div class="modal" style="max-width:1180px; width:96vw;">
+      <div class="modal-header" style="padding:12px 18px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
+        <div>
+          <h2 style="font-size:1.02rem; display:flex; align-items:center; gap:8px; margin:0;">
+            <span class="title-bar" style="height:18px;"></span>
+            <span>List Toko — Monitor Sales Harian</span>
+          </h2>
+          <div id="mshModalSub" style="font-size:0.75rem; color:var(--primary); font-weight:600; margin-top:2px;"></div>
+        </div>
+        <button class="btn" id="closeMshModalBtn" type="button" title="Tutup" style="width:30px;height:30px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" style="padding:12px 18px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; flex:1;">
+            <input type="search" class="search-input" id="mshStoreSearch" placeholder="Cari kode, nama toko, rute, estimator..." style="max-width:320px; flex:1;" />
+            <select id="mshStoreChannelFilter" class="select-input" style="height:34px; font-size:0.78rem; min-width:130px;">
+              <option value="">Semua Channel</option>
+              <option value="MM">MM</option>
+              <option value="MTI">MTI</option>
+              <option value="GT">GT</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap" style="max-height:58vh; overflow:auto;">
+          <table style="font-size:0.74rem; width:100%;">
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>Kode Toko</th>
+                <th>Nama Toko</th>
+                <th>Toko</th>
+                <th>Channel</th>
+                <th>Rute</th>
+                <th class="num">Sales Order</th>
+                <th>Estimator</th>
+              </tr>
+            </thead>
+            <tbody id="mshStoreTbody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer" style="padding:10px 18px;">
+        <button class="btn btn-sm" id="closeMshFooterBtn" type="button">Tutup</button>
       </div>
     </div>
   </div>
@@ -5084,6 +5176,7 @@
 
       // 3. Chart Sales by Depo (Qty / Tate / Amount + filter bulan)
       renderDashSalesByDepo();
+      if (typeof renderMonitorSalesHarian === 'function') renderMonitorSalesHarian();
       if (typeof updateDashboardTopLoadKpis === 'function') updateDashboardTopLoadKpis();
     }
 
@@ -6762,8 +6855,91 @@
         setTimeout(() => routeMap.invalidateSize(), 60);
       }
     });
-    $('calcRouteBtn').addEventListener('click', () => computeOsrmRoute(false));
-    $('optRouteBtn').addEventListener('click', () => computeOsrmRoute(true));
+    function haversineKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const toRad = d => d * Math.PI / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function autoBuildNavStopsFromMap() {
+      const collected = [];
+      const seen = new Set();
+      const grabLayer = (lyr) => {
+        if (!lyr || typeof lyr.eachLayer !== 'function') return;
+        lyr.eachLayer(m => {
+          if (typeof m.getLatLng !== 'function') return;
+          const ll = m.getLatLng();
+          if (!ll || isNaN(ll.lat) || isNaN(ll.lng)) return;
+          const key = `${ll.lat.toFixed(5)},${ll.lng.toFixed(5)}`;
+          if (seen.has(key)) return;
+          seen.add(key);
+          let label = `Titik ${collected.length + 1}`;
+          let depoHint = '';
+          try {
+            const p = m.getPopup && m.getPopup();
+            const txt = p ? String(p.getContent() || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() : '';
+            if (txt) {
+              label = txt.slice(0, 38);
+              const dm = txt.match(/\b(DP-[A-Z0-9]+|YI-[A-Z0-9]+)\b/i);
+              if (dm) depoHint = dm[1].toUpperCase();
+            }
+          } catch {}
+          collected.push({ lat: ll.lat, lng: ll.lng, label, depoHint });
+        });
+      };
+      grabLayer(searchListLayer);
+      if (!collected.length) grabLayer(routeMarkersLayer);
+      if (!collected.length) return false;
+
+      // Cari depo awal: sesuai depo rute jika ada, atau depo terdekat dari rata-rata titik toko
+      const depos = (state.depos || []).filter(d => !isNaN(Number(d.lat)) && !isNaN(Number(d.lng)));
+      let startDepo = null;
+      const hintCounts = new Map();
+      collected.forEach(pt => { if (pt.depoHint) hintCounts.set(pt.depoHint, (hintCounts.get(pt.depoHint) || 0) + 1); });
+      if (hintCounts.size === 1) {
+        const onlyCode = [...hintCounts.keys()][0];
+        startDepo = depos.find(d => String(d.kode_depo || '').trim().toUpperCase() === onlyCode) || null;
+      }
+      if (!startDepo && depos.length) {
+        const avgLat = collected.reduce((s, p) => s + p.lat, 0) / collected.length;
+        const avgLng = collected.reduce((s, p) => s + p.lng, 0) / collected.length;
+        let bestD = Infinity;
+        depos.forEach(d => {
+          const dist = haversineKm(avgLat, avgLng, Number(d.lat), Number(d.lng));
+          if (dist < bestD) { bestD = dist; startDepo = d; }
+        });
+      }
+
+      const stops = [];
+      if (startDepo) {
+        stops.push({
+          lat: Number(startDepo.lat),
+          lng: Number(startDepo.lng),
+          label: `DEPO: ${startDepo.kode_depo || startDepo.nama || 'Start'}`
+        });
+      }
+      collected.slice(0, 24).forEach(pt => {
+        stops.push({ lat: pt.lat, lng: pt.lng, label: pt.label });
+      });
+      if (stops.length < 2) return false;
+      navStops = stops;
+      renderNavStops();
+      return true;
+    }
+
+    $('optRouteBtn').addEventListener('click', () => {
+      if (navStops.length < 2) {
+        const ok = autoBuildNavStopsFromMap();
+        if (!ok) {
+          showToast('Filter 1 rute / Search List toko dulu, atau pilih minimal 2 titik.', 'err');
+          return;
+        }
+      }
+      computeOsrmRoute(true);
+    });
     $('clearNavBtn').addEventListener('click', clearNavAll);
     $('openSingleRitBtn').addEventListener('click', openSingleRitModal);
     $('closeSingleRitFooterBtn').addEventListener('click', () => {
@@ -11747,6 +11923,355 @@
     }
 
         loadAllData();
+
+    // =====================================================
+    // MONITOR SALES HARIAN (DASHBOARD)
+    // =====================================================
+    let mshSelectedDate = '';
+    let mshCalViewYear = 0;
+    let mshCalViewMonth = 0;
+    const MSH_LOG_COLORS = {
+      AD: '#facc15',
+      DS: '#38bdf8',
+      TS: '#a855f7',
+      RJ: '#4ade80',
+      YI: '#fb923c'
+    };
+    const MSH_FALLBACK_COLORS = ['#f472b6', '#14b8a6', '#60a5fa', '#e879f9', '#94a3b8'];
+
+    function getMshLogColor(log) {
+      const k = String(log || '').trim().toUpperCase();
+      if (MSH_LOG_COLORS[k]) return MSH_LOG_COLORS[k];
+      let h = 0;
+      for (let i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) % MSH_FALLBACK_COLORS.length;
+      return MSH_FALLBACK_COLORS[h] || '#94a3b8';
+    }
+
+    function getMshSalesDates() {
+      const set = new Set();
+      (state.sales || []).forEach(s => {
+        const m = String(s.delivery_date || '').trim().match(/^(\d{4}-\d{2}-\d{2})/);
+        if (m) set.add(m[1]);
+      });
+      return [...set].sort();
+    }
+
+    function ensureMshDefaultDate(sortedDates) {
+      if (!sortedDates.length) { mshSelectedDate = ''; return; }
+      if (!mshSelectedDate || !sortedDates.includes(mshSelectedDate)) {
+        mshSelectedDate = sortedDates[sortedDates.length - 1];
+      }
+      if (!mshCalViewYear) {
+        mshCalViewYear = parseInt(mshSelectedDate.slice(0, 4), 10);
+        mshCalViewMonth = parseInt(mshSelectedDate.slice(5, 7), 10) - 1;
+      }
+    }
+
+    function renderMshCalGrid(sortedDates) {
+      const grid = $('mshCalGrid');
+      const mLabel = $('mshCalMonthLabel');
+      const btnText = $('mshCalBtnText');
+      if (btnText) btnText.textContent = mshSelectedDate ? fmtIsoDateCompact(mshSelectedDate) : 'Pilih Tgl';
+      if (!grid || !mLabel || !mshCalViewYear) return;
+      const dSet = new Set(sortedDates);
+      mLabel.textContent = `${MONTH_LONG_ID[mshCalViewMonth]} ${mshCalViewYear}`;
+      const dows = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+      let html = dows.map(d => `<div class="date-cal-dow">${d}</div>`).join('');
+      const pad = (new Date(mshCalViewYear, mshCalViewMonth, 1).getDay() + 6) % 7;
+      for (let i = 0; i < pad; i++) html += '<div></div>';
+      const daysInMo = new Date(mshCalViewYear, mshCalViewMonth + 1, 0).getDate();
+      for (let d = 1; d <= daysInMo; d++) {
+        const iso = `${mshCalViewYear}-${String(mshCalViewMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const hasSales = dSet.has(iso);
+        const cls = ['date-cal-day', hasSales ? 'has-sales' : 'no-sales', iso === mshSelectedDate ? 'is-edge' : ''].filter(Boolean).join(' ');
+        html += `<button type="button" class="${cls}" data-iso="${iso}">${d}</button>`;
+      }
+      grid.innerHTML = html;
+    }
+
+    function getMshFilteredData() {
+      const sortedDates = getMshSalesDates();
+      ensureMshDefaultDate(sortedDates);
+      const custMap = new Map();
+      const depoByRt = new Map();
+      const logByRt = new Map();
+      const deposSet = new Set();
+      const logsSet = new Set();
+      (state.customers || []).forEach(c => {
+        const oid = resolveCanonicalOutletCode(c.kode);
+        if (oid && !custMap.has(oid)) custMap.set(oid, c);
+        const rt = String(c.rute || '').trim().toUpperCase();
+        const dp = String(c.depo || '').trim().toUpperCase();
+        const lg = String(c.logteam || '').trim().toUpperCase();
+        if (dp) deposSet.add(dp);
+        if (lg) logsSet.add(lg);
+        if (rt && dp && !depoByRt.has(rt)) depoByRt.set(rt, dp);
+        if (rt && lg && !logByRt.has(rt)) logByRt.set(rt, lg);
+      });
+
+      const depoSel = $('mshDepoFilter');
+      const logSel = $('mshLogFilter');
+      const ruteSel = $('mshRuteFilter');
+      const curDepo = depoSel ? depoSel.value : '';
+      const curLog = logSel ? logSel.value : '';
+      const curRute = ruteSel ? ruteSel.value : '';
+
+      if (depoSel) {
+        depoSel.innerHTML = '<option value="">Semua Depo</option>' + [...deposSet].sort().map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
+        if (curDepo && deposSet.has(curDepo)) depoSel.value = curDepo;
+      }
+      if (logSel) {
+        logSel.innerHTML = '<option value="">Semua LOG</option>' + [...logsSet].sort().map(l => `<option value="${escapeHtml(l)}">${escapeHtml(l)}</option>`).join('');
+        if (curLog && logsSet.has(curLog)) logSel.value = curLog;
+      }
+
+      const fDepo = depoSel ? depoSel.value : '';
+      const fLog = logSel ? logSel.value : '';
+
+      const dayRows = [];
+      const ruteSetForDd = new Set();
+      (state.sales || []).forEach(s => {
+        const m = String(s.delivery_date || '').trim().match(/^(\d{4}-\d{2}-\d{2})/);
+        if (!m || m[1] !== mshSelectedDate) return;
+        const oid = resolveCanonicalOutletCode(s.outlet_id);
+        const cust = custMap.get(oid) || null;
+        const rt = String(s.rit || '').trim().toUpperCase() || '(TANPA RUTE)';
+        const dp = String(cust?.depo || depoByRt.get(rt) || '').trim().toUpperCase();
+        const lg = String(cust?.logteam || logByRt.get(rt) || '').trim().toUpperCase() || '-';
+        if (fDepo && dp !== fDepo) return;
+        if (fLog && lg !== fLog) return;
+        ruteSetForDd.add(rt);
+        dayRows.push({
+          iso: m[1],
+          kode: oid || String(s.outlet_id || '').trim().toUpperCase(),
+          nama_toko: cust?.nama_toko || s.outlet_name || '-',
+          toko: cust?.toko || '-',
+          channel: String(cust?.channel || '').trim().toUpperCase() || '-',
+          rute: rt,
+          depo: dp || '-',
+          log: lg,
+          amount: Number(s.sum_total_amount || 0),
+          estimator: cust?.estimator || '-',
+          lat: cust ? Number(cust.latitude ?? cust.lat) : NaN,
+          lng: cust ? Number(cust.longitude ?? cust.lng) : NaN
+        });
+      });
+
+      if (ruteSel) {
+        ruteSel.innerHTML = '<option value="">Semua Rute</option>' + [...ruteSetForDd].sort().map(r => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join('');
+        if (curRute && ruteSetForDd.has(curRute)) ruteSel.value = curRute;
+      }
+      const fRute = ruteSel ? ruteSel.value : '';
+      const filteredRows = fRute ? dayRows.filter(r => r.rute === fRute) : dayRows;
+      return { sortedDates, filteredRows };
+    }
+
+    function renderMonitorSalesHarian() {
+      const chartEl = $('mshBarChart');
+      const legendEl = $('mshBarLegend');
+      const sumEl = $('mshSummaryText');
+      if (!chartEl) return;
+
+      const { sortedDates, filteredRows } = getMshFilteredData();
+      renderMshCalGrid(sortedDates);
+
+      const byRute = new Map();
+      let grandTotal = 0;
+      filteredRows.forEach(r => {
+        grandTotal += r.amount;
+        if (!byRute.has(r.rute)) byRute.set(r.rute, { rute: r.rute, log: r.log, depo: r.depo, amount: 0 });
+        byRute.get(r.rute).amount += r.amount;
+      });
+      const bars = [...byRute.values()].sort((a, b) => a.amount - b.amount);
+      if (sumEl) {
+        sumEl.textContent = `${bars.length.toLocaleString('id-ID')} Rute terpilih · Total SO ${formatRupiah(grandTotal)}`;
+      }
+      if (!bars.length) {
+        chartEl.innerHTML = '<div style="font-size:0.78rem; color:var(--muted); padding:28px 0; text-align:center;">Tidak ada data sales untuk tanggal &amp; filter yang dipilih.</div>';
+        if (legendEl) legendEl.innerHTML = '';
+        return;
+      }
+
+      const fmtShortM = (v) => {
+        if (v >= 1e9) return (v / 1e9).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + 'M';
+        if (v >= 1e6) return (v / 1e6).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + 'jt';
+        if (v >= 1e3) return (v / 1e3).toLocaleString('id-ID', { maximumFractionDigits: 0 }) + 'rb';
+        return Math.round(v).toString();
+      };
+
+      let yMax = Math.max(...bars.map(b => b.amount), 1) * 1.15;
+      const nBars = bars.length;
+      const rotate = nBars > 8;
+      const pL = 56, pR = 6, pT = 18, pB = rotate ? 70 : 38;
+      const minPlotW = Math.max(880, nBars * (rotate ? 30 : 54));
+      const W = pL + minPlotW + pR;
+      const H = rotate ? 330 : 290;
+      const plotW = W - pL - pR;
+      const plotH = H - pT - pB;
+      const yPos = (val) => pT + plotH - (val / yMax) * plotH;
+
+      let gridSvg = '';
+      for (let i = 0; i <= 5; i++) {
+        const v = (yMax / 5) * i;
+        const y = yPos(v);
+        gridSvg += `<line x1="${pL}" y1="${y.toFixed(1)}" x2="${W - pR}" y2="${y.toFixed(1)}" stroke="rgba(148,163,184,0.16)" stroke-width="1" />`;
+        gridSvg += `<text x="${pL - 8}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" fill="var(--muted)" font-size="10">${fmtShortM(v)}</text>`;
+      }
+
+      const slotW = plotW / nBars;
+      const barW = Math.max(10, Math.min(44, slotW * 0.68));
+      let barsSvg = '';
+      let xSvg = '';
+      const usedLogs = new Map();
+      bars.forEach((b, i) => {
+        const col = getMshLogColor(b.log);
+        usedLogs.set(b.log, col);
+        const cx = pL + slotW * i + slotW / 2;
+        const by = yPos(b.amount);
+        const bh = Math.max(0, (pT + plotH) - by);
+        const tip = `${b.rute} · LOG ${b.log} · Depo ${b.depo} · ${formatRupiah(b.amount)}`;
+        barsSvg += `<rect x="${(cx - barW / 2).toFixed(1)}" y="${by.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="${col}" opacity="0.92"><title>${escapeHtml(tip)}</title></rect>`;
+        if (rotate) {
+          xSvg += `<text x="${cx.toFixed(1)}" y="${(pT + plotH + 10).toFixed(1)}" text-anchor="end" fill="var(--text)" font-size="9" font-weight="600" transform="rotate(-42 ${cx.toFixed(1)} ${(pT + plotH + 10).toFixed(1)})">${escapeHtml(b.rute)}</text>`;
+        } else {
+          xSvg += `<text x="${cx.toFixed(1)}" y="${(pT + plotH + 18).toFixed(1)}" text-anchor="middle" fill="var(--text)" font-size="9.5" font-weight="600">${escapeHtml(b.rute)}</text>`;
+        }
+      });
+
+      chartEl.innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%; min-width:${Math.min(W, Math.max(680, nBars * 28))}px; height:auto; display:block;">${gridSvg}${barsSvg}${xSvg}</svg>`;
+      if (legendEl) {
+        const lgHtml = [...usedLogs.entries()].sort((a, b) => a[0].localeCompare(b[0]))
+          .map(([lg, col]) => `<span style="display:inline-flex;align-items:center;gap:5px;"><span class="dash-dot" style="background:${col};"></span><span>LOG ${escapeHtml(lg)}</span></span>`).join('');
+        legendEl.innerHTML = `<div class="sod-legend-row">${lgHtml}</div>`;
+      }
+    }
+
+    function renderMshStoreModalTable() {
+      const { filteredRows } = getMshFilteredData();
+      const q = ($('mshStoreSearch')?.value || '').trim().toLowerCase();
+      const chFlt = ($('mshStoreChannelFilter')?.value || '').trim().toUpperCase();
+      const rows = filteredRows.filter(r => {
+        if (chFlt && r.channel !== chFlt) return false;
+        if (!q) return true;
+        return (
+          r.kode.toLowerCase().includes(q) ||
+          r.nama_toko.toLowerCase().includes(q) ||
+          r.rute.toLowerCase().includes(q) ||
+          r.estimator.toLowerCase().includes(q) ||
+          r.toko.toLowerCase().includes(q)
+        );
+      });
+      let cMM = 0, cMTI = 0, cGT = 0, tot = 0;
+      rows.forEach(r => {
+        if (r.channel === 'MM') cMM++;
+        else if (r.channel === 'MTI') cMTI++;
+        else if (r.channel === 'GT') cGT++;
+        tot += r.amount;
+      });
+      if ($('mshModalSub')) {
+        $('mshModalSub').textContent = `${cMM}MM, ${cMTI}MTI, ${cGT}GT (Total SO ${formatRupiah(tot)})`;
+      }
+      const tbody = $('mshStoreTbody');
+      if (!tbody) return;
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:18px; color:var(--muted);">Tidak ada toko yang cocok.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = rows.map(r => {
+        const chCls = r.channel === 'MTI' ? 'color:#f87171;font-weight:700;' : (r.channel === 'GT' ? 'color:#4ade80;font-weight:700;' : '');
+        return `<tr>
+          <td>${escapeHtml(fmtLrDateHeader(r.iso))}</td>
+          <td><strong>${escapeHtml(r.kode)}</strong></td>
+          <td>${escapeHtml(r.nama_toko)}</td>
+          <td>${escapeHtml(r.toko)}</td>
+          <td style="${chCls}">${escapeHtml(r.channel)}</td>
+          <td>${escapeHtml(r.rute)}</td>
+          <td class="num">${formatRupiah(r.amount)}</td>
+          <td>${escapeHtml(r.estimator)}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    (function initMshEvents() {
+      const wrap = $('mshCalWrap'), btn = $('mshCalBtn'), grid = $('mshCalGrid');
+      if (wrap && btn && grid) {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          wrap.classList.toggle('open');
+          btn.setAttribute('aria-expanded', String(wrap.classList.contains('open')));
+        });
+        document.addEventListener('click', (e) => {
+          if (!wrap.contains(e.target)) { wrap.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); }
+        });
+        if ($('mshCalPrev')) $('mshCalPrev').addEventListener('click', (e) => {
+          e.stopPropagation(); mshCalViewMonth--; if (mshCalViewMonth < 0) { mshCalViewMonth = 11; mshCalViewYear--; }
+          renderMshCalGrid(getMshSalesDates());
+        });
+        if ($('mshCalNext')) $('mshCalNext').addEventListener('click', (e) => {
+          e.stopPropagation(); mshCalViewMonth++; if (mshCalViewMonth > 11) { mshCalViewMonth = 0; mshCalViewYear++; }
+          renderMshCalGrid(getMshSalesDates());
+        });
+        if ($('mshCalLatestBtn')) $('mshCalLatestBtn').addEventListener('click', (e) => {
+          e.stopPropagation();
+          const dates = getMshSalesDates();
+          if (dates.length) {
+            mshSelectedDate = dates[dates.length - 1];
+            mshCalViewYear = parseInt(mshSelectedDate.slice(0, 4), 10);
+            mshCalViewMonth = parseInt(mshSelectedDate.slice(5, 7), 10) - 1;
+          }
+          wrap.classList.remove('open');
+          renderMonitorSalesHarian();
+        });
+        grid.addEventListener('click', (e) => {
+          const dBtn = e.target.closest('.date-cal-day');
+          if (!dBtn) return;
+          e.stopPropagation();
+          const iso = dBtn.getAttribute('data-iso');
+          if (!iso) return;
+          mshSelectedDate = iso;
+          wrap.classList.remove('open');
+          renderMonitorSalesHarian();
+        });
+      }
+      ['mshDepoFilter', 'mshLogFilter', 'mshRuteFilter'].forEach(id => {
+        if ($(id)) $(id).addEventListener('change', renderMonitorSalesHarian);
+      });
+      if ($('mshOpenListBtn')) $('mshOpenListBtn').addEventListener('click', () => {
+        renderMshStoreModalTable();
+        $('mshStoreModal')?.classList.add('open');
+      });
+      if ($('closeMshModalBtn')) $('closeMshModalBtn').addEventListener('click', () => $('mshStoreModal')?.classList.remove('open'));
+      if ($('closeMshFooterBtn')) $('closeMshFooterBtn').addEventListener('click', () => $('mshStoreModal')?.classList.remove('open'));
+      if ($('mshStoreSearch')) $('mshStoreSearch').addEventListener('input', debounce(renderMshStoreModalTable, 140));
+      if ($('mshStoreChannelFilter')) $('mshStoreChannelFilter').addEventListener('change', renderMshStoreModalTable);
+      if ($('mshShowMapBtn')) $('mshShowMapBtn').addEventListener('click', () => {
+        const { filteredRows } = getMshFilteredData();
+        const pts = filteredRows.filter(r => !isNaN(r.lat) && !isNaN(r.lng));
+        if (!pts.length) {
+          showToast('Tidak ada koordinat toko valid pada filter ini.', 'err');
+          return;
+        }
+        switchTab('route');
+        setTimeout(() => {
+          if (!routeMap || !searchListLayer) return;
+          routeMap.invalidateSize();
+          if (routeMarkersLayer) routeMarkersLayer.clearLayers();
+          searchListLayer.clearLayers();
+          const bounds = [];
+          pts.forEach(r => {
+            const col = getMshLogColor(r.log);
+            const m = L.circleMarker([r.lat, r.lng], {
+              radius: 7, fillColor: col, color: '#09090b', weight: 1.5, fillOpacity: 0.92
+            }).bindPopup(`<strong>${escapeHtml(r.kode)}</strong> — ${escapeHtml(r.nama_toko)}<br/>Rute: ${escapeHtml(r.rute)} · Depo: ${escapeHtml(r.depo)}<br/>SO (${fmtLrDateHeader(r.iso)}): <strong>${formatRupiah(r.amount)}</strong>`);
+            m.addTo(searchListLayer);
+            bounds.push([r.lat, r.lng]);
+          });
+          if (bounds.length) routeMap.fitBounds(bounds, { padding: [36, 36], maxZoom: 14 });
+          showToast(`Menampilkan ${pts.length} toko di peta.`, 'ok');
+        }, 160);
+      });
+    })();
+
   </script>
 </body>
 </html>
