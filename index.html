@@ -4442,6 +4442,7 @@
         }
         renderDepoDropdown();
         if (depoPinsVisible) renderDepoMarkers();
+        if (typeof loadWbGroupsFromSupabase === 'function') await loadWbGroupsFromSupabase();
         $('dashSyncText').textContent = `Data tersinkron dari Supabase (${new Date().toLocaleTimeString('id-ID')})`;
         renderAll();
       } catch (err) {
@@ -6180,6 +6181,7 @@
         renderCostTable();
       } else if (tab === 'armada') {
         renderArmadaTable();
+        if (typeof loadWbGroupsFromSupabase === 'function') loadWbGroupsFromSupabase();
       } else if (tab === 'route') {
         initRouteMap();
         setTimeout(() => {
@@ -7766,22 +7768,88 @@
     const WB_ALL_DAYS = [0, 1, 2, 3, 4, 5, 6];
     const WB_DAY_SHORT_BY_JS = { 0: 'Min', 1: 'Sen', 2: 'Sel', 3: 'Rab', 4: 'Kam', 5: 'Jum', 6: 'Sab' };
 
+    const DEFAULT_WB_GROUPS = [
+      { id: 'wb_bandung', name: 'WB BANDUNG', members: [{ depo: 'DP-BDG', days: [0,1,2,3,4,5,6] }] },
+      { id: 'wb_cilegon', name: 'WB CILEGON', members: [{ depo: 'DP-CLG', days: [0,1,2,3,4,5,6] }] },
+      { id: 'wb_cilacap_plumbon', name: 'WB CILACAP PLUMBON', members: [{ depo: 'DP-CLC', days: [0,1,2,3,4,5,6] }, { depo: 'DP-PLB', days: [0,1,2,3,4,5,6] }] },
+      { id: 'wb_klaten', name: 'WB KLATEN', members: [{ depo: 'DP-KLT', days: [0,1,2,3,4,5,6] }] },
+      { id: 'wb_semarang_rembang', name: 'WB SEMARANG REMBANG', members: [{ depo: 'DP-SMG', days: [0,1,2,3,4,5,6] }, { depo: 'DP-RMB', days: [0,1,2,3,4,5,6] }] },
+      { id: 'wb_malang', name: 'WB MALANG', members: [{ depo: 'DP-MLG', days: [0,1,2,3,4,5,6] }, { depo: 'DP-JMB', days: [0,1,2,3,4,5,6] }, { depo: 'DP-BLI', days: [0,1,2,3,4,5,6] }] },
+      { id: 'wb_sidoarjo', name: 'WB SIDOARJO', members: [{ depo: 'DP-SDJ', days: [0,1,2,3,4,5,6] }] },
+      { id: 'wb_palembang', name: 'WB PALEMBANG', members: [{ depo: 'DP-PLM', days: [0,1,2,3,4,5,6] }] }
+    ];
+
+    function cloneDefaultWbGroups() {
+      return DEFAULT_WB_GROUPS.map(g => ({
+        id: g.id,
+        name: g.name,
+        members: g.members.map(m => ({ depo: m.depo, days: [...m.days] }))
+      }));
+    }
+
     function loadWbGroupsFromLocal() {
       try {
         const raw = localStorage.getItem(WB_GROUPS_STORAGE_KEY);
-        const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed : [];
-      } catch {
-        return [];
-      }
+        const parsed = raw ? JSON.parse(raw) : null;
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      } catch {}
+      return cloneDefaultWbGroups();
     }
     function saveWbGroupsToLocal(list) {
       try { localStorage.setItem(WB_GROUPS_STORAGE_KEY, JSON.stringify(list)); } catch {}
     }
 
     let wbGroups = loadWbGroupsFromLocal();
+    let wbLocalOnly = true;
     let wbDraftMembers = [];
     let currentArmadaSubtab = 'unit';
+    const WB_MIGRATED_KEY = 'route_planner_wb_groups_migrated';
+
+    async function loadWbGroupsFromSupabase() {
+      if (typeof sb === 'undefined' || !sb) {
+        wbLocalOnly = true;
+        wbGroups = loadWbGroupsFromLocal();
+        return;
+      }
+      try {
+        const { data, error } = await sb.from('wb_groups').select('*').order('created_at', { ascending: true });
+        if (error) throw error;
+        wbLocalOnly = false;
+        const rows = (data || []).map(r => ({
+          id: String(r.id),
+          name: String(r.name || '').trim(),
+          members: Array.isArray(r.members) ? r.members.map(m => ({
+            depo: String(m.depo || '').trim().toUpperCase(),
+            days: Array.isArray(m.days) ? [...new Set(m.days.map(Number))] : [...WB_ALL_DAYS]
+          })) : []
+        }));
+        const localExisting = loadWbGroupsFromLocal();
+        const alreadyMigrated = localStorage.getItem(WB_MIGRATED_KEY) === '1';
+        if (rows.length === 0 && localExisting.length > 0 && !alreadyMigrated) {
+          const payload = localExisting.map(g => ({
+            id: String(g.id),
+            name: String(g.name || '').trim(),
+            members: Array.isArray(g.members) ? g.members : []
+          }));
+          const { error: upErr } = await sb.from('wb_groups').upsert(payload, { onConflict: 'id' });
+          if (!upErr) {
+            try { localStorage.setItem(WB_MIGRATED_KEY, '1'); } catch {}
+            wbGroups = localExisting;
+            if (typeof renderArmadaWbTable === 'function') renderArmadaWbTable();
+            if (typeof renderDashSalesByDepo === 'function') renderDashSalesByDepo();
+            return;
+          }
+        }
+        wbGroups = rows;
+        saveWbGroupsToLocal(wbGroups);
+        try { localStorage.setItem(WB_MIGRATED_KEY, '1'); } catch {}
+      } catch (e) {
+        wbLocalOnly = true;
+        wbGroups = loadWbGroupsFromLocal();
+      }
+      if (typeof renderArmadaWbTable === 'function' && currentArmadaSubtab === 'depo') renderArmadaWbTable();
+      if (typeof renderDashSalesByDepo === 'function') renderDashSalesByDepo();
+    }
 
     function getAllKnownDepos() {
       const set = new Set();
@@ -7821,10 +7889,14 @@
           const n = state.armada.length.toLocaleString('id-ID');
           $('armadaPageSub').innerHTML = `<span id="armadaCount">${n}</span> tipe unit tersimpan · Kapasitas muat maksimal (Qty, Tate, Amount)`;
         } else {
-          $('armadaPageSub').innerHTML = `<span>${wbGroups.length.toLocaleString('id-ID')}</span> grup WB tersimpan · Pengelompokan depo &amp; jadwal hari kirim`;
+          const wbSyncLabel = wbLocalOnly ? 'Mode lokal browser' : 'Tersinkron Supabase';
+          $('armadaPageSub').innerHTML = `<span>${wbGroups.length.toLocaleString('id-ID')}</span> grup WB tersimpan · ${wbSyncLabel}`;
         }
       }
-      if (!isUnit) renderArmadaWbTable();
+      if (!isUnit) {
+        renderArmadaWbTable();
+        if (typeof loadWbGroupsFromSupabase === 'function') loadWbGroupsFromSupabase();
+      }
     }
 
     function renderArmadaWbTable() {
@@ -7837,7 +7909,8 @@
         return (g.members || []).some(m => String(m.depo || '').toLowerCase().includes(q));
       });
       if (currentArmadaSubtab === 'depo' && $('armadaPageSub')) {
-        $('armadaPageSub').innerHTML = `<span>${rows.length.toLocaleString('id-ID')}</span> grup WB tersimpan · Pengelompokan depo &amp; jadwal hari kirim`;
+        const wbSyncLabel = wbLocalOnly ? 'Mode lokal browser' : 'Tersinkron Supabase';
+        $('armadaPageSub').innerHTML = `<span>${rows.length.toLocaleString('id-ID')}</span> grup WB tersimpan · ${wbSyncLabel}`;
       }
       if (!rows.length) {
         tbody.innerHTML = '<tr><td colspan="4" class="empty-state">Belum ada grup WB. Klik <strong>+ Tambah WB</strong> untuk membuat grup depo custom (misal WB 1, WB 2).</td></tr>';
@@ -7922,16 +7995,26 @@
       if ($('wbGroupModal')) $('wbGroupModal').classList.remove('open');
     }
 
-    window.deleteWbGroup = function(id) {
+    window.deleteWbGroup = async function(id) {
       const found = wbGroups.find(g => g.id === id);
       if (!found) return;
       if (!confirm(`Hapus grup "${found.name}"?`)) return;
+      let deletedRemote = false;
+      if (typeof sb !== 'undefined' && sb && !wbLocalOnly) {
+        try {
+          const { error } = await sb.from('wb_groups').delete().eq('id', id);
+          if (error) throw error;
+          deletedRemote = true;
+        } catch (err) {
+          showToast('Gagal hapus di Supabase: ' + err.message, 'err');
+        }
+      }
       wbGroups = wbGroups.filter(g => g.id !== id);
       dashSalesExcludedWbs.delete(id);
       saveWbGroupsToLocal(wbGroups);
       renderArmadaWbTable();
       renderDashSalesByDepo();
-      showToast(`Grup "${found.name}" dihapus.`);
+      showToast(deletedRemote ? `Grup "${found.name}" dihapus dari Supabase.` : `Grup "${found.name}" dihapus (lokal).`);
     };
 
     document.querySelectorAll('.armada-subtab').forEach(btn => {
@@ -8731,7 +8814,7 @@
       });
     }
     if ($('saveWbGroupBtn')) {
-      $('saveWbGroupBtn').addEventListener('click', () => {
+      $('saveWbGroupBtn').addEventListener('click', async () => {
         const name = ($('wbGroupNameInput') ? $('wbGroupNameInput').value : '').trim();
         if (!name) {
           showToast('Nama WB wajib diisi.');
@@ -8742,18 +8825,35 @@
           depo: m.depo,
           days: Array.isArray(m.days) ? [...new Set(m.days)] : [...WB_ALL_DAYS]
         }));
+        const targetId = editId || ('wb_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
+        const record = { id: targetId, name, members: cleanMembers };
+        const btn = $('saveWbGroupBtn');
+        if (btn) btn.disabled = true;
+        let synced = false;
+        if (typeof sb !== 'undefined' && sb) {
+          try {
+            const { error } = await sb.from('wb_groups').upsert([record], { onConflict: 'id' });
+            if (error) throw error;
+            synced = true;
+            wbLocalOnly = false;
+            try { localStorage.setItem(WB_MIGRATED_KEY, '1'); } catch {}
+          } catch (err) {
+            wbLocalOnly = true;
+          }
+        }
         if (editId) {
           const idx = wbGroups.findIndex(g => g.id === editId);
-          if (idx !== -1) wbGroups[idx] = { ...wbGroups[idx], name, members: cleanMembers };
+          if (idx !== -1) wbGroups[idx] = record;
+          else wbGroups.push(record);
         } else {
-          const newId = 'wb_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-          wbGroups.push({ id: newId, name, members: cleanMembers });
+          wbGroups.push(record);
         }
         saveWbGroupsToLocal(wbGroups);
+        if (btn) btn.disabled = false;
         closeWbGroupModal();
         renderArmadaWbTable();
         renderDashSalesByDepo();
-        showToast(`Grup "${name}" tersimpan.`);
+        showToast(synced ? `Grup "${name}" tersimpan ke Supabase.` : `Grup "${name}" tersimpan lokal (tabel wb_groups belum dibuat di Supabase).`);
       });
     }
 
@@ -9201,6 +9301,214 @@
         return { ...cm, val: row ? Number(row[capKey] || 0) : 0 };
       }).filter(cm => cm.val > 0);
 
+      const palette = ['#facc15', '#38bdf8', '#a855f7', '#fb923c', '#f472b6', '#14b8a6', '#60a5fa', '#e879f9', '#4ade80', '#94a3b8'];
+
+      // ============================================================
+      // MODE 1 TANGGAL: GRAFIK BATANG PER RUTE (URUT RENDAH -> TINGGI)
+      // ============================================================
+      if (dateList.length === 1) {
+        const singleIso = dateList[0];
+        const [sy, smo, sd] = singleIso.split('-').map(Number);
+        const dow = new Date(sy, smo - 1, sd).getDay();
+        const dowLabel = WB_DAY_SHORT_BY_JS[dow];
+
+        const getArmadaCapSingle = (u, def) => {
+          const row = (state.armada || []).find(a => String(a.unit || '').trim().toUpperCase() === u);
+          return (row && Number(row.max_amount) > 0) ? Number(row.max_amount) : def;
+        };
+        const capCDE = getArmadaCapSingle('CDE', 25000000);
+        const capCDD = getArmadaCapSingle('CDD', 70000000);
+        const capWB = getArmadaCapSingle('WB', 180000000);
+        const unitByRt = new Map();
+        (state.costs || []).forEach(c => {
+          const rt = String(c.rute || '').trim().toUpperCase();
+          const tu = String(c.tipe_unit || '').trim().toUpperCase();
+          if (rt && tu && !unitByRt.has(rt)) unitByRt.set(rt, tu);
+        });
+
+        let barItems = [];
+        const usedWbLegend = new Map(); // wbId -> { name, color }
+
+        if (hasRouteFilter) {
+          // Filter by LOG / JWK / Rute: grafik WB dihilangkan, tampilkan rute yang cocok saja
+          const rtMap = new Map();
+          state.sales.forEach(s => {
+            const m = String(s.delivery_date || '').trim().match(/^(\d{4}-\d{2}-\d{2})/);
+            if (!m || m[1] !== singleIso) return;
+            const rt = String(s.rit || '').trim().toUpperCase();
+            const matchLog = !selLogs.size || selLogs.has(logByRute.get(rt));
+            const matchJwk = !selJwks.size || selJwks.has(jwkByRute.get(rt) || rt.slice(0, 2));
+            const matchRit = !selRits.size || selRits.has(rt);
+            if (!(matchLog && matchJwk && matchRit)) return;
+            const key = rt || '(Tanpa Rute)';
+            rtMap.set(key, (rtMap.get(key) || 0) + Number(s.sum_total_amount || 0));
+          });
+          barItems = [...rtMap.entries()].map(([rt, val], i) => ({
+            route: rt,
+            amount: val,
+            wbName: '',
+            color: '#facc15',
+            depo: depoByRute.get(rt) || ''
+          }));
+        } else {
+          // Mode WB: munculkan rute-rute yang masuk ke WB yang dicentang (1 atau lebih WB)
+          const selectedWbs = wbGroups.filter(g => !dashSalesExcludedWbs.has(g.id));
+          const depoToWb = new Map(); // depo -> { id, name, color }
+          selectedWbs.forEach((g, gIdx) => {
+            const col = palette[gIdx % palette.length];
+            usedWbLegend.set(g.id, { name: g.name, color: col });
+            (g.members || []).forEach(m => {
+              if (!Array.isArray(m.days) || !m.days.includes(dow)) return;
+              const dp = String(m.depo || '').trim().toUpperCase();
+              if (dp && !depoToWb.has(dp)) {
+                depoToWb.set(dp, { id: g.id, name: g.name, color: col });
+              }
+            });
+          });
+
+          const rtAgg = new Map(); // route -> { amount, wbId, wbName, color, depo }
+          state.sales.forEach(s => {
+            const m = String(s.delivery_date || '').trim().match(/^(\d{4}-\d{2}-\d{2})/);
+            if (!m || m[1] !== singleIso) return;
+            const oid = resolveCanonicalOutletCode(s.outlet_id);
+            const rt = String(s.rit || '').trim().toUpperCase();
+            const dp = depoByOutlet.get(oid) || depoByRute.get(rt) || 'LAINNYA';
+            const wbInfo = depoToWb.get(dp);
+            if (!wbInfo) return;
+            const val = Number(s.sum_total_amount || 0);
+            const key = rt || '(Tanpa Rute)';
+            if (!rtAgg.has(key)) {
+              rtAgg.set(key, {
+                route: key,
+                amount: 0,
+                wbId: wbInfo.id,
+                wbName: wbInfo.name,
+                color: wbInfo.color,
+                depo: dp
+              });
+            }
+            rtAgg.get(key).amount += val;
+          });
+          barItems = [...rtAgg.values()];
+        }
+
+        // Terapkan filter Load (Low / Medium / Overload) per rute
+        if (loadFilterVal && loadFilterVal !== 'all') {
+          barItems = barItems.filter(item => {
+            if (item.amount <= 0) return false;
+            const tu = unitByRt.get(String(item.route || '').toUpperCase()) || '';
+            const cap = tu.includes('WB') ? capWB : (tu.includes('CDD') ? capCDD : capCDE);
+            const ratio = cap > 0 ? item.amount / cap : 0;
+            if (loadFilterVal === 'low') return ratio < 0.5;
+            if (loadFilterVal === 'mid') return ratio >= 0.5 && ratio <= 1;
+            if (loadFilterVal === 'over') return ratio > 1;
+            return true;
+          });
+        }
+
+        // Urutkan dari kiri (amount terendah) ke kanan (amount tertinggi)
+        barItems.sort((a, b) => a.amount - b.amount);
+
+        if (!barItems.length) {
+          chartEl.innerHTML = `<div style="font-size:0.78rem; color:var(--muted); padding:20px 0; text-align:center;">Tidak ada rute dengan data sales pada <strong>${escapeHtml(fmtIsoDateFull(singleIso))}</strong> (${dowLabel}) untuk filter yang dipilih.</div>`;
+          if (legendEl) legendEl.innerHTML = '';
+          return;
+        }
+
+        let yMax = Math.max(...barItems.map(b => b.amount), 0);
+        if (yMax <= 0) yMax = capMeta.length ? Math.min(...capMeta.map(cm => cm.val)) : 1;
+        yMax *= 1.18;
+
+        const nBars = barItems.length;
+        const rotateLabels = nBars > 8;
+        const pL = 62, pR = 86, pT = 22, pB = rotateLabels ? 68 : 40;
+        const minPlotW = Math.max(832, nBars * (rotateLabels ? 34 : 58));
+        const W = pL + minPlotW + pR;
+        const H = rotateLabels ? 350 : 316;
+        const plotW = W - pL - pR;
+        const plotH = H - pT - pB;
+        const yPos = (val) => pT + plotH - (val / yMax) * plotH;
+
+        const ticks = 5;
+        let gridSvg = '';
+        for (let i = 0; i <= ticks; i++) {
+          const v = (yMax / ticks) * i;
+          const y = yPos(v);
+          gridSvg += `<line x1="${pL}" y1="${y.toFixed(1)}" x2="${W - pR}" y2="${y.toFixed(1)}" stroke="rgba(148,163,184,0.16)" stroke-width="1" />`;
+          gridSvg += `<text x="${pL - 8}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" fill="var(--muted)" font-size="10">${fmtShort(v)}</text>`;
+        }
+
+        let capSvg = '';
+        capMeta.forEach(cm => {
+          if (cm.val > yMax) return;
+          const y = yPos(cm.val);
+          capSvg += `<line x1="${pL}" y1="${y.toFixed(1)}" x2="${W - pR}" y2="${y.toFixed(1)}" stroke="${cm.color}" stroke-width="1.6" stroke-dasharray="${cm.dash}" opacity="0.9" />`;
+          capSvg += `<text x="${W - pR + 6}" y="${(y + 3.5).toFixed(1)}" fill="${cm.color}" font-size="9.5" font-weight="700">${cm.unit}: ${fmtShort(cm.val)}</text>`;
+        });
+
+        const slotW = plotW / nBars;
+        const barW = Math.max(10, Math.min(48, slotW * 0.66));
+        let barsSvg = '';
+        let xSvg = '';
+        let labelsSvg = '';
+
+        barItems.forEach((b, i) => {
+          const cx = pL + slotW * i + slotW / 2;
+          const bx = cx - barW / 2;
+          const by = yPos(b.amount);
+          const bh = Math.max(0, (pT + plotH) - by);
+          const tu = unitByRt.get(String(b.route || '').toUpperCase()) || '';
+          const wbTxt = b.wbName ? ` · ${b.wbName}` : '';
+          const dpTxt = b.depo ? ` [${b.depo}]` : '';
+          const tuTxt = tu ? ` · ${tu}` : '';
+          const tip = `${b.route}${wbTxt}${dpTxt}${tuTxt} · ${fmtIsoDateShort(singleIso)} (${dowLabel}): ${fmtFull(b.amount)}`;
+
+          barsSvg += `<rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="${b.color}" opacity="0.92"><title>${escapeHtml(tip)}</title></rect>`;
+
+          if (rotateLabels) {
+            xSvg += `<text x="${cx.toFixed(1)}" y="${(pT + plotH + 10).toFixed(1)}" text-anchor="end" fill="var(--text)" font-size="9.5" font-weight="600" transform="rotate(-42 ${cx.toFixed(1)} ${(pT + plotH + 10).toFixed(1)})">${escapeHtml(b.route)}</text>`;
+          } else {
+            xSvg += `<text x="${cx.toFixed(1)}" y="${(pT + plotH + 18).toFixed(1)}" text-anchor="middle" fill="var(--text)" font-size="10" font-weight="600">${escapeHtml(b.route)}</text>`;
+          }
+
+          if (dashSalesShowLabels) {
+            const lblVal = fmtShort(b.amount);
+            labelsSvg += `<text x="${cx.toFixed(1)}" y="${Math.max(11, by - 5).toFixed(1)}" text-anchor="middle" fill="var(--heading)" font-size="8.6" font-weight="700">${escapeHtml(lblVal)}</text>`;
+          }
+        });
+
+        let barLegendHtml = '';
+        if (hasRouteFilter) {
+          barLegendHtml = `<span style="display:inline-flex;align-items:center;gap:5px;"><span class="dash-dot" style="background:#facc15;"></span><span>Rute (${nBars}) · ${escapeHtml(fmtIsoDateShort(singleIso))} (${dowLabel})</span></span>`;
+        } else {
+          const presentWbIds = new Set(barItems.map(b => b.wbId));
+          usedWbLegend.forEach((info, wbId) => {
+            if (!presentWbIds.has(wbId)) return;
+            const cnt = barItems.filter(b => b.wbId === wbId).length;
+            barLegendHtml += `<span style="display:inline-flex;align-items:center;gap:5px;"><span class="dash-dot" style="background:${info.color};"></span><span>${escapeHtml(info.name)} (${cnt} rute)</span></span>`;
+          });
+        }
+
+        let capLegendHtml = '';
+        capMeta.forEach(cm => {
+          capLegendHtml += `<span style="display:inline-flex;align-items:center;gap:5px;color:${cm.color};font-weight:700;"><span style="display:inline-block;width:14px;border-top:2px dashed ${cm.color};"></span>Max ${cm.unit} (${fmtFull(cm.val)})</span>`;
+        });
+
+        chartEl.innerHTML = `
+          <svg viewBox="0 0 ${W} ${H}" style="width:100%; min-width:${Math.min(W, Math.max(680, nBars * 34))}px; height:auto; display:block;">
+            ${gridSvg}
+            ${barsSvg}
+            ${capSvg}
+            ${xSvg}
+            ${labelsSvg}
+          </svg>
+        `;
+        if (legendEl) {
+          legendEl.innerHTML = `<div class="sod-legend-row">${barLegendHtml}</div><div class="sod-legend-row">${capLegendHtml}</div>`;
+        }
+        return;
+      }
+
       let yMax = 0;
       activeWbs.forEach(item => {
         item.daily.forEach(v => { if (v > yMax) yMax = v; });
@@ -9249,7 +9557,6 @@
         capSvg += `<text x="${W - pR + 6}" y="${(y + 3.5).toFixed(1)}" fill="${cm.color}" font-size="9.5" font-weight="700">${cm.unit}: ${fmtShort(cm.val)}</text>`;
       });
 
-      const palette = ['#facc15', '#38bdf8', '#a855f7', '#fb923c', '#f472b6', '#14b8a6', '#60a5fa', '#e879f9', '#4ade80', '#94a3b8'];
       let linesSvg = '';
       let labelsSvg = '';
       let wbLegendHtml = '';
