@@ -3285,6 +3285,9 @@
           </div>
           <div class="toolbar">
             <input type="search" class="search-input" id="searchCustommer" placeholder="Cari kode, nama toko, area..." />
+            <button class="btn" id="openTreeModalBtn" type="button" title="Tabel Tree (histori status toko per periode &amp; minggu)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px;"><rect x="9" y="3" width="6" height="4" rx="1"/><rect x="3" y="17" width="6" height="4" rx="1"/><rect x="15" y="17" width="6" height="4" rx="1"/><path d="M12 7v5M6 17v-3a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v3"/></svg>Tree
+            </button>
             <button class="btn" id="openAliasModalBtn" type="button" title="Tabel alias kode toko lama → kode baru">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px;"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/></svg>Alias Kode
             </button>
@@ -4077,6 +4080,80 @@
 
   
   <!-- MODAL: TABEL ALIAS KODE CUSTOMMER -->
+  <!-- MODAL: TREE -->
+  <div class="modal-backdrop" id="treeModal">
+    <div class="modal" style="max-width:980px; width:96vw;">
+      <div class="modal-header" style="padding:12px 18px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
+        <h2 style="font-size:1.02rem; display:flex; align-items:center; gap:8px; margin:0;">
+          <span class="title-bar" style="height:18px; background:var(--success);"></span>
+          <span>Tabel Tree</span>
+        </h2>
+        <button class="btn" id="closeTreeModalBtn" type="button" title="Tutup" aria-label="Tutup" style="width:30px;height:30px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" style="padding:12px 18px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+          <input type="search" class="search-input" id="treeSearchInput" placeholder="Cari kode, nama toko, rute, status, periode, minggu..." style="max-width:360px; flex:1;" />
+          <div style="display:flex; align-items:center; gap:6px;">
+            <button class="btn btn-sm btn-success" id="toggleTreeCsvBtn" type="button">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <span>Upload CSV</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="treeCsvPanel" class="hidden" style="margin-bottom:12px; padding:12px; border:1px solid var(--border); border-radius:10px; background:var(--bg);">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+            <div style="font-size:0.78rem; font-weight:700; color:var(--heading);">Upload CSV — Tree</div>
+            <div style="font-size:0.7rem; color:var(--muted);">Kolom: Kode, Nama Toko, Rute, Status Toko, Periode, Minggu ke</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+            <input type="file" id="treeCsvFileInput" accept=".csv,text/csv" style="font-size:0.78rem; color:var(--text);" />
+          </div>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+            <div style="display:flex; align-items:center; gap:14px; font-size:0.78rem;">
+              <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer;">
+                <input type="radio" name="treeCsvMode" value="append" checked />
+                <span><strong>Append</strong> (Tambahkan)</span>
+              </label>
+              <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer;">
+                <input type="radio" name="treeCsvMode" value="replace" />
+                <span><strong>Replace</strong> (Ganti Semua)</span>
+              </label>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span id="treeCsvProgress" style="font-size:0.72rem; color:var(--muted);"></span>
+              <button class="btn btn-sm" id="cancelTreeCsvBtn" type="button">Batal</button>
+              <button class="btn btn-sm btn-primary" id="runTreeCsvBtn" type="button" disabled>Upload</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="treeStorageNote" style="font-size:0.7rem; color:var(--muted); margin-bottom:8px;"></div>
+        <div class="table-wrap" style="max-height:380px; overflow:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Kode</th>
+                <th>Nama Toko</th>
+                <th>Rute</th>
+                <th>Status Toko</th>
+                <th>Periode</th>
+                <th>Minggu ke</th>
+              </tr>
+            </thead>
+            <tbody id="treeTbody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer" style="padding:10px 18px; display:flex; align-items:center; justify-content:space-between;">
+        <span id="treeCountInfo" style="font-size:0.74rem; color:var(--muted);">0 data tersimpan</span>
+        <button class="btn btn-sm" id="closeTreeFooterBtn" type="button">Tutup</button>
+      </div>
+    </div>
+  </div>
+
   <div class="modal-backdrop" id="aliasModal">
     <div class="modal" style="max-width:780px; width:95vw;">
       <div class="modal-header" style="padding:12px 18px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
@@ -7494,6 +7571,26 @@
       return filtered;
     }
 
+    function getLrStoreSalesDaily() {
+      const dateSet = new Set();
+      const byStore = new Map();
+      (state.sales || []).forEach(s => {
+        const m = String(s.delivery_date || '').trim().match(/^(\d{4}-\d{2}-\d{2})/);
+        if (!m) return;
+        const iso = m[1];
+        dateSet.add(iso);
+        const oid = resolveCanonicalOutletCode(s.outlet_id);
+        if (!oid) return;
+        const amt = Number(s.sum_total_amount || 0);
+        if (!byStore.has(oid)) byStore.set(oid, new Map());
+        const dm = byStore.get(oid);
+        dm.set(iso, (dm.get(iso) || 0) + amt);
+      });
+      // Tanggal terbaru paling kiri
+      const dates = [...dateSet].sort((a, b) => b.localeCompare(a));
+      return { dates, byStore };
+    }
+
     function renderLrStoreTable() {
       document.querySelectorAll('#lrStoreTableWrap th.lr-sort').forEach(th => {
         const arr = th.querySelector('.lr-sarr');
@@ -7501,19 +7598,50 @@
         arr.textContent = th.dataset.sort === lrStoreSort.key ? (lrStoreSort.dir === 1 ? '▲' : '▼') : '';
       });
 
+      const { dates: storeDates, byStore: storeDailyMap } = getLrStoreSalesDaily();
+      const headRow = document.querySelector('#lrStoreTableWrap thead tr:first-child');
+      const fltRow = document.querySelector('#lrStoreTableWrap thead tr.lr-filter-row');
+      if (headRow) {
+        headRow.querySelectorAll('.lr-store-date-col').forEach(el => el.remove());
+        storeDates.forEach(iso => {
+          const th = document.createElement('th');
+          th.className = 'num lr-store-date-col';
+          th.style.whiteSpace = 'nowrap';
+          th.textContent = fmtLrDateHeader(iso);
+          headRow.appendChild(th);
+        });
+      }
+      if (fltRow) {
+        fltRow.querySelectorAll('.lr-store-date-col').forEach(el => el.remove());
+        storeDates.forEach(() => {
+          const th = document.createElement('th');
+          th.className = 'lr-store-date-col';
+          fltRow.appendChild(th);
+        });
+      }
+
       const rows = getFilteredLrStoreRows();
       const countTxt = rows.length !== lrStoreResults.length
         ? `${rows.length.toLocaleString('id-ID')} dari ${lrStoreResults.length.toLocaleString('id-ID')} toko ditampilkan`
         : lrStoreBaseInfo;
       $('lrSearchListInfo').textContent = countTxt;
 
+      const colSpan = 7 + storeDates.length;
       if (!rows.length) {
-        $('lrStoreTbody').innerHTML = '<tr><td colspan="7" style="text-align:center; padding:18px; color:var(--muted);">Tidak ada toko yang cocok dengan filter header.</td></tr>';
+        $('lrStoreTbody').innerHTML = `<tr><td colspan="${colSpan}" style="text-align:center; padding:18px; color:var(--muted);">Tidak ada toko yang cocok dengan filter header.</td></tr>`;
         return;
       }
 
       $('lrStoreTbody').innerHTML = rows.map(r => {
         const chColor = r.channel === 'MTI' ? 'color:#f87171;font-weight:700;' : (r.channel === 'GT' ? 'color:#4ade80;font-weight:700;' : '');
+        const oid = resolveCanonicalOutletCode(r.kode);
+        const dm = storeDailyMap.get(oid);
+        const dateTds = storeDates.map(iso => {
+          const val = dm ? (dm.get(iso) || 0) : 0;
+          return val > 0
+            ? `<td class="num" style="white-space:nowrap;">${formatRupiah(val)}</td>`
+            : `<td class="num" style="color:var(--muted); opacity:0.45;">-</td>`;
+        }).join('');
         return `
           <tr>
             <td><strong>${escapeHtml(r.kode)}</strong></td>
@@ -7523,6 +7651,7 @@
             <td class="num">${r.soMax > 0 ? Math.round(r.soMax).toLocaleString('id-ID') : '-'}</td>
             <td style="${chColor}">${escapeHtml(r.channel)}</td>
             <td>${escapeHtml(r.estimator)}</td>
+            ${dateTds}
           </tr>
         `;
       }).join('');
@@ -7600,8 +7729,15 @@
           showToast('Tidak ada hasil toko untuk diexport.', 'err');
           return;
         }
-        const sHeaders = ['KODE', 'TOKO', 'NAMA TOKO', 'KODE RIT', 'SO MAX', 'CHANNEL', 'ESTIMATOR'];
-        const sData = exportRows.map(r => [r.kode, r.toko, r.nama_toko, r.rute, r.soMax, r.channel, r.estimator]);
+        const { dates: storeDates, byStore: storeDailyMap } = getLrStoreSalesDaily();
+        const sHeaders = ['KODE', 'TOKO', 'NAMA TOKO', 'KODE RIT', 'SO MAX', 'CHANNEL', 'ESTIMATOR', ...storeDates.map(iso => fmtLrDateHeader(iso))];
+        const sData = exportRows.map(r => {
+          const dm = storeDailyMap.get(resolveCanonicalOutletCode(r.kode));
+          return [
+            r.kode, r.toko, r.nama_toko, r.rute, r.soMax, r.channel, r.estimator,
+            ...storeDates.map(iso => dm ? Math.round(dm.get(iso) || 0) : 0)
+          ];
+        });
         if (window.XLSX && XLSX.utils) {
           const ws = XLSX.utils.aoa_to_sheet([sHeaders, ...sData]);
           const wb = XLSX.utils.book_new();
@@ -9121,6 +9257,231 @@
       if ($(id)) $(id).addEventListener('input', scheduleCatatanSave);
     });
     hydrateCatatanInputs();
+
+    // =====================================================
+    // TABEL TREE (public.store_trees + fallback localStorage)
+    // =====================================================
+    const TREE_LS_KEY = 'route_planner_tree_rows';
+    let treeRows = [];
+    let treeLocalOnly = true;
+    let treeParsedCsvRows = [];
+
+    function loadTreeFromLocal() {
+      try {
+        const raw = localStorage.getItem(TREE_LS_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+    function saveTreeToLocal(list) {
+      try { localStorage.setItem(TREE_LS_KEY, JSON.stringify(list)); } catch {}
+    }
+
+    async function loadTreeFromSupabase() {
+      if (typeof sb === 'undefined' || !sb) {
+        treeLocalOnly = true;
+        treeRows = loadTreeFromLocal();
+        return;
+      }
+      try {
+        const all = [];
+        const pageSize = 1000;
+        let from = 0;
+        while (true) {
+          const { data, error } = await sb
+            .from('store_trees')
+            .select('kode,nama_toko,rute,status_toko,periode,minggu_ke')
+            .range(from, from + pageSize - 1);
+          if (error) throw error;
+          if (!data || !data.length) break;
+          all.push(...data);
+          if (data.length < pageSize) break;
+          from += pageSize;
+        }
+        treeLocalOnly = false;
+        treeRows = all;
+        saveTreeToLocal(treeRows.slice(0, 5000));
+      } catch (e) {
+        treeLocalOnly = true;
+        treeRows = loadTreeFromLocal();
+      }
+    }
+
+    function renderTreeTable() {
+      const tbody = $('treeTbody');
+      const note = $('treeStorageNote');
+      const info = $('treeCountInfo');
+      if (note) {
+        note.textContent = treeLocalOnly
+          ? 'Mode lokal browser (buat tabel public.store_trees di Supabase agar tersinkron ke semua perangkat).'
+          : 'Tersinkron ke tabel public.store_trees di Supabase.';
+      }
+      if (!tbody) return;
+      const q = ($('treeSearchInput')?.value || '').trim().toLowerCase();
+      const filtered = !q ? treeRows : treeRows.filter(r =>
+        String(r.kode || '').toLowerCase().includes(q) ||
+        String(r.nama_toko || '').toLowerCase().includes(q) ||
+        String(r.rute || '').toLowerCase().includes(q) ||
+        String(r.status_toko || '').toLowerCase().includes(q) ||
+        String(r.periode || '').toLowerCase().includes(q) ||
+        String(r.minggu_ke || '').toLowerCase().includes(q)
+      );
+      if (info) {
+        info.textContent = q
+          ? `${filtered.length.toLocaleString('id-ID')} dari ${treeRows.length.toLocaleString('id-ID')} data`
+          : `${treeRows.length.toLocaleString('id-ID')} data tersimpan`;
+      }
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:18px; color:var(--muted);">Belum ada data Tree yang cocok.</td></tr>';
+        return;
+      }
+      const cap = 500;
+      const slice = filtered.slice(0, cap);
+      tbody.innerHTML = slice.map(r => `
+        <tr>
+          <td><strong>${escapeHtml(r.kode || '-')}</strong></td>
+          <td>${escapeHtml(r.nama_toko || '-')}</td>
+          <td>${escapeHtml(r.rute || '-')}</td>
+          <td>${escapeHtml(r.status_toko || '-')}</td>
+          <td>${escapeHtml(r.periode || '-')}</td>
+          <td>${escapeHtml(r.minggu_ke || '-')}</td>
+        </tr>
+      `).join('') + (filtered.length > cap
+        ? `<tr><td colspan="6" style="text-align:center; padding:8px; color:var(--muted); font-size:0.72rem;">Menampilkan ${cap.toLocaleString('id-ID')} baris pertama dari ${filtered.length.toLocaleString('id-ID')}. Gunakan kolom cari untuk menyaring.</td></tr>`
+        : '');
+    }
+
+    async function openTreeModal() {
+      const modal = $('treeModal');
+      if (!modal) return;
+      modal.classList.add('open');
+      $('treeCsvPanel')?.classList.add('hidden');
+      await loadTreeFromSupabase();
+      renderTreeTable();
+      setTimeout(() => $('treeSearchInput')?.focus(), 40);
+    }
+
+    function closeTreeModal() {
+      $('treeModal')?.classList.remove('open');
+    }
+
+    if ($('openTreeModalBtn')) $('openTreeModalBtn').addEventListener('click', openTreeModal);
+    if ($('closeTreeModalBtn')) $('closeTreeModalBtn').addEventListener('click', closeTreeModal);
+    if ($('closeTreeFooterBtn')) $('closeTreeFooterBtn').addEventListener('click', closeTreeModal);
+    if ($('treeModal')) {
+      $('treeModal').addEventListener('click', (e) => {
+        if (e.target === $('treeModal')) closeTreeModal();
+      });
+    }
+    if ($('treeSearchInput')) {
+      $('treeSearchInput').addEventListener('input', debounce(renderTreeTable, 150));
+    }
+    if ($('toggleTreeCsvBtn')) {
+      $('toggleTreeCsvBtn').addEventListener('click', () => {
+        const panel = $('treeCsvPanel');
+        if (!panel) return;
+        panel.classList.toggle('hidden');
+        if (!panel.classList.contains('hidden')) {
+          treeParsedCsvRows = [];
+          if ($('treeCsvFileInput')) $('treeCsvFileInput').value = '';
+          if ($('runTreeCsvBtn')) $('runTreeCsvBtn').disabled = true;
+          if ($('treeCsvProgress')) $('treeCsvProgress').textContent = '';
+        }
+      });
+    }
+    if ($('cancelTreeCsvBtn')) {
+      $('cancelTreeCsvBtn').addEventListener('click', () => {
+        $('treeCsvPanel')?.classList.add('hidden');
+        treeParsedCsvRows = [];
+        if ($('treeCsvFileInput')) $('treeCsvFileInput').value = '';
+        if ($('runTreeCsvBtn')) $('runTreeCsvBtn').disabled = true;
+        if ($('treeCsvProgress')) $('treeCsvProgress').textContent = '';
+      });
+    }
+    if ($('treeCsvFileInput')) {
+      $('treeCsvFileInput').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        Papa.parse(file, {
+          header: true,
+          skipEmptyLines: 'greedy',
+          complete: (results) => {
+            const headers = results.meta.fields || [];
+            const hMap = {};
+            headers.forEach(h => { hMap[normalizeHeader(h)] = h; });
+            const pick = (row, cands) => {
+              const h = cands.map(c => hMap[normalizeHeader(c)]).find(Boolean);
+              if (!h) return '';
+              const v = String(row[h] ?? '').replace(/\s+/g, ' ').trim();
+              return /^#(N\/A|NA|NAME\??|VALUE!?|REF!?)$/i.test(v) ? '' : v;
+            };
+            treeParsedCsvRows = (results.data || []).map(r => ({
+              kode: pick(r, ['kode', 'kode toko', 'kode_toko', 'outlet_id', 'outlet']).toUpperCase(),
+              nama_toko: pick(r, ['nama toko', 'nama_toko', 'nama', 'outlet_name', 'toko']),
+              rute: pick(r, ['rute', 'kode rute', 'kode_rute', 'rit', 'route']).toUpperCase(),
+              status_toko: pick(r, ['status toko', 'status_toko', 'status']),
+              periode: pick(r, ['periode', 'period']),
+              minggu_ke: pick(r, ['minggu ke', 'minggu_ke', 'minggu', 'week', 'week_no'])
+            })).filter(r => r.kode || r.nama_toko || r.rute);
+            if ($('treeCsvProgress')) {
+              $('treeCsvProgress').textContent = `${treeParsedCsvRows.length.toLocaleString('id-ID')} baris siap diupload`;
+            }
+            if ($('runTreeCsvBtn')) $('runTreeCsvBtn').disabled = treeParsedCsvRows.length === 0;
+          },
+          error: (err) => {
+            showToast('Gagal membaca CSV Tree: ' + err.message, 'err');
+          }
+        });
+      });
+    }
+    if ($('runTreeCsvBtn')) {
+      $('runTreeCsvBtn').addEventListener('click', async () => {
+        if (!treeParsedCsvRows.length) return;
+        const mode = document.querySelector('input[name="treeCsvMode"]:checked')?.value || 'append';
+        if (mode === 'replace') {
+          if (!confirm(`Mode REPLACE akan menghapus semua data Tree lama lalu menggantinya dengan ${treeParsedCsvRows.length.toLocaleString('id-ID')} baris baru. Lanjutkan?`)) return;
+        }
+        const btn = $('runTreeCsvBtn');
+        btn.disabled = true;
+        let synced = false;
+        if (typeof sb !== 'undefined' && sb) {
+          try {
+            if (mode === 'replace') {
+              if ($('treeCsvProgress')) $('treeCsvProgress').textContent = 'Menghapus data lama...';
+              const { error: delErr } = await sb.from('store_trees').delete().not('id', 'is', null);
+              if (delErr) throw delErr;
+            }
+            const chunkSize = 1000;
+            for (let i = 0; i < treeParsedCsvRows.length; i += chunkSize) {
+              const chunk = treeParsedCsvRows.slice(i, i + chunkSize);
+              const done = Math.min(i + chunk.length, treeParsedCsvRows.length);
+              if ($('treeCsvProgress')) $('treeCsvProgress').textContent = `Mengunggah ${done.toLocaleString('id-ID')} / ${treeParsedCsvRows.length.toLocaleString('id-ID')}...`;
+              const { error: insErr } = await sb.from('store_trees').insert(chunk);
+              if (insErr) throw insErr;
+            }
+            synced = true;
+            treeLocalOnly = false;
+          } catch (e) {
+            treeLocalOnly = true;
+          }
+        }
+        if (synced) {
+          await loadTreeFromSupabase();
+        } else {
+          treeRows = mode === 'replace' ? [...treeParsedCsvRows] : [...treeRows, ...treeParsedCsvRows];
+          saveTreeToLocal(treeRows.slice(0, 5000));
+        }
+        btn.disabled = false;
+        $('treeCsvPanel')?.classList.add('hidden');
+        renderTreeTable();
+        showToast(synced
+          ? `Tree berhasil di-${mode === 'replace' ? 'replace' : 'append'} (${treeParsedCsvRows.length.toLocaleString('id-ID')} baris) ke Supabase.`
+          : `Tree disimpan lokal (${treeParsedCsvRows.length.toLocaleString('id-ID')} baris). Buat tabel public.store_trees di Supabase agar tersinkron.`
+        );
+      });
+    }
 
     if ($('openAliasModalBtn')) $('openAliasModalBtn').addEventListener('click', openAliasModal);
     if ($('closeAliasModalBtn')) $('closeAliasModalBtn').addEventListener('click', closeAliasModal);
