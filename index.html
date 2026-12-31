@@ -722,7 +722,7 @@
       flex-wrap: wrap;
     }
     .sr-detail-scroll {
-      max-height: 290px;
+      max-height: 62vh;
       overflow: auto;
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -3697,21 +3697,36 @@
           <p class="page-sub" style="margin-top:12px;">Masukan kode rit untuk ringkasan.</p>
         </div>
         <div class="sr-detail-wrap" id="singleRitDetailWrap">
-          <div class="sr-detail-toolbar">
-            <div style="display:flex; align-items:center; gap:8px;">
-              <label for="singleRitChannelFilter" style="font-size:0.78rem; font-weight:600; color:var(--muted);">Channel:</label>
-              <select class="select-input" id="singleRitChannelFilter" style="height:30px; padding:0 8px; font-size:0.76rem; min-width:130px;">
+          <div class="sr-detail-toolbar" style="flex-wrap:wrap;">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <label for="singleRitChannelFilter" style="font-size:0.76rem; font-weight:600; color:var(--muted);">Channel:</label>
+              <select class="select-input" id="singleRitChannelFilter" style="height:30px; padding:0 8px; font-size:0.75rem; min-width:118px;">
                 <option value="">Semua Channel</option>
                 <option value="MM">MM</option>
                 <option value="MTI">MTI</option>
                 <option value="GT">GT</option>
               </select>
+              <label for="singleRitDateFilter" style="font-size:0.76rem; font-weight:600; color:var(--muted);">Tgl:</label>
+              <select class="select-input" id="singleRitDateFilter" style="height:30px; padding:0 8px; font-size:0.75rem; min-width:112px;">
+                <option value="">Semua Tgl</option>
+              </select>
+              <label for="singleRitSalesFilter" style="font-size:0.76rem; font-weight:600; color:var(--muted);">Sales:</label>
+              <select class="select-input" id="singleRitSalesFilter" style="height:30px; padding:0 8px; font-size:0.75rem; min-width:116px;">
+                <option value="">Semua Sales</option>
+                <option value="isi">Sales Isi</option>
+                <option value="kosong">Sales Kosong</option>
+              </select>
             </div>
-            <span id="singleRitDetailCount" style="font-size:0.76rem; color:var(--muted);"></span>
+            <div style="display:flex; align-items:center; gap:8px; margin-left:auto;">
+              <span id="singleRitDetailCount" style="font-size:0.75rem; color:var(--muted);"></span>
+              <button type="button" class="btn btn-sm btn-primary" id="exportSingleRitDetailBtn" style="height:28px; font-size:0.73rem; padding:0 10px;">
+                Export Excel
+              </button>
+            </div>
           </div>
           <div class="sr-detail-scroll">
             <table class="sr-detail-table">
-              <thead>
+              <thead id="singleRitDetailThead">
                 <tr>
                   <th>No</th>
                   <th>Kode</th>
@@ -3808,17 +3823,32 @@
       </div>
       <div class="modal-body" style="padding:12px 18px; overflow-y:visible;">
         <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
-          <input type="search" class="search-input" id="listRouteSearch" placeholder="Cari kode rute, nama rute, unit, depo..." style="max-width:340px; flex:1;" />
+          <div style="display:flex; align-items:center; gap:6px; flex:1; max-width:390px;">
+            <input type="search" class="search-input" id="listRouteSearch" placeholder="Cari kode rute, nama rute, unit, depo..." style="flex:1; min-width:0;" />
+            <button class="btn btn-sm rc-hdr-btn" id="lrToggleRouteListBtn" type="button" title="Filter List Route (vertikal / koma / spasi)" style="height:34px; padding:0 9px; flex-shrink:0;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="16" y2="6"/><line x1="4" y1="11" x2="11" y2="11"/><line x1="4" y1="16" x2="9" y2="16"/><circle cx="16" cy="15.5" r="3.5"/><line x1="18.6" y1="18.1" x2="21" y2="20.5"/></svg>
+            </button>
+          </div>
           <div style="display:flex; align-items:center; gap:8px;">
             <button class="btn btn-sm rc-hdr-btn" id="lrToggleSearchListBtn" type="button" title="Cari daftar toko berdasarkan Kode Toko atau Kode RIT">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="16" y2="6"/><line x1="4" y1="11" x2="11" y2="11"/><line x1="4" y1="16" x2="9" y2="16"/><circle cx="16" cy="15.5" r="3.5"/><line x1="18.6" y1="18.1" x2="21" y2="20.5"/></svg>
-              <span>Search List</span>
+              <span>List Toko</span>
             </button>
             <button class="btn btn-sm btn-primary" id="exportListRouteBtn" type="button">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
               <span>Export Excel</span>
             </button>
           </div>
+        </div>
+        <div id="lrRouteListPanel" class="hidden" style="margin-top:10px; padding:10px; border:1px solid var(--border); border-radius:10px; background:var(--bg);">
+          <div style="display:flex; gap:8px; align-items:flex-start; flex-wrap:wrap;">
+            <textarea class="search-list-textarea" id="lrRouteListInput" style="min-height:68px; flex:1; min-width:240px;" placeholder="Tempel daftar Kode Rute (vertikal, koma, atau spasi)... Contoh: E1AD505, E1AD517"></textarea>
+            <div style="display:flex; flex-direction:column; gap:6px;">
+              <button class="btn btn-sm btn-primary" id="lrApplyRouteListBtn" type="button">Filter</button>
+              <button class="btn btn-sm" id="lrClearRouteListBtn" type="button">Reset</button>
+            </div>
+          </div>
+          <div id="lrRouteListInfo" style="font-size:0.72rem; color:var(--muted); margin-top:6px;"></div>
         </div>
         <div id="lrSearchListPanel" class="hidden" style="margin-top:10px; padding:10px; border:1px solid var(--border); border-radius:10px; background:var(--bg);">
           <div style="display:flex; gap:8px; align-items:flex-start; flex-wrap:wrap;">
@@ -6061,17 +6091,88 @@
       if (singleRitDetailOpen) renderSingleRitDetailTable();
     }
 
-    function renderSingleRitDetailTable() {
-      const chFilter = ($('singleRitChannelFilter').value || '').trim().toUpperCase();
+    function getSingleRitStoreSalesDaily(ritCode) {
+      const dateSet = new Set();
+      const byStore = new Map(); // canonicalKode -> Map(iso -> amount)
+      const rc = String(ritCode || '').trim().toUpperCase();
+      (state.sales || []).forEach(s => {
+        const sRit = String(s.rit || '').trim().toUpperCase();
+        if (rc && sRit !== rc) return;
+        const m = String(s.delivery_date || '').trim().match(/^(\d{4}-\d{2}-\d{2})/);
+        if (!m) return;
+        const iso = m[1];
+        dateSet.add(iso);
+        const oid = resolveCanonicalOutletCode(s.outlet_id);
+        if (!oid) return;
+        const amt = Number(s.sum_total_amount || 0);
+        if (!byStore.has(oid)) byStore.set(oid, new Map());
+        const dm = byStore.get(oid);
+        dm.set(iso, (dm.get(iso) || 0) + amt);
+      });
+      // Tanggal terbaru di kiri
+      const dates = [...dateSet].sort((a, b) => b.localeCompare(a));
+      return { dates, byStore };
+    }
+
+    function getFilteredSingleRitDetailData() {
+      const chFilter = ($('singleRitChannelFilter')?.value || '').trim().toUpperCase();
+      const dateSel = $('singleRitDateFilter');
+      const salesFilter = ($('singleRitSalesFilter')?.value || '').trim();
       const latestMonth = getLatestSalesMonth();
+      const { dates: srDates, byStore } = getSingleRitStoreSalesDaily(lastSingleRitCode);
+
+      if (dateSel) {
+        const prev = dateSel.value;
+        dateSel.innerHTML = `<option value="">Semua Tgl</option>` +
+          srDates.map(iso => `<option value="${escapeHtml(iso)}">${escapeHtml(fmtLrDateHeader(iso))}</option>`).join('');
+        if (prev && srDates.includes(prev)) dateSel.value = prev;
+      }
+      const selectedDate = dateSel ? dateSel.value : '';
+
       const rows = lastSingleRitCustRows
         .filter(c => !chFilter || String(c.channel || '').trim().toUpperCase() === chFilter)
+        .filter(c => {
+          if (!salesFilter) return true;
+          const oid = resolveCanonicalOutletCode(c.kode);
+          const dm = byStore.get(oid);
+          let val = 0;
+          if (selectedDate) {
+            val = dm ? (dm.get(selectedDate) || 0) : 0;
+          } else if (dm) {
+            for (const v of dm.values()) val += v;
+          }
+          if (salesFilter === 'isi') return val > 0;
+          if (salesFilter === 'kosong') return val <= 0;
+          return true;
+        })
         .slice()
         .sort((a, b) => String(a.kode || '').localeCompare(String(b.kode || '')));
 
+      return { rows, srDates, byStore, latestMonth, selectedDate };
+    }
+
+    function renderSingleRitDetailTable() {
+      const { rows, srDates, byStore, latestMonth, selectedDate } = getFilteredSingleRitDetailData();
+
+      const theadEl = $('singleRitDetailThead');
+      if (theadEl) {
+        const dThs = srDates.map(iso => `<th style="white-space:nowrap;${selectedDate === iso ? ' background:#166534; text-decoration:underline;' : ''}">${escapeHtml(fmtLrDateHeader(iso))}</th>`).join('');
+        theadEl.innerHTML = `<tr>
+          <th>No</th>
+          <th>Kode</th>
+          <th>Nama Toko</th>
+          <th>Toko</th>
+          <th>Channel</th>
+          <th>MAX SO</th>
+          <th>Estimator</th>
+          ${dThs}
+        </tr>`;
+      }
+
       $('singleRitDetailCount').textContent = `${rows.length.toLocaleString('id-ID')} toko` + (latestMonth ? ` · SO Max: ${latestMonth}` : '');
+      const colSpan = 7 + srDates.length;
       if (!rows.length) {
-        $('singleRitDetailBody').innerHTML = `<tr><td colspan="7" style="padding:14px; color:var(--muted);">Tidak ada toko pada filter channel ini.</td></tr>`;
+        $('singleRitDetailBody').innerHTML = `<tr><td colspan="${colSpan}" style="padding:14px; color:var(--muted);">Tidak ada toko pada filter yang dipilih.</td></tr>`;
         return;
       }
 
@@ -6080,6 +6181,14 @@
         const chClass = ch === 'MTI' ? 'ch-mti' : (ch === 'GT' ? 'ch-gt' : 'ch-mm');
         const maxSo = getStoreMaxSo(c.kode, latestMonth);
         const soClass = maxSo >= 1000000 ? 'so-high' : '';
+        const oid = resolveCanonicalOutletCode(c.kode);
+        const dm = byStore.get(oid);
+        const dTds = srDates.map(iso => {
+          const val = dm ? (dm.get(iso) || 0) : 0;
+          return val > 0
+            ? `<td style="text-align:right;">${formatRupiah(val)}</td>`
+            : `<td style="color:var(--muted); opacity:0.45;">-</td>`;
+        }).join('');
         return `
           <tr>
             <td>${idx + 1}</td>
@@ -6089,9 +6198,51 @@
             <td class="${chClass}">${escapeHtml(ch || '-')}</td>
             <td class="${soClass}">${maxSo > 0 ? Math.round(maxSo).toLocaleString('id-ID') : ''}</td>
             <td class="sr-est">${escapeHtml(c.estimator || '-')}</td>
+            ${dTds}
           </tr>
         `;
       }).join('');
+    }
+
+    function exportSingleRitDetailExcel() {
+      const { rows, srDates, byStore, latestMonth } = getFilteredSingleRitDetailData();
+      if (!rows.length) {
+        showToast('Tidak ada data toko untuk diexport.', 'err');
+        return;
+      }
+      const headers = ['No', 'Kode', 'Nama Toko', 'Toko', 'Channel', 'MAX SO', 'Estimator', ...srDates.map(iso => fmtLrDateHeader(iso))];
+      const data = rows.map((c, idx) => {
+        const maxSo = getStoreMaxSo(c.kode, latestMonth);
+        const oid = resolveCanonicalOutletCode(c.kode);
+        const dm = byStore.get(oid);
+        return [
+          idx + 1,
+          c.kode || '',
+          c.nama_toko || '',
+          c.toko || '',
+          String(c.channel || '').trim().toUpperCase(),
+          maxSo > 0 ? Math.round(maxSo) : 0,
+          c.estimator || '',
+          ...srDates.map(iso => dm ? Math.round(dm.get(iso) || 0) : 0)
+        ];
+      });
+      const fname = `single_rit_${(lastSingleRitCode || 'detail').toLowerCase()}.xlsx`;
+      if (window.XLSX && XLSX.utils) {
+        const ws = XLSX.utils.aoa_to_sheet([headers, ...data]);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'List Toko');
+        XLSX.writeFile(wb, fname);
+        showToast(`File ${fname} berhasil diunduh.`, 'ok');
+      } else {
+        const csvLines = [headers, ...data].map(row => row.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','));
+        const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = fname.replace('.xlsx', '.csv');
+        a.click();
+        URL.revokeObjectURL(a.href);
+        showToast('Export fallback CSV selesai.', 'ok');
+      }
     }
 
     function openSingleRitModal() {
@@ -6299,6 +6450,19 @@
     $('singleRitChannelFilter').addEventListener('change', () => {
       if (singleRitDetailOpen) renderSingleRitDetailTable();
     });
+    if ($('singleRitDateFilter')) {
+      $('singleRitDateFilter').addEventListener('change', () => {
+        if (singleRitDetailOpen) renderSingleRitDetailTable();
+      });
+    }
+    if ($('singleRitSalesFilter')) {
+      $('singleRitSalesFilter').addEventListener('change', () => {
+        if (singleRitDetailOpen) renderSingleRitDetailTable();
+      });
+    }
+    if ($('exportSingleRitDetailBtn')) {
+      $('exportSingleRitDetailBtn').addEventListener('click', exportSingleRitDetailExcel);
+    }
     $('runSingleRitBtn').addEventListener('click', runSingleRit);
     $('singleRitInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') runSingleRit(); });
     $('showSingleRitMapBtn').addEventListener('click', () => {
@@ -6871,10 +7035,29 @@
       return rows;
     }
 
+    function parseLrRouteListTokens() {
+      const raw = ($('lrRouteListInput')?.value || '').trim().toUpperCase();
+      if (!raw) return [];
+      return [...new Set(raw.split(/[\s,;]+/).map(t => t.trim()).filter(Boolean))];
+    }
+
     function getFilteredListRouteRows() {
       const q = ($('listRouteSearch').value || '').trim().toLowerCase();
-      if (!q) return listRouteAllRows;
-      return listRouteAllRows.filter(r =>
+      const tokens = parseLrRouteListTokens();
+      const infoEl = $('lrRouteListInfo');
+      let out = listRouteAllRows;
+      if (tokens.length) {
+        const tokenSet = new Set(tokens);
+        out = out.filter(r => {
+          const rk = String(r.kode || '').trim().toUpperCase();
+          return tokenSet.has(rk) || tokens.some(t => rk.includes(t));
+        });
+        if (infoEl) infoEl.textContent = `${tokens.length} kode dicari · ${out.length} rute cocok.`;
+      } else if (infoEl) {
+        infoEl.textContent = '';
+      }
+      if (!q) return out;
+      return out.filter(r =>
         r.kode.toLowerCase().includes(q) ||
         r.nama.toLowerCase().includes(q) ||
         r.tipeUnit.toLowerCase().includes(q) ||
@@ -6898,7 +7081,8 @@
         const dm = byRoute.get(rt);
         dm.set(iso, (dm.get(iso) || 0) + amt);
       });
-      const dates = [...dateSet].sort();
+      // Tanggal terbaru dari kiri
+      const dates = [...dateSet].sort((a, b) => b.localeCompare(a));
       return { dates, byRoute };
     }
 
@@ -7206,6 +7390,24 @@
     $('closeListRouteModalBtn').addEventListener('click', () => $('listRouteModal').classList.remove('open'));
     $('listRouteSearch').addEventListener('input', debounce(renderListRouteModal, 160));
     $('exportListRouteBtn').addEventListener('click', exportListRouteExcel);
+    if ($('lrToggleRouteListBtn')) {
+      $('lrToggleRouteListBtn').addEventListener('click', () => {
+        $('lrRouteListPanel')?.classList.toggle('hidden');
+        if (!$('lrRouteListPanel')?.classList.contains('hidden')) $('lrRouteListInput')?.focus();
+      });
+    }
+    if ($('lrApplyRouteListBtn')) {
+      $('lrApplyRouteListBtn').addEventListener('click', renderListRouteModal);
+    }
+    if ($('lrClearRouteListBtn')) {
+      $('lrClearRouteListBtn').addEventListener('click', () => {
+        if ($('lrRouteListInput')) $('lrRouteListInput').value = '';
+        renderListRouteModal();
+      });
+    }
+    if ($('lrRouteListInput')) {
+      $('lrRouteListInput').addEventListener('input', debounce(renderListRouteModal, 180));
+    }
     $('lrToggleSearchListBtn').addEventListener('click', () => {
       $('lrSearchListPanel').classList.toggle('hidden');
       if (!$('lrSearchListPanel').classList.contains('hidden')) $('lrSearchListInput').focus();
