@@ -3281,6 +3281,7 @@
           <div>
             <div class="page-title"><span class="title-bar" style="background:var(--success)"></span> Custommer</div>
             <p class="page-sub"><span id="custCount">0</span> data tersimpan</p>
+            <p class="page-sub hidden" id="custPeriodSub" style="margin-top:2px; font-size:0.74rem; color:#facc15; font-weight:600;"></p>
           </div>
           <div class="toolbar">
             <input type="search" class="search-input" id="searchCustommer" placeholder="Cari kode, nama toko, area..." />
@@ -3643,6 +3644,13 @@
         <button class="btn btn-sm" id="closeCsvModal" type="button">Tutup</button>
       </div>
       <div class="modal-body">
+        <div id="csvCustPeriodWrap" class="hidden" style="margin-bottom:12px;">
+          <label for="csvCustPeriodSelect" style="display:block; font-size:0.78rem; font-weight:700; color:var(--heading); margin-bottom:5px;">Periode Mingguan <span style="color:#ef4444;">*</span></label>
+          <select id="csvCustPeriodSelect" class="select-input" style="width:100%; height:36px; font-size:0.8rem; padding:0 10px;">
+            <option value="">-- Pilih Periode Mingguan --</option>
+          </select>
+        </div>
+
         <div class="dropzone">
           <div><strong>Pilih file CSV</strong> (delimiter koma <code>,</code> atau titik koma <code>;</code> terdeteksi otomatis)</div>
           <input type="file" id="csvFileInput" accept=".csv,text/csv" />
@@ -3818,6 +3826,8 @@
                   <th>Channel</th>
                   <th>MAX SO</th>
                   <th>Estimator</th>
+                  <th>Rute</th>
+                  <th>Tgl GO</th>
                 </tr>
               </thead>
               <tbody id="singleRitDetailBody"></tbody>
@@ -5172,6 +5182,46 @@
     // =====================================================
     // 6. UPLOAD CSV (REPLACE / APPEND)
     // =====================================================
+    const CUST_PERIOD_LS_KEY = 'route_planner_cust_period';
+
+    function fmtPeriodDate(dObj) {
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      return `${String(dObj.getDate()).padStart(2, '0')} ${months[dObj.getMonth()]} ${dObj.getFullYear()}`;
+    }
+
+    function populateCsvCustPeriodOptions() {
+      const sel = $('csvCustPeriodSelect');
+      if (!sel) return;
+      if (sel.options.length <= 1) {
+        // Mulai dari Senin 28 Des 2026 s/d 1 tahun ke depan (53 minggu)
+        const start = new Date(2026, 11, 28);
+        let opts = '<option value="">-- Pilih Periode Mingguan --</option>';
+        for (let i = 0; i < 53; i++) {
+          const mon = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i * 7);
+          const sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6);
+          const label = `${fmtPeriodDate(mon)} - ${fmtPeriodDate(sun)}`;
+          opts += `<option value="${escapeHtml(label)}">${escapeHtml(label)}</option>`;
+        }
+        sel.innerHTML = opts;
+      }
+      const saved = localStorage.getItem(CUST_PERIOD_LS_KEY) || '';
+      sel.value = saved && [...sel.options].some(o => o.value === saved) ? saved : '';
+    }
+
+    function updateCustPeriodSubtitle() {
+      const el = $('custPeriodSub');
+      if (!el) return;
+      const saved = (localStorage.getItem(CUST_PERIOD_LS_KEY) || '').trim();
+      if (saved) {
+        el.textContent = `Periode: ${saved}`;
+        el.classList.remove('hidden');
+      } else {
+        el.textContent = '';
+        el.classList.add('hidden');
+      }
+    }
+    updateCustPeriodSubtitle();
+
     function openCsvModal(tableName) {
       if (!sb) {
         openConfigModal();
@@ -5182,6 +5232,15 @@
       state.csvRows = [];
       const labelName = tableName === 'customers' ? 'Custommer' : (tableName === 'sales' ? 'Sales' : (tableName === 'armada' ? 'Armada' : 'Cost'));
       $('csvModalTitle').textContent = `Upload CSV — ${labelName}`;
+      const pWrap = $('csvCustPeriodWrap');
+      if (pWrap) {
+        if (tableName === 'customers') {
+          pWrap.classList.remove('hidden');
+          populateCsvCustPeriodOptions();
+        } else {
+          pWrap.classList.add('hidden');
+        }
+      }
       $('csvFileInput').value = '';
       $('csvPreviewArea').classList.add('hidden');
       $('processCsvBtn').disabled = true;
@@ -5281,6 +5340,16 @@
 
       if (!rows.length) return;
 
+      let chosenCustPeriod = '';
+      if (tableName === 'customers') {
+        chosenCustPeriod = ($('csvCustPeriodSelect')?.value || '').trim();
+        if (!chosenCustPeriod) {
+          showToast('Pilih periode mingguan terlebih dulu sebelum upload!', 'err');
+          $('csvCustPeriodSelect')?.focus();
+          return;
+        }
+      }
+
       if (mode === 'replace') {
         const ok = confirm(`Mode REPLACE akan menghapus SEMUA data lama di tabel ${tableName} lalu mengisinya dengan ${rows.length} baris baru. Lanjutkan?`);
         if (!ok) return;
@@ -5304,6 +5373,10 @@
           if (insErr) throw insErr;
         }
 
+        if (tableName === 'customers' && chosenCustPeriod) {
+          try { localStorage.setItem(CUST_PERIOD_LS_KEY, chosenCustPeriod); } catch {}
+          updateCustPeriodSubtitle();
+        }
         $('csvModal').classList.remove('open');
         showToast(`Berhasil ${mode === 'replace' ? 'mengganti' : 'menambahkan'} ${rows.length.toLocaleString('id-ID')} baris.`, 'ok');
         await loadAllData();
@@ -6266,6 +6339,33 @@
       return { rows, srDates, allSrDates, byStore, latestMonth, selectedDate };
     }
 
+    function formatTglGo(val) {
+      if (val === null || val === undefined) return '-';
+      const s = String(val).trim();
+      if (!s || s === '-') return '-';
+      const months = (typeof MONTH_SHORT_ID !== 'undefined' && MONTH_SHORT_ID.length === 12)
+        ? MONTH_SHORT_ID
+        : ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      const fmt = (y, mIdx, d) => `${String(d).padStart(2, '0')}-${months[mIdx] || '---'}-${String(y).slice(-2)}`;
+      // Excel serial number (e.g. 46167)
+      if (/^\d{4,6}(\.\d+)?$/.test(s)) {
+        const num = Number(s);
+        if (num > 20000 && num < 80000) {
+          const dt = new Date(Math.round((num - 25569) * 86400 * 1000));
+          if (!isNaN(dt.getTime())) {
+            return fmt(dt.getUTCFullYear(), dt.getUTCMonth(), dt.getUTCDate());
+          }
+        }
+      }
+      // ISO YYYY-MM-DD
+      let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+      if (m) return fmt(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      // DD/MM/YYYY or DD-MM-YYYY
+      m = s.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})/);
+      if (m) return fmt(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+      return s;
+    }
+
     function renderSingleRitDetailTable() {
       const { rows, srDates, byStore, latestMonth, selectedDate } = getFilteredSingleRitDetailData();
 
@@ -6280,12 +6380,14 @@
           <th>Channel</th>
           <th>MAX SO</th>
           <th>Estimator</th>
+          <th>Rute</th>
+          <th>Tgl GO</th>
           ${dThs}
         </tr>`;
       }
 
       $('singleRitDetailCount').textContent = `${rows.length.toLocaleString('id-ID')} toko` + (latestMonth ? ` · SO Max: ${latestMonth}` : '');
-      const colSpan = 7 + srDates.length;
+      const colSpan = 9 + srDates.length;
       if (!rows.length) {
         $('singleRitDetailBody').innerHTML = `<tr><td colspan="${colSpan}" style="padding:14px; color:var(--muted);">Tidak ada toko pada filter yang dipilih.</td></tr>`;
         return;
@@ -6313,6 +6415,8 @@
             <td class="${chClass}">${escapeHtml(ch || '-')}</td>
             <td class="${soClass}">${maxSo > 0 ? Math.round(maxSo).toLocaleString('id-ID') : ''}</td>
             <td class="sr-est">${escapeHtml(c.estimator || '-')}</td>
+            <td>${escapeHtml(c.rute || '-')}</td>
+            <td>${escapeHtml(formatTglGo(c.go))}</td>
             ${dTds}
           </tr>
         `;
@@ -6325,7 +6429,7 @@
         showToast('Tidak ada data toko untuk diexport.', 'err');
         return;
       }
-      const headers = ['No', 'Kode', 'Nama Toko', 'Toko', 'Channel', 'MAX SO', 'Estimator', ...srDates.map(iso => fmtLrDateHeader(iso))];
+      const headers = ['No', 'Kode', 'Nama Toko', 'Toko', 'Channel', 'MAX SO', 'Estimator', 'Rute', 'Tgl GO', ...srDates.map(iso => fmtLrDateHeader(iso))];
       const data = rows.map((c, idx) => {
         const maxSo = getStoreMaxSo(c.kode, latestMonth);
         const oid = resolveCanonicalOutletCode(c.kode);
@@ -6338,6 +6442,8 @@
           String(c.channel || '').trim().toUpperCase(),
           maxSo > 0 ? Math.round(maxSo) : 0,
           c.estimator || '',
+          c.rute || '',
+          formatTglGo(c.go) === '-' ? '' : formatTglGo(c.go),
           ...srDates.map(iso => dm ? Math.round(dm.get(iso) || 0) : 0)
         ];
       });
