@@ -3126,7 +3126,10 @@
 
         <div class="dash-card" id="dashCardSalesOrder" style="scroll-margin-top:76px;">
           <div class="sod-card-head">
-            <div class="dash-card-title" style="white-space:nowrap;">Sales Order</div>
+            <div>
+              <div class="dash-card-title" style="white-space:nowrap;">Sales Order</div>
+              <div id="dashSalesSummaryText" style="font-size:0.75rem; color:var(--primary); font-weight:600; margin-top:2px;">0 Rute, 0MM, 0MTI, 0GT, Rp 0</div>
+            </div>
             <div class="sod-card-controls">
               <div class="multi-dd" id="dashSalesCustDepoMulti">
                 <button type="button" class="multi-dd-btn" id="dashSalesCustDepoBtn" aria-expanded="false">
@@ -3222,7 +3225,17 @@
                 </div>
               </div>
               <button type="button" class="radio-pill sod-label-toggle" id="dashSalesShowLabelsBtn" aria-pressed="false" title="Tampilkan keterangan pada semua titik grafik"><span class="sod-dot"></span><span>Label</span></button>
-              <button type="button" class="multi-dd-btn" id="dashSalesResetBtn" title="Reset semua filter Sales Order ke default (1 tanggal terbaru, <50%)" style="padding:0 9px; gap:5px; min-width:auto;">
+              <select id="dashSalesTopFilter" class="sod-mini-sel" title="Urutkan / batasi rute berdasarkan nominal SO">
+                <option value="">Semua Nominal</option>
+                <option value="low5">5 Terendah</option>
+                <option value="low10">10 Terendah</option>
+                <option value="high5">5 Tertinggi</option>
+                <option value="high10">10 Tertinggi</option>
+                <option value="combo10">10 Gabungan</option>
+              </select>
+              <button type="button" class="btn btn-sm" id="dashSalesOpenListBtn" style="height:28px; font-size:0.72rem; padding:0 9px; white-space:nowrap;">Lihat List Toko</button>
+              <button type="button" class="btn btn-sm btn-primary" id="dashSalesShowMapBtn" style="height:28px; font-size:0.72rem; padding:0 9px; white-space:nowrap;">Tampilkan di Maps</button>
+              <button type="button" class="multi-dd-btn" id="dashSalesResetBtn" title="Reset semua filter Sales Order (tanggal tetap)" style="padding:0 9px; gap:5px; min-width:auto;">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
                 <span>Reset</span>
               </button>
@@ -3230,94 +3243,6 @@
           </div>
           <div id="dashSalesDepoChart" style="width:100%; overflow-x:auto;"></div>
           <div id="dashSalesDepoLegend" class="sod-legend-wrap"></div>
-        </div>
-
-        <div class="dash-card" id="dashCardMonitorHarian" style="margin-top:14px; scroll-margin-top:76px;">
-          <div class="sod-card-head" style="flex-wrap:wrap !important; gap:10px; align-items:flex-start;">
-            <div>
-              <div class="dash-card-title" style="white-space:nowrap;">Monitor Sales Harian</div>
-              <div id="mshSummaryText" style="font-size:0.75rem; color:var(--primary); font-weight:600; margin-top:2px;">0 Rute terpilih · Total SO Rp 0</div>
-            </div>
-            <div class="sod-card-controls" style="flex-wrap:wrap !important; max-width:100%; gap:6px; justify-content:flex-start;">
-              <div class="sr-cal-dd" id="mshCalWrap">
-                <button type="button" class="date-dd-btn" id="mshCalBtn" aria-expanded="false">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.8;"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                  <span id="mshCalBtnText">-</span>
-                </button>
-                <div class="sr-cal-menu" id="mshCalMenu" style="left:0; right:auto;">
-                  <div class="date-cal-head">
-                    <button type="button" class="date-cal-nav" id="mshCalPrev">&#8249;</button>
-                    <div class="date-cal-month" id="mshCalMonthLabel">-</div>
-                    <button type="button" class="date-cal-nav" id="mshCalNext">&#8250;</button>
-                  </div>
-                  <div class="date-cal-grid" id="mshCalGrid"></div>
-                  <div class="date-cal-foot" style="margin-top:8px;">
-                    <span style="font-size:0.68rem; color:var(--muted);">Titik kuning = ada sales</span>
-                    <button type="button" id="mshCalLatestBtn">Terbaru</button>
-                  </div>
-                </div>
-              </div>
-              <div class="multi-dd" id="mshDepoMulti">
-                <button type="button" class="multi-dd-btn" id="mshDepoBtn" aria-expanded="false">
-                  <span id="mshDepoBtnText">Semua Depo</span>
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.75;flex-shrink:0;"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                </button>
-                <div class="multi-dd-menu" id="mshDepoMenu">
-                  <div class="multi-dd-actions">
-                    <button type="button" id="mshDepoAll">Semua</button>
-                    <button type="button" id="mshDepoNone">Kosongkan</button>
-                  </div>
-                  <div class="multi-dd-list" id="mshDepoList"></div>
-                </div>
-              </div>
-              <div class="multi-dd" id="mshLogMulti">
-                <button type="button" class="multi-dd-btn" id="mshLogBtn" aria-expanded="false">
-                  <span id="mshLogBtnText">Semua LOG</span>
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.75;flex-shrink:0;"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                </button>
-                <div class="multi-dd-menu" id="mshLogMenu">
-                  <div class="multi-dd-actions">
-                    <button type="button" id="mshLogAll">Semua</button>
-                    <button type="button" id="mshLogNone">Kosongkan</button>
-                  </div>
-                  <div class="multi-dd-list" id="mshLogList"></div>
-                </div>
-              </div>
-              <div class="multi-dd" id="mshJwkMulti">
-                <button type="button" class="multi-dd-btn" id="mshJwkBtn" aria-expanded="false">
-                  <span id="mshJwkBtnText">Semua JWK</span>
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.75;flex-shrink:0;"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                </button>
-                <div class="multi-dd-menu" id="mshJwkMenu">
-                  <div class="multi-dd-actions">
-                    <button type="button" id="mshJwkAll">Semua</button>
-                    <button type="button" id="mshJwkNone">Kosongkan</button>
-                  </div>
-                  <div class="multi-dd-list" id="mshJwkList"></div>
-                </div>
-              </div>
-              <div class="multi-dd" id="mshRuteMulti">
-                <button type="button" class="multi-dd-btn" id="mshRuteBtn" aria-expanded="false">
-                  <span id="mshRuteBtnText">Semua Rute</span>
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.75;flex-shrink:0;"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                </button>
-                <div class="multi-dd-menu" id="mshRuteMenu" style="min-width:225px;">
-                  <div style="padding:6px 6px 4px;">
-                    <input type="search" id="mshRuteSearch" placeholder="Cari: C2DS101, C2DS117..." style="width:100%; height:26px; padding:0 8px; border-radius:6px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:0.72rem; outline:none; font-family:inherit;" />
-                  </div>
-                  <div class="multi-dd-actions">
-                    <button type="button" id="mshRuteAll">Semua</button>
-                    <button type="button" id="mshRuteNone">Kosongkan</button>
-                  </div>
-                  <div class="multi-dd-list" id="mshRuteList"></div>
-                </div>
-              </div>
-              <button type="button" class="btn btn-sm" id="mshOpenListBtn" style="height:28px; font-size:0.72rem; padding:0 9px; white-space:nowrap;">Lihat List Toko</button>
-              <button type="button" class="btn btn-sm btn-primary" id="mshShowMapBtn" style="height:28px; font-size:0.72rem; padding:0 9px; white-space:nowrap;">Tampilkan di Maps</button>
-            </div>
-          </div>
-          <div id="mshBarChart" style="width:100%; overflow-x:auto; margin-top:8px;"></div>
-          <div id="mshBarLegend" class="sod-legend-wrap"></div>
         </div>
 
         <div class="dash-card" id="dashCardAdditional" style="margin-top:14px; scroll-margin-top:76px;">
@@ -4258,14 +4183,14 @@
     </div>
   </div>
 
-  <!-- MODAL: MONITOR SALES HARIAN - LIST TOKO -->
+  <!-- MODAL: SALES ORDER - LIST TOKO -->
   <div class="modal-backdrop" id="mshStoreModal">
     <div class="modal" style="max-width:1180px; width:96vw;">
       <div class="modal-header" style="padding:12px 18px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
         <div>
           <h2 style="font-size:1.02rem; display:flex; align-items:center; gap:8px; margin:0;">
             <span class="title-bar" style="height:18px;"></span>
-            <span>List Toko — Monitor Sales Harian</span>
+            <span>List Toko — Sales Order</span>
           </h2>
           <div id="mshModalSub" style="font-size:0.75rem; color:var(--primary); font-weight:600; margin-top:2px;"></div>
         </div>
@@ -5222,7 +5147,6 @@
 
       // 3. Chart Sales by Depo (Qty / Tate / Amount + filter bulan)
       renderDashSalesByDepo();
-      if (typeof renderMonitorSalesHarian === 'function') renderMonitorSalesHarian();
       if (typeof updateDashboardTopLoadKpis === 'function') updateDashboardTopLoadKpis();
     }
 
@@ -10192,6 +10116,7 @@
         dashSalesInitDone = true;
         dashSalesExcludedWbs = new Set(wbGroups.map(g => g.id));
         if ($('dashSalesLoadFilter')) $('dashSalesLoadFilter').value = '';
+        if ($('dashSalesTopFilter')) $('dashSalesTopFilter').value = '';
         dashSalesDefaultRouteMode = false;
         dashSalesDateCleared = true;
         dashSalesDateStart = '';
@@ -10614,6 +10539,11 @@
         }).filter(cm => cm.val > 0);
       };
       const renderEmptySodWithCaps = (msgText) => {
+        window._sodLastStoreRows = [];
+        window._sodRouteTierMap = new Map();
+        window._sodRouteAmountMap = new Map();
+        const sodSumEl = $('dashSalesSummaryText');
+        if (sodSumEl) sodSumEl.textContent = '0 Rute, 0MM, 0MTI, 0GT, Rp 0';
         const cmList = buildCapMetaForEmpty();
         let yMaxE = cmList.length ? Math.max(...cmList.map(c => c.val)) : 180000000;
         if (yMaxE <= 0) yMaxE = 180000000;
@@ -10694,8 +10624,15 @@
         let barItems = [];
         const usedWbLegend = new Map(); // wbId -> { name, color }
 
+        const custByCodeLocal = new Map();
+        (state.customers || []).forEach(c => {
+          const k = resolveCanonicalOutletCode(c.kode);
+          if (k && !custByCodeLocal.has(k)) custByCodeLocal.set(k, c);
+        });
+        const rawDayStoreRows = [];
+
         if (useRouteMode) {
-          // Mode rute (default <50% atau filter LOG/JWK/Rute): grafik WB dihilangkan
+          // Mode rute (filter DEPO/LOG/JWK/Rute)
           const rtMap = new Map();
           state.sales.forEach(s => {
             const m = String(s.delivery_date || '').trim().match(/^(\d{4}-\d{2}-\d{2})/);
@@ -10709,19 +10646,38 @@
             const matchRit = !selRits.size || selRits.has(rt);
             if (!(matchDepo && matchLog && matchJwk && matchRit)) return;
             const key = rt || '(Tanpa Rute)';
-            rtMap.set(key, (rtMap.get(key) || 0) + Number(s.sum_total_amount || 0));
+            const lg = logByRute.get(rt) || (rt.length >= 4 ? rt.slice(2, 4) : '-');
+            const amt = Number(s.sum_total_amount || 0);
+            const cust = custByCodeLocal.get(oid);
+            if (!rtMap.has(key)) rtMap.set(key, { amount: 0, log: lg, depo: dp });
+            rtMap.get(key).amount += amt;
+            rawDayStoreRows.push({
+              iso: singleIso,
+              kode: oid || String(s.outlet_id || '').trim().toUpperCase(),
+              nama_toko: cust?.nama_toko || '-',
+              toko: cust?.toko || '-',
+              channel: String(cust?.channel || '').trim().toUpperCase() || '-',
+              rute: key,
+              depo: dp || '-',
+              log: lg,
+              amount: amt,
+              estimator: cust?.estimator || '-',
+              lat: cust ? Number(cust.latitude ?? cust.lat) : NaN,
+              lng: cust ? Number(cust.longitude ?? cust.lng) : NaN
+            });
           });
-          barItems = [...rtMap.entries()].map(([rt, val], i) => ({
+          barItems = [...rtMap.entries()].map(([rt, info]) => ({
             route: rt,
-            amount: val,
+            amount: info.amount,
+            log: info.log,
             wbName: '',
-            color: '#facc15',
-            depo: depoByRute.get(rt) || ''
+            color: getLogBarColor(info.log),
+            depo: info.depo || depoByRute.get(rt) || ''
           }));
         } else {
-          // Mode WB: munculkan rute-rute yang masuk ke WB yang dicentang (1 atau lebih WB)
+          // Mode WB: warna bar tetap dibedakan berdasarkan LOG
           const selectedWbs = wbGroups.filter(g => !dashSalesExcludedWbs.has(g.id));
-          const depoToWb = new Map(); // depo -> { id, name, color }
+          const depoToWb = new Map();
           selectedWbs.forEach((g, gIdx) => {
             const col = palette[gIdx % palette.length];
             usedWbLegend.set(g.id, { name: g.name, color: col });
@@ -10734,7 +10690,7 @@
             });
           });
 
-          const rtAgg = new Map(); // route -> { amount, wbId, wbName, color, depo }
+          const rtAgg = new Map();
           state.sales.forEach(s => {
             const m = String(s.delivery_date || '').trim().match(/^(\d{4}-\d{2}-\d{2})/);
             if (!m || m[1] !== singleIso) return;
@@ -10743,19 +10699,36 @@
             const dp = depoByOutlet.get(oid) || depoByRute.get(rt) || 'LAINNYA';
             const wbInfo = depoToWb.get(dp);
             if (!wbInfo) return;
-            const val = Number(s.sum_total_amount || 0);
+            const amt = Number(s.sum_total_amount || 0);
             const key = rt || '(Tanpa Rute)';
+            const lg = logByRute.get(rt) || (rt.length >= 4 ? rt.slice(2, 4) : '-');
+            const cust = custByCodeLocal.get(oid);
             if (!rtAgg.has(key)) {
               rtAgg.set(key, {
                 route: key,
                 amount: 0,
+                log: lg,
                 wbId: wbInfo.id,
                 wbName: wbInfo.name,
-                color: wbInfo.color,
+                color: getLogBarColor(lg),
                 depo: dp
               });
             }
-            rtAgg.get(key).amount += val;
+            rtAgg.get(key).amount += amt;
+            rawDayStoreRows.push({
+              iso: singleIso,
+              kode: oid || String(s.outlet_id || '').trim().toUpperCase(),
+              nama_toko: cust?.nama_toko || '-',
+              toko: cust?.toko || '-',
+              channel: String(cust?.channel || '').trim().toUpperCase() || '-',
+              rute: key,
+              depo: dp || '-',
+              log: lg,
+              amount: amt,
+              estimator: cust?.estimator || '-',
+              lat: cust ? Number(cust.latitude ?? cust.lat) : NaN,
+              lng: cust ? Number(cust.longitude ?? cust.lng) : NaN
+            });
           });
           barItems = [...rtAgg.values()];
         }
@@ -10777,6 +10750,57 @@
         // Urutkan dari kiri (amount terendah) ke kanan (amount tertinggi)
         barItems.sort((a, b) => a.amount - b.amount);
 
+        // Terapkan filter Top/Bottom/10 Gabungan & tandai tier 'low' / 'high'
+        const topFltVal = ($('dashSalesTopFilter')?.value || '').trim();
+        const routeTierMap = new Map();
+        if (topFltVal === 'low5') {
+          barItems = barItems.slice(0, 5);
+          barItems.forEach(b => routeTierMap.set(b.route, 'low'));
+        } else if (topFltVal === 'low10') {
+          barItems = barItems.slice(0, 10);
+          barItems.forEach(b => routeTierMap.set(b.route, 'low'));
+        } else if (topFltVal === 'high5') {
+          barItems = barItems.slice(-5);
+          barItems.forEach(b => routeTierMap.set(b.route, 'high'));
+        } else if (topFltVal === 'high10') {
+          barItems = barItems.slice(-10);
+          barItems.forEach(b => routeTierMap.set(b.route, 'high'));
+        } else if (topFltVal === 'combo10') {
+          const lowPart = barItems.slice(0, 5);
+          const highPart = barItems.slice(-5);
+          lowPart.forEach(b => routeTierMap.set(b.route, 'low'));
+          highPart.forEach(b => { if (!routeTierMap.has(b.route)) routeTierMap.set(b.route, 'high'); });
+          const seenR = new Set();
+          barItems = [...lowPart, ...highPart].filter(b => {
+            if (seenR.has(b.route)) return false;
+            seenR.add(b.route);
+            return true;
+          }).sort((a, b) => a.amount - b.amount);
+        } else {
+          const midIdx = Math.floor(barItems.length / 2);
+          barItems.forEach((b, i) => routeTierMap.set(b.route, i < midIdx ? 'low' : 'high'));
+        }
+
+        const activeRouteSet = new Set(barItems.map(b => b.route));
+        const finalStoreRows = rawDayStoreRows.filter(r => activeRouteSet.has(r.rute));
+        const routeAmountMap = new Map(barItems.map(b => [b.route, b.amount]));
+        window._sodLastStoreRows = finalStoreRows;
+        window._sodRouteTierMap = routeTierMap;
+        window._sodRouteAmountMap = routeAmountMap;
+
+        // Ringkasan: contoh "2 Rute, 10MM, 2MTI, 1GT, Rp 15.000.000"
+        let cMM = 0, cMTI = 0, cGT = 0, totalSO = 0;
+        finalStoreRows.forEach(r => {
+          if (r.channel === 'MM') cMM++;
+          else if (r.channel === 'MTI') cMTI++;
+          else if (r.channel === 'GT') cGT++;
+          totalSO += r.amount;
+        });
+        const sodSumEl = $('dashSalesSummaryText');
+        if (sodSumEl) {
+          sodSumEl.textContent = `${barItems.length.toLocaleString('id-ID')} Rute, ${cMM}MM, ${cMTI}MTI, ${cGT}GT, ${formatRupiah(totalSO)}`;
+        }
+
         if (!barItems.length) {
           renderEmptySodWithCaps(`Tidak ada rute dengan data sales pada ${fmtIsoDateCompact(singleIso)} (${dowLabel}) untuk filter yang dipilih.`);
           return;
@@ -10788,13 +10812,20 @@
 
         const nBars = barItems.length;
         const rotateLabels = nBars > 8;
-        const pL = 56, pR = 6, pT = 22, pB = rotateLabels ? 68 : 40;
-        const minPlotW = Math.max(832, nBars * (rotateLabels ? 34 : 58));
+        const pL = 56, pR = 10, pT = 24, pB = rotateLabels ? 68 : 40;
+        const minPlotW = Math.max(832, nBars * (rotateLabels ? 38 : 64));
         const W = pL + minPlotW + pR;
         const H = rotateLabels ? 350 : 316;
         const plotW = W - pL - pR;
         const plotH = H - pT - pB;
         const yPos = (val) => pT + plotH - (val / yMax) * plotH;
+
+        const fmtBarNominal = (v) => {
+          if (v >= 1e9) return (Math.round((v / 1e9) * 10) / 10).toString().replace(/\.0$/, '') + 'M';
+          if (v >= 1e6) return (Math.round((v / 1e6) * 10) / 10).toString().replace(/\.0$/, '') + 'Jt';
+          if (v >= 1e3) return Math.round(v / 1e3).toString() + 'Rb';
+          return Math.round(v).toString();
+        };
 
         const ticks = 5;
         let gridSvg = '';
@@ -10818,6 +10849,7 @@
         let barsSvg = '';
         let xSvg = '';
         let labelsSvg = '';
+        const usedLogsLegend = new Map();
 
         barItems.forEach((b, i) => {
           const cx = pL + slotW * i + slotW / 2;
@@ -10828,7 +10860,9 @@
           const wbTxt = b.wbName ? ` · ${b.wbName}` : '';
           const dpTxt = b.depo ? ` [${b.depo}]` : '';
           const tuTxt = tu ? ` · ${tu}` : '';
-          const tip = `${b.route}${wbTxt}${dpTxt}${tuTxt} · ${fmtIsoDateShort(singleIso)} (${dowLabel}): ${fmtFull(b.amount)}`;
+          const lgKey = String(b.log || '-').toUpperCase();
+          usedLogsLegend.set(lgKey, { color: b.color, count: (usedLogsLegend.get(lgKey)?.count || 0) + 1 });
+          const tip = `${b.route} · LOG ${lgKey}${wbTxt}${dpTxt}${tuTxt} · ${fmtIsoDateShort(singleIso)} (${dowLabel}): ${fmtFull(b.amount)}`;
 
           barsSvg += `<rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="${b.color}" opacity="0.92"><title>${escapeHtml(tip)}</title></rect>`;
 
@@ -10839,22 +10873,14 @@
           }
 
           if (dashSalesShowLabels) {
-            const lblVal = fmtShort(b.amount);
-            labelsSvg += `<text x="${cx.toFixed(1)}" y="${Math.max(11, by - 5).toFixed(1)}" text-anchor="middle" fill="var(--heading)" font-size="8.6" font-weight="700">${escapeHtml(lblVal)}</text>`;
+            labelsSvg += `<text x="${cx.toFixed(1)}" y="${Math.max(11, by - 5).toFixed(1)}" text-anchor="middle" fill="var(--heading)" font-size="8.6" font-weight="700">${escapeHtml(fmtBarNominal(b.amount))}</text>`;
           }
         });
 
-        let barLegendHtml = '';
-        if (useRouteMode) {
-          barLegendHtml = `<span style="display:inline-flex;align-items:center;gap:5px;"><span class="dash-dot" style="background:#facc15;"></span><span>Rute (${nBars}) · ${escapeHtml(fmtIsoDateShort(singleIso))} (${dowLabel})</span></span>`;
-        } else {
-          const presentWbIds = new Set(barItems.map(b => b.wbId));
-          usedWbLegend.forEach((info, wbId) => {
-            if (!presentWbIds.has(wbId)) return;
-            const cnt = barItems.filter(b => b.wbId === wbId).length;
-            barLegendHtml += `<span style="display:inline-flex;align-items:center;gap:5px;"><span class="dash-dot" style="background:${info.color};"></span><span>${escapeHtml(info.name)} (${cnt} rute)</span></span>`;
-          });
-        }
+        const barLegendHtml = [...usedLogsLegend.entries()]
+          .sort((a, b) => a[0].localeCompare(b[0]))
+          .map(([lg, info]) => `<span style="display:inline-flex;align-items:center;gap:5px;"><span class="dash-dot" style="background:${info.color};"></span><span>LOG ${escapeHtml(lg)} (${info.count})</span></span>`)
+          .join('');
 
         let capLegendHtml = '';
         capMeta.forEach(cm => {
@@ -10876,6 +10902,67 @@
         return;
       }
 
+      {
+        const dateSetM = new Set(dateList);
+        const custByCodeM = new Map();
+        (state.customers || []).forEach(c => {
+          const k = resolveCanonicalOutletCode(c.kode);
+          if (k && !custByCodeM.has(k)) custByCodeM.set(k, c);
+        });
+        const mRows = [];
+        const mRutes = new Set();
+        let cMM = 0, cMTI = 0, cGT = 0, totM = 0;
+        const mRouteTotals = new Map();
+        state.sales.forEach(s => {
+          const m = String(s.delivery_date || '').trim().match(/^(\d{4}-\d{2}-\d{2})/);
+          if (!m || !dateSetM.has(m[1])) return;
+          const oid = resolveCanonicalOutletCode(s.outlet_id);
+          const rt = String(s.rit || '').trim().toUpperCase();
+          const dp = depoByOutlet.get(oid) || depoByRute.get(rt) || 'LAINNYA';
+          if (useRouteMode) {
+            const matchDepo = !selDepos.size || selDepos.has(dp) || selDepos.has(custDepoByRute.get(rt));
+            const matchLog = !selLogs.size || selLogs.has(logByRute.get(rt));
+            const matchJwk = !selJwks.size || selJwks.has(jwkByRute.get(rt) || rt.slice(0, 2));
+            const matchRit = !selRits.size || selRits.has(rt);
+            if (!(matchDepo && matchLog && matchJwk && matchRit)) return;
+          }
+          const cust = custByCodeM.get(oid);
+          const ch = String(cust?.channel || '').trim().toUpperCase() || '-';
+          const amt = Number(s.sum_total_amount || 0);
+          const key = rt || '(Tanpa Rute)';
+          mRutes.add(key);
+          mRouteTotals.set(key, (mRouteTotals.get(key) || 0) + amt);
+          if (ch === 'MM') cMM++;
+          else if (ch === 'MTI') cMTI++;
+          else if (ch === 'GT') cGT++;
+          totM += amt;
+          mRows.push({
+            iso: m[1],
+            kode: oid || String(s.outlet_id || '').trim().toUpperCase(),
+            nama_toko: cust?.nama_toko || '-',
+            toko: cust?.toko || '-',
+            channel: ch,
+            rute: key,
+            depo: dp || '-',
+            log: logByRute.get(rt) || (rt.length >= 4 ? rt.slice(2, 4) : '-'),
+            amount: amt,
+            estimator: cust?.estimator || '-',
+            lat: cust ? Number(cust.latitude ?? cust.lat) : NaN,
+            lng: cust ? Number(cust.longitude ?? cust.lng) : NaN
+          });
+        });
+        const sortedMR = [...mRouteTotals.entries()].sort((a, b) => a[1] - b[1]);
+        const tierM = new Map();
+        const midM = Math.floor(sortedMR.length / 2);
+        sortedMR.forEach(([rt], idx) => tierM.set(rt, idx < midM ? 'low' : 'high'));
+        window._sodLastStoreRows = mRows;
+        window._sodRouteTierMap = tierM;
+        window._sodRouteAmountMap = mRouteTotals;
+        const sodSumEl = $('dashSalesSummaryText');
+        if (sodSumEl) {
+          sodSumEl.textContent = `${mRutes.size.toLocaleString('id-ID')} Rute, ${cMM}MM, ${cMTI}MTI, ${cGT}GT, ${formatRupiah(totM)}`;
+        }
+      }
       let yMax = 0;
       activeWbs.forEach(item => {
         item.daily.forEach(v => { if (v > yMax) yMax = v; });
@@ -11092,6 +11179,7 @@
       if (!e.target.closest('#dashSalesRitMulti')) $('dashSalesRitMulti')?.classList.remove('open');
     });
     if ($('dashSalesLoadFilter')) $('dashSalesLoadFilter').addEventListener('change', renderDashSalesByDepo);
+    if ($('dashSalesTopFilter')) $('dashSalesTopFilter').addEventListener('change', renderDashSalesByDepo);
     if ($('dashSalesResetBtn')) {
       $('dashSalesResetBtn').addEventListener('click', () => {
         if (window._dashSalesSelDepos) window._dashSalesSelDepos.clear();
@@ -11971,264 +12059,42 @@
         loadAllData();
 
     // =====================================================
-    // MONITOR SALES HARIAN (DASHBOARD)
+    // SALES ORDER HELPERS: WARNA LOG, LIST TOKO & PETA SEGITIGA
     // =====================================================
-    let mshSelectedDate = '';
-    let mshCalViewYear = 0;
-    let mshCalViewMonth = 0;
-    const MSH_LOG_COLORS = {
+    const SOD_LOG_COLORS = {
       AD: '#facc15',
       DS: '#38bdf8',
       TS: '#a855f7',
       RJ: '#4ade80',
       YI: '#fb923c'
     };
-    const MSH_FALLBACK_COLORS = ['#f472b6', '#14b8a6', '#60a5fa', '#e879f9', '#94a3b8'];
-
-    function getMshLogColor(log) {
+    const SOD_FALLBACK_COLORS = ['#f472b6', '#14b8a6', '#60a5fa', '#e879f9', '#94a3b8'];
+    function getLogBarColor(log) {
       const k = String(log || '').trim().toUpperCase();
-      if (MSH_LOG_COLORS[k]) return MSH_LOG_COLORS[k];
+      if (SOD_LOG_COLORS[k]) return SOD_LOG_COLORS[k];
       let h = 0;
-      for (let i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) % MSH_FALLBACK_COLORS.length;
-      return MSH_FALLBACK_COLORS[h] || '#94a3b8';
+      for (let i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) % SOD_FALLBACK_COLORS.length;
+      return SOD_FALLBACK_COLORS[h] || '#94a3b8';
     }
 
-    function getMshSalesDates() {
-      const set = new Set();
-      (state.sales || []).forEach(s => {
-        const m = String(s.delivery_date || '').trim().match(/^(\d{4}-\d{2}-\d{2})/);
-        if (m) set.add(m[1]);
-      });
-      return [...set].sort();
+    const SOD_ROUTE_PALETTE = [
+      '#38bdf8', '#facc15', '#4ade80', '#a855f7', '#fb923c',
+      '#f472b6', '#14b8a6', '#60a5fa', '#e879f9', '#22d3ee',
+      '#a3e635', '#fbbf24', '#818cf8', '#fb7185', '#2dd4bf'
+    ];
+    function getSodRoutePinColor(rute, routeColorMap) {
+      const k = String(rute || '-').trim().toUpperCase();
+      if (!routeColorMap.has(k)) {
+        routeColorMap.set(k, SOD_ROUTE_PALETTE[routeColorMap.size % SOD_ROUTE_PALETTE.length]);
+      }
+      return routeColorMap.get(k);
     }
 
-    function ensureMshDefaultDate(sortedDates) {
-      if (!sortedDates.length) { mshSelectedDate = ''; return; }
-      if (!mshSelectedDate || !sortedDates.includes(mshSelectedDate)) {
-        mshSelectedDate = sortedDates[sortedDates.length - 1];
-      }
-      if (!mshCalViewYear) {
-        mshCalViewYear = parseInt(mshSelectedDate.slice(0, 4), 10);
-        mshCalViewMonth = parseInt(mshSelectedDate.slice(5, 7), 10) - 1;
-      }
-    }
-
-    function renderMshCalGrid(sortedDates) {
-      const grid = $('mshCalGrid');
-      const mLabel = $('mshCalMonthLabel');
-      const btnText = $('mshCalBtnText');
-      if (btnText) btnText.textContent = mshSelectedDate ? fmtIsoDateCompact(mshSelectedDate) : 'Pilih Tgl';
-      if (!grid || !mLabel || !mshCalViewYear) return;
-      const dSet = new Set(sortedDates);
-      mLabel.textContent = `${MONTH_LONG_ID[mshCalViewMonth]} ${mshCalViewYear}`;
-      const dows = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
-      let html = dows.map(d => `<div class="date-cal-dow">${d}</div>`).join('');
-      const pad = (new Date(mshCalViewYear, mshCalViewMonth, 1).getDay() + 6) % 7;
-      for (let i = 0; i < pad; i++) html += '<div></div>';
-      const daysInMo = new Date(mshCalViewYear, mshCalViewMonth + 1, 0).getDate();
-      for (let d = 1; d <= daysInMo; d++) {
-        const iso = `${mshCalViewYear}-${String(mshCalViewMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-        const hasSales = dSet.has(iso);
-        const cls = ['date-cal-day', hasSales ? 'has-sales' : 'no-sales', iso === mshSelectedDate ? 'is-edge' : ''].filter(Boolean).join(' ');
-        html += `<button type="button" class="${cls}" data-iso="${iso}">${d}</button>`;
-      }
-      grid.innerHTML = html;
-    }
-
-    const mshSelDepos = new Set();
-    const mshSelLogs = new Set();
-    const mshSelJwks = new Set();
-    const mshSelRutes = new Set();
-
-    function renderMshMultiList(listEl, items, selSet, cbCls, emptyTxt) {
-      if (!listEl) return;
-      if (!items.length) {
-        listEl.innerHTML = `<div style="font-size:0.72rem; color:var(--muted); padding:8px; text-align:center;">${emptyTxt}</div>`;
-        return;
-      }
-      listEl.innerHTML = items.map(v => {
-        const checked = selSet.has(v);
-        return `<label class="multi-dd-item${checked ? '' : ' is-unchecked'}">
-          <span class="multi-dd-item-left">
-            <input type="checkbox" class="${cbCls}" data-val="${escapeHtml(v)}" ${checked ? 'checked' : ''} />
-            <span>${escapeHtml(v)}</span>
-          </span>
-        </label>`;
-      }).join('');
-    }
-
-    function updMshBtnLabel(id, selSet, defTxt, unitTxt) {
-      const el = $(id);
-      if (!el) return;
-      if (!selSet.size) el.textContent = defTxt;
-      else if (selSet.size === 1) el.textContent = [...selSet][0];
-      else el.textContent = `${selSet.size} ${unitTxt}`;
-    }
-
-    function getMshFilteredData() {
-      const sortedDates = getMshSalesDates();
-      ensureMshDefaultDate(sortedDates);
-      const custMap = new Map();
-      const depoByRt = new Map();
-      const logByRt = new Map();
-      (state.customers || []).forEach(c => {
-        const oid = resolveCanonicalOutletCode(c.kode);
-        if (oid && !custMap.has(oid)) custMap.set(oid, c);
-        const rt = String(c.rute || '').trim().toUpperCase();
-        const dp = String(c.depo || '').trim().toUpperCase();
-        const lg = String(c.logteam || '').trim().toUpperCase();
-        if (rt && dp && !depoByRt.has(rt)) depoByRt.set(rt, dp);
-        if (rt && lg && !logByRt.has(rt)) logByRt.set(rt, lg);
-      });
-
-      const allDayRows = [];
-      const deposSet = new Set();
-      (state.sales || []).forEach(s => {
-        const m = String(s.delivery_date || '').trim().match(/^(\d{4}-\d{2}-\d{2})/);
-        if (!m || m[1] !== mshSelectedDate) return;
-        const oid = resolveCanonicalOutletCode(s.outlet_id);
-        const cust = custMap.get(oid) || null;
-        const rt = String(s.rit || '').trim().toUpperCase() || '(TANPA RUTE)';
-        const dp = String(cust?.depo || depoByRt.get(rt) || '').trim().toUpperCase();
-        const lg = String(cust?.logteam || logByRt.get(rt) || '').trim().toUpperCase() || '-';
-        const jw = rt.length >= 2 && rt !== '(TANPA RUTE)' ? rt.slice(0, 2) : '';
-        if (dp) deposSet.add(dp);
-        allDayRows.push({
-          iso: m[1],
-          kode: oid || String(s.outlet_id || '').trim().toUpperCase(),
-          nama_toko: cust?.nama_toko || s.outlet_name || '-',
-          toko: cust?.toko || '-',
-          channel: String(cust?.channel || '').trim().toUpperCase() || '-',
-          rute: rt,
-          depo: dp || '-',
-          log: lg,
-          jwk: jw,
-          amount: Number(s.sum_total_amount || 0),
-          estimator: cust?.estimator || '-',
-          lat: cust ? Number(cust.latitude ?? cust.lat) : NaN,
-          lng: cust ? Number(cust.longitude ?? cust.lng) : NaN
-        });
-      });
-
-      // Prune & cascade: DEPO -> LOG -> JWK -> Rute
-      [...mshSelDepos].forEach(v => { if (!deposSet.has(v)) mshSelDepos.delete(v); });
-      const rowsAfterDepo = mshSelDepos.size ? allDayRows.filter(r => mshSelDepos.has(r.depo)) : allDayRows;
-
-      const logsSet = new Set(rowsAfterDepo.map(r => r.log).filter(Boolean));
-      [...mshSelLogs].forEach(v => { if (!logsSet.has(v)) mshSelLogs.delete(v); });
-      const rowsAfterLog = mshSelLogs.size ? rowsAfterDepo.filter(r => mshSelLogs.has(r.log)) : rowsAfterDepo;
-
-      const jwksSet = new Set(rowsAfterLog.map(r => r.jwk).filter(Boolean));
-      [...mshSelJwks].forEach(v => { if (!jwksSet.has(v)) mshSelJwks.delete(v); });
-      const rowsAfterJwk = mshSelJwks.size ? rowsAfterLog.filter(r => mshSelJwks.has(r.jwk)) : rowsAfterLog;
-
-      const rutesAll = [...new Set(rowsAfterJwk.map(r => r.rute))].sort();
-      const rutesValidSet = new Set(rutesAll);
-      [...mshSelRutes].forEach(v => { if (!rutesValidSet.has(v)) mshSelRutes.delete(v); });
-
-      const qRaw = ($('mshRuteSearch')?.value || '').trim().toUpperCase();
-      const qTokens = qRaw ? qRaw.split(/[\s,;]+/).map(t => t.trim()).filter(Boolean) : [];
-      const rutesDisp = qTokens.length ? rutesAll.filter(rt => qTokens.some(t => rt.includes(t))) : rutesAll;
-
-      renderMshMultiList($('mshDepoList'), [...deposSet].sort(), mshSelDepos, 'msh-depo-cb', 'Tidak ada Depo');
-      renderMshMultiList($('mshLogList'), [...logsSet].sort(), mshSelLogs, 'msh-log-cb', 'Tidak ada LOG');
-      renderMshMultiList($('mshJwkList'), [...jwksSet].sort(), mshSelJwks, 'msh-jwk-cb', 'Tidak ada JWK');
-      renderMshMultiList($('mshRuteList'), rutesDisp, mshSelRutes, 'msh-rute-cb', 'Tidak ada Rute');
-
-      updMshBtnLabel('mshDepoBtnText', mshSelDepos, 'Semua Depo', 'Depo');
-      updMshBtnLabel('mshLogBtnText', mshSelLogs, 'Semua LOG', 'LOG');
-      updMshBtnLabel('mshJwkBtnText', mshSelJwks, 'Semua JWK', 'JWK');
-      updMshBtnLabel('mshRuteBtnText', mshSelRutes, 'Semua Rute', 'Rute');
-
-      const filteredRows = mshSelRutes.size ? rowsAfterJwk.filter(r => mshSelRutes.has(r.rute)) : rowsAfterJwk;
-      return { sortedDates, filteredRows };
-    }
-
-    function renderMonitorSalesHarian() {
-      const chartEl = $('mshBarChart');
-      const legendEl = $('mshBarLegend');
-      const sumEl = $('mshSummaryText');
-      if (!chartEl) return;
-
-      const { sortedDates, filteredRows } = getMshFilteredData();
-      renderMshCalGrid(sortedDates);
-
-      const byRute = new Map();
-      let grandTotal = 0;
-      filteredRows.forEach(r => {
-        grandTotal += r.amount;
-        if (!byRute.has(r.rute)) byRute.set(r.rute, { rute: r.rute, log: r.log, depo: r.depo, amount: 0 });
-        byRute.get(r.rute).amount += r.amount;
-      });
-      const bars = [...byRute.values()].sort((a, b) => a.amount - b.amount);
-      if (sumEl) {
-        sumEl.textContent = `${bars.length.toLocaleString('id-ID')} Rute terpilih · Total SO ${formatRupiah(grandTotal)}`;
-      }
-      if (!bars.length) {
-        chartEl.innerHTML = '<div style="font-size:0.78rem; color:var(--muted); padding:28px 0; text-align:center;">Tidak ada data sales untuk tanggal &amp; filter yang dipilih.</div>';
-        if (legendEl) legendEl.innerHTML = '';
-        return;
-      }
-
-      const fmtShortM = (v) => {
-        if (v >= 1e9) return (v / 1e9).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + 'M';
-        if (v >= 1e6) return (v / 1e6).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + 'jt';
-        if (v >= 1e3) return (v / 1e3).toLocaleString('id-ID', { maximumFractionDigits: 0 }) + 'rb';
-        return Math.round(v).toString();
-      };
-
-      let yMax = Math.max(...bars.map(b => b.amount), 1) * 1.15;
-      const nBars = bars.length;
-      const rotate = nBars > 8;
-      const pL = 56, pR = 6, pT = 18, pB = rotate ? 70 : 38;
-      const minPlotW = Math.max(880, nBars * (rotate ? 30 : 54));
-      const W = pL + minPlotW + pR;
-      const H = rotate ? 330 : 290;
-      const plotW = W - pL - pR;
-      const plotH = H - pT - pB;
-      const yPos = (val) => pT + plotH - (val / yMax) * plotH;
-
-      let gridSvg = '';
-      for (let i = 0; i <= 5; i++) {
-        const v = (yMax / 5) * i;
-        const y = yPos(v);
-        gridSvg += `<line x1="${pL}" y1="${y.toFixed(1)}" x2="${W - pR}" y2="${y.toFixed(1)}" stroke="rgba(148,163,184,0.16)" stroke-width="1" />`;
-        gridSvg += `<text x="${pL - 8}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" fill="var(--muted)" font-size="10">${fmtShortM(v)}</text>`;
-      }
-
-      const slotW = plotW / nBars;
-      const barW = Math.max(10, Math.min(44, slotW * 0.68));
-      let barsSvg = '';
-      let xSvg = '';
-      const usedLogs = new Map();
-      bars.forEach((b, i) => {
-        const col = getMshLogColor(b.log);
-        usedLogs.set(b.log, col);
-        const cx = pL + slotW * i + slotW / 2;
-        const by = yPos(b.amount);
-        const bh = Math.max(0, (pT + plotH) - by);
-        const tip = `${b.rute} · LOG ${b.log} · Depo ${b.depo} · ${formatRupiah(b.amount)}`;
-        barsSvg += `<rect x="${(cx - barW / 2).toFixed(1)}" y="${by.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="${col}" opacity="0.92"><title>${escapeHtml(tip)}</title></rect>`;
-        if (rotate) {
-          xSvg += `<text x="${cx.toFixed(1)}" y="${(pT + plotH + 10).toFixed(1)}" text-anchor="end" fill="var(--text)" font-size="9" font-weight="600" transform="rotate(-42 ${cx.toFixed(1)} ${(pT + plotH + 10).toFixed(1)})">${escapeHtml(b.rute)}</text>`;
-        } else {
-          xSvg += `<text x="${cx.toFixed(1)}" y="${(pT + plotH + 18).toFixed(1)}" text-anchor="middle" fill="var(--text)" font-size="9.5" font-weight="600">${escapeHtml(b.rute)}</text>`;
-        }
-      });
-
-      chartEl.innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%; min-width:${Math.min(W, Math.max(680, nBars * 28))}px; height:auto; display:block;">${gridSvg}${barsSvg}${xSvg}</svg>`;
-      if (legendEl) {
-        const lgHtml = [...usedLogs.entries()].sort((a, b) => a[0].localeCompare(b[0]))
-          .map(([lg, col]) => `<span style="display:inline-flex;align-items:center;gap:5px;"><span class="dash-dot" style="background:${col};"></span><span>LOG ${escapeHtml(lg)}</span></span>`).join('');
-        legendEl.innerHTML = `<div class="sod-legend-row">${lgHtml}</div>`;
-      }
-    }
-
-    function renderMshStoreModalTable() {
-      const { filteredRows } = getMshFilteredData();
+    function renderSodStoreModalTable() {
+      const sourceRows = Array.isArray(window._sodLastStoreRows) ? window._sodLastStoreRows : [];
       const q = ($('mshStoreSearch')?.value || '').trim().toLowerCase();
       const chFlt = ($('mshStoreChannelFilter')?.value || '').trim().toUpperCase();
-      const rows = filteredRows.filter(r => {
+      const rows = sourceRows.filter(r => {
         if (chFlt && r.channel !== chFlt) return false;
         if (!q) return true;
         return (
@@ -12270,111 +12136,27 @@
       }).join('');
     }
 
-    (function initMshEvents() {
-      const wrap = $('mshCalWrap'), btn = $('mshCalBtn'), grid = $('mshCalGrid');
-      if (wrap && btn && grid) {
-        btn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          wrap.classList.toggle('open');
-          btn.setAttribute('aria-expanded', String(wrap.classList.contains('open')));
-        });
-        document.addEventListener('click', (e) => {
-          if (!wrap.contains(e.target)) { wrap.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); }
-        });
-        if ($('mshCalPrev')) $('mshCalPrev').addEventListener('click', (e) => {
-          e.stopPropagation(); mshCalViewMonth--; if (mshCalViewMonth < 0) { mshCalViewMonth = 11; mshCalViewYear--; }
-          renderMshCalGrid(getMshSalesDates());
-        });
-        if ($('mshCalNext')) $('mshCalNext').addEventListener('click', (e) => {
-          e.stopPropagation(); mshCalViewMonth++; if (mshCalViewMonth > 11) { mshCalViewMonth = 0; mshCalViewYear++; }
-          renderMshCalGrid(getMshSalesDates());
-        });
-        if ($('mshCalLatestBtn')) $('mshCalLatestBtn').addEventListener('click', (e) => {
-          e.stopPropagation();
-          const dates = getMshSalesDates();
-          if (dates.length) {
-            mshSelectedDate = dates[dates.length - 1];
-            mshCalViewYear = parseInt(mshSelectedDate.slice(0, 4), 10);
-            mshCalViewMonth = parseInt(mshSelectedDate.slice(5, 7), 10) - 1;
-          }
-          wrap.classList.remove('open');
-          renderMonitorSalesHarian();
-        });
-        grid.addEventListener('click', (e) => {
-          const dBtn = e.target.closest('.date-cal-day');
-          if (!dBtn) return;
-          e.stopPropagation();
-          const iso = dBtn.getAttribute('data-iso');
-          if (!iso) return;
-          mshSelectedDate = iso;
-          wrap.classList.remove('open');
-          renderMonitorSalesHarian();
-        });
-      }
-      const wireMshMulti = (wrapId, btnId, listId, allId, noneId, cbCls, selSet) => {
-        const wrap = $(wrapId), btn = $(btnId), list = $(listId);
-        if (!wrap || !btn || !list) return;
-        btn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          const willOpen = !wrap.classList.contains('open');
-          document.querySelectorAll('#dashCardMonitorHarian .multi-dd.open, #dashCardMonitorHarian .sr-cal-dd.open').forEach(w => {
-            w.classList.remove('open');
-            const b = w.querySelector('button[aria-expanded]');
-            if (b) b.setAttribute('aria-expanded', 'false');
-          });
-          if (willOpen) wrap.classList.add('open');
-          btn.setAttribute('aria-expanded', String(willOpen));
-        });
-        list.addEventListener('change', (e) => {
-          const cb = e.target.closest('.' + cbCls);
-          if (!cb) return;
-          const v = cb.getAttribute('data-val');
-          if (cb.checked) selSet.add(v); else selSet.delete(v);
-          renderMonitorSalesHarian();
-        });
-        if ($(allId)) $(allId).addEventListener('click', (e) => {
-          e.stopPropagation();
-          list.querySelectorAll('.' + cbCls).forEach(cb => {
-            const v = cb.getAttribute('data-val');
-            if (v) selSet.add(v);
-          });
-          renderMonitorSalesHarian();
-        });
-        if ($(noneId)) $(noneId).addEventListener('click', (e) => {
-          e.stopPropagation();
-          selSet.clear();
-          renderMonitorSalesHarian();
-        });
-      };
-      wireMshMulti('mshDepoMulti', 'mshDepoBtn', 'mshDepoList', 'mshDepoAll', 'mshDepoNone', 'msh-depo-cb', mshSelDepos);
-      wireMshMulti('mshLogMulti', 'mshLogBtn', 'mshLogList', 'mshLogAll', 'mshLogNone', 'msh-log-cb', mshSelLogs);
-      wireMshMulti('mshJwkMulti', 'mshJwkBtn', 'mshJwkList', 'mshJwkAll', 'mshJwkNone', 'msh-jwk-cb', mshSelJwks);
-      wireMshMulti('mshRuteMulti', 'mshRuteBtn', 'mshRuteList', 'mshRuteAll', 'mshRuteNone', 'msh-rute-cb', mshSelRutes);
-      if ($('mshRuteSearch')) {
-        $('mshRuteSearch').addEventListener('click', (e) => e.stopPropagation());
-        $('mshRuteSearch').addEventListener('input', () => renderMonitorSalesHarian());
-      }
-      document.addEventListener('click', (e) => {
-        if (!e.target.closest('#mshDepoMulti')) $('mshDepoMulti')?.classList.remove('open');
-        if (!e.target.closest('#mshLogMulti')) $('mshLogMulti')?.classList.remove('open');
-        if (!e.target.closest('#mshJwkMulti')) $('mshJwkMulti')?.classList.remove('open');
-        if (!e.target.closest('#mshRuteMulti')) $('mshRuteMulti')?.classList.remove('open');
-      });
-      if ($('mshOpenListBtn')) $('mshOpenListBtn').addEventListener('click', () => {
-        renderMshStoreModalTable();
+    (function initSodStoreAndMapEvents() {
+      if ($('dashSalesOpenListBtn')) $('dashSalesOpenListBtn').addEventListener('click', () => {
+        renderSodStoreModalTable();
         $('mshStoreModal')?.classList.add('open');
       });
       if ($('closeMshModalBtn')) $('closeMshModalBtn').addEventListener('click', () => $('mshStoreModal')?.classList.remove('open'));
       if ($('closeMshFooterBtn')) $('closeMshFooterBtn').addEventListener('click', () => $('mshStoreModal')?.classList.remove('open'));
-      if ($('mshStoreSearch')) $('mshStoreSearch').addEventListener('input', debounce(renderMshStoreModalTable, 140));
-      if ($('mshStoreChannelFilter')) $('mshStoreChannelFilter').addEventListener('change', renderMshStoreModalTable);
-      if ($('mshShowMapBtn')) $('mshShowMapBtn').addEventListener('click', () => {
-        const { filteredRows } = getMshFilteredData();
-        const pts = filteredRows.filter(r => !isNaN(r.lat) && !isNaN(r.lng));
+      if ($('mshStoreSearch')) $('mshStoreSearch').addEventListener('input', debounce(renderSodStoreModalTable, 140));
+      if ($('mshStoreChannelFilter')) $('mshStoreChannelFilter').addEventListener('change', renderSodStoreModalTable);
+
+      if ($('dashSalesShowMapBtn')) $('dashSalesShowMapBtn').addEventListener('click', () => {
+        const sourceRows = Array.isArray(window._sodLastStoreRows) ? window._sodLastStoreRows : [];
+        const pts = sourceRows.filter(r => !isNaN(r.lat) && !isNaN(r.lng));
         if (!pts.length) {
-          showToast('Tidak ada koordinat toko valid pada filter ini.', 'err');
+          showToast('Tidak ada koordinat toko valid pada filter Sales Order ini.', 'err');
           return;
         }
+        const tierMap = window._sodRouteTierMap instanceof Map ? window._sodRouteTierMap : new Map();
+        const routeAmtMap = window._sodRouteAmountMap instanceof Map ? window._sodRouteAmountMap : new Map();
+        const routeColorMap = new Map();
+
         switchTab('route');
         setTimeout(() => {
           if (!routeMap || !searchListLayer) return;
@@ -12383,15 +12165,30 @@
           searchListLayer.clearLayers();
           const bounds = [];
           pts.forEach(r => {
-            const col = getMshLogColor(r.log);
-            const m = L.circleMarker([r.lat, r.lng], {
-              radius: 7, fillColor: col, color: '#09090b', weight: 1.5, fillOpacity: 0.92
-            }).bindPopup(`<strong>${escapeHtml(r.kode)}</strong> — ${escapeHtml(r.nama_toko)}<br/>Rute: ${escapeHtml(r.rute)} · Depo: ${escapeHtml(r.depo)}<br/>SO (${fmtLrDateHeader(r.iso)}): <strong>${formatRupiah(r.amount)}</strong>`);
+            const fillCol = getSodRoutePinColor(r.rute, routeColorMap);
+            const isMti = String(r.channel || '').toUpperCase() === 'MTI';
+            const tier = tierMap.get(r.rute) === 'low' ? 'low' : 'high';
+            // low = segitiga lancip bawah, high = segitiga lancip atas
+            const triPts = tier === 'low' ? '12,21 2,3 22,3' : '12,3 22,21 2,21';
+            const strokeCol = isMti ? '#ef4444' : '#09090b';
+            const strokeW = isMti ? 3.2 : 1.5;
+            const icon = L.divIcon({
+              className: 'sod-tri-pin',
+              html: `<svg width="22" height="22" viewBox="0 0 24 24" style="display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,0.55));"><polygon points="${triPts}" fill="${fillCol}" stroke="${strokeCol}" stroke-width="${strokeW}" stroke-linejoin="round"/></svg>`,
+              iconSize: [22, 22],
+              iconAnchor: [11, 11]
+            });
+            const chBadge = isMti ? '<span style="color:#ef4444;font-weight:700;">MTI</span>' : escapeHtml(r.channel);
+            const tierLabel = tier === 'low' ? 'Terendah &#9660;' : 'Tertinggi &#9650;';
+            const rtTot = routeAmtMap.get(r.rute);
+            const rtTotHtml = rtTot != null ? ` (Total Rute: ${formatRupiah(rtTot)})` : '';
+            const m = L.marker([r.lat, r.lng], { icon })
+              .bindPopup(`<strong>${escapeHtml(r.kode)}</strong> — ${escapeHtml(r.nama_toko)}<br/>Rute: <span style="color:${fillCol};font-weight:700;">${escapeHtml(r.rute)}</span> · ${tierLabel}${rtTotHtml}<br/>Depo: ${escapeHtml(r.depo)} · Channel: ${chBadge}<br/>SO (${fmtLrDateHeader(r.iso)}): <strong>${formatRupiah(r.amount)}</strong>`);
             m.addTo(searchListLayer);
             bounds.push([r.lat, r.lng]);
           });
           if (bounds.length) routeMap.fitBounds(bounds, { padding: [36, 36], maxZoom: 14 });
-          showToast(`Menampilkan ${pts.length} toko di peta.`, 'ok');
+          showToast(`Menampilkan ${pts.length} titik segitiga (${routeColorMap.size} rute) di peta.`, 'ok');
         }, 160);
       });
     })();
