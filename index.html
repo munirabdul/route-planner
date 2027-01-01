@@ -3075,6 +3075,36 @@
       width: max-content;
       max-width: 240px;
     }
+    #dashCardSalesOrder .sod-nom-opt {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 6px 10px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 0.72rem;
+      font-weight: 500;
+      font-family: inherit;
+      text-align: left;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+    #dashCardSalesOrder .sod-nom-opt:hover {
+      background: rgba(250, 204, 21, 0.12);
+      color: #facc15;
+    }
+    #dashCardSalesOrder .sod-nom-opt.is-active {
+      background: rgba(250, 204, 21, 0.16);
+      color: #facc15;
+      font-weight: 700;
+    }
+    #dashCardSalesOrder #dashSalesTopMenu {
+      min-width: 168px !important;
+      padding: 6px;
+    }
     #dashCardSalesOrder #dashSalesRitMenu {
       min-width: 225px !important;
     }
@@ -3391,16 +3421,25 @@
                   <option value="mid">Medium (50–100%)</option>
                   <option value="over">Overload (&gt;100%)</option>
                 </select>
-                <select id="dashSalesTopFilter" class="sod-mini-sel" title="Urutkan / batasi rute berdasarkan nominal SO">
-                  <option value="">NOMINAL</option>
-                  <option value="low5">5 Terendah</option>
-                  <option value="low10">10 Terendah</option>
-                  <option value="high5">5 Tertinggi</option>
-                  <option value="high10">10 Tertinggi</option>
-                  <option value="combo10">10 Gabungan</option>
-                  <option value="custom">Custom</option>
-                </select>
-                <input type="text" id="dashSalesTopCustom" class="sod-custom-idx" placeholder="1, 5, 10" title="Masukkan nomor urut bar dari kiri, pisahkan koma (contoh: 1, 5, 10 atau 1-3, 8)" style="display:none;" />
+                <div class="multi-dd" id="dashSalesTopMulti">
+                  <input type="hidden" id="dashSalesTopFilter" value="" />
+                  <button type="button" class="multi-dd-btn" id="dashSalesTopBtn" aria-expanded="false" title="Urutkan / batasi rute berdasarkan nominal SO">
+                    <span id="dashSalesTopBtnText">NOMINAL</span>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.75;flex-shrink:0;"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                  </button>
+                  <div class="multi-dd-menu" id="dashSalesTopMenu">
+                    <div style="padding:2px 2px 6px;">
+                      <input type="text" id="dashSalesTopCustom" placeholder="Custom: 1, 5, 10" title="Masukkan nomor urut bar dari kiri, pisahkan koma (contoh: 1, 5, 10 atau 1-3, 8)" style="width:100%; height:26px; padding:0 8px; border-radius:6px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:0.72rem; outline:none; font-family:inherit;" />
+                    </div>
+                    <div style="display:flex; flex-direction:column; gap:2px;" id="dashSalesTopOptList">
+                      <button type="button" class="sod-nom-opt" data-val="low5">5 Terendah</button>
+                      <button type="button" class="sod-nom-opt" data-val="low10">10 Terendah</button>
+                      <button type="button" class="sod-nom-opt" data-val="high5">5 Tertinggi</button>
+                      <button type="button" class="sod-nom-opt" data-val="high10">10 Tertinggi</button>
+                      <button type="button" class="sod-nom-opt" data-val="combo10">10 Gabungan</button>
+                    </div>
+                  </div>
+                </div>
                 <button type="button" class="radio-pill sod-label-toggle" id="dashSalesShowLabelsBtn" aria-pressed="false" title="Tampilkan keterangan pada semua titik grafik"><span class="sod-dot"></span><span>Label</span></button>
               </div>
             </div>
@@ -10310,7 +10349,9 @@
         dashSalesExcludedWbs = new Set(wbGroups.map(g => g.id));
         if ($('dashSalesLoadFilter')) $('dashSalesLoadFilter').value = '';
         if ($('dashSalesTopFilter')) $('dashSalesTopFilter').value = '';
-        if ($('dashSalesTopCustom')) { $('dashSalesTopCustom').value = ''; $('dashSalesTopCustom').style.display = 'none'; }
+      if ($('dashSalesTopCustom')) $('dashSalesTopCustom').value = '';
+      if (typeof window.updateDashSalesTopBtnLabel === 'function') window.updateDashSalesTopBtnLabel();
+        if ($('dashSalesTopCustom')) $('dashSalesTopCustom').value = ''; if (typeof window.updateDashSalesTopBtnLabel === 'function') window.updateDashSalesTopBtnLabel();
         dashSalesDefaultRouteMode = false;
         dashSalesDateCleared = true;
         dashSalesDateStart = '';
@@ -10620,7 +10661,7 @@
       $('dashSalesJwkBtn')?.classList.toggle('is-filtered', selJwks.size > 0);
       $('dashSalesRitBtn')?.classList.toggle('is-filtered', selRits.size > 0);
       $('dashSalesLoadFilter')?.classList.toggle('is-filtered', !!($('dashSalesLoadFilter')?.value || ''));
-      $('dashSalesTopFilter')?.classList.toggle('is-filtered', !!($('dashSalesTopFilter')?.value || ''));
+      if (typeof window.updateDashSalesTopBtnLabel === 'function') window.updateDashSalesTopBtnLabel();
 
       const hasRouteFilter = selDepos.size > 0 || selLogs.size > 0 || selJwks.size > 0 || selRits.size > 0;
       const useRouteMode = hasRouteFilter || (dashSalesDefaultRouteMode && wbGroups.every(g => dashSalesExcludedWbs.has(g.id)));
@@ -11491,16 +11532,86 @@
       if (!e.target.closest('#dashSalesRitMulti')) $('dashSalesRitMulti')?.classList.remove('open');
     });
     if ($('dashSalesLoadFilter')) $('dashSalesLoadFilter').addEventListener('change', renderDashSalesByDepo);
-    if ($('dashSalesTopFilter')) $('dashSalesTopFilter').addEventListener('change', () => {
+    window.updateDashSalesTopBtnLabel = function() {
+      const hid = $('dashSalesTopFilter');
+      const btn = $('dashSalesTopBtn');
+      const txt = $('dashSalesTopBtnText');
       const custInp = $('dashSalesTopCustom');
-      if (custInp) {
-        const isCustom = $('dashSalesTopFilter').value === 'custom';
-        custInp.style.display = isCustom ? '' : 'none';
-        if (isCustom) custInp.focus();
+      const val = (hid?.value || '').trim();
+      const rawC = (custInp?.value || '').trim();
+      const labels = {
+        low5: '5 Terendah',
+        low10: '10 Terendah',
+        high5: '5 Tertinggi',
+        high10: '10 Tertinggi',
+        combo10: '10 Gabungan'
+      };
+      if (txt) {
+        if (val === 'custom' && rawC) txt.textContent = rawC.length > 10 ? rawC.slice(0, 10) + '..' : rawC;
+        else if (labels[val]) txt.textContent = labels[val];
+        else txt.textContent = 'NOMINAL';
       }
-      renderDashSalesByDepo();
-    });
-    if ($('dashSalesTopCustom')) $('dashSalesTopCustom').addEventListener('input', debounce(renderDashSalesByDepo, 180));
+      const isActive = (val === 'custom' && !!rawC) || !!labels[val];
+      if (btn) btn.classList.toggle('is-filtered', isActive);
+      document.querySelectorAll('#dashSalesTopOptList .sod-nom-opt').forEach(el => {
+        el.classList.toggle('is-active', el.getAttribute('data-val') === val);
+      });
+    };
+    (function initDashSalesTopMulti() {
+      const wrap = $('dashSalesTopMulti');
+      const btn = $('dashSalesTopBtn');
+      const menu = $('dashSalesTopMenu');
+      const hid = $('dashSalesTopFilter');
+      const custInp = $('dashSalesTopCustom');
+      if (!wrap || !btn || !menu || !hid) return;
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const willOpen = !wrap.classList.contains('open');
+        document.querySelectorAll('#dashCardSalesOrder .multi-dd.open, #dashCardSalesOrder .date-dd.open').forEach(w => {
+          w.classList.remove('open');
+          const b = w.querySelector('button[aria-expanded]');
+          if (b) b.setAttribute('aria-expanded', 'false');
+        });
+        if (willOpen) {
+          wrap.classList.add('open');
+          btn.setAttribute('aria-expanded', 'true');
+        }
+      });
+      menu.addEventListener('click', (e) => {
+        const opt = e.target.closest('.sod-nom-opt');
+        if (!opt) { e.stopPropagation(); return; }
+        e.stopPropagation();
+        const v = opt.getAttribute('data-val') || '';
+        hid.value = (hid.value === v) ? '' : v;
+        if (custInp) custInp.value = '';
+        window.updateDashSalesTopBtnLabel();
+        wrap.classList.remove('open');
+        btn.setAttribute('aria-expanded', 'false');
+        renderDashSalesByDepo();
+      });
+      if (custInp) {
+        custInp.addEventListener('click', (e) => e.stopPropagation());
+        custInp.addEventListener('input', debounce(() => {
+          const raw = (custInp.value || '').trim();
+          hid.value = raw ? 'custom' : '';
+          window.updateDashSalesTopBtnLabel();
+          renderDashSalesByDepo();
+        }, 180));
+        custInp.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            wrap.classList.remove('open');
+            btn.setAttribute('aria-expanded', 'false');
+          }
+        });
+      }
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('#dashSalesTopMulti')) {
+          wrap.classList.remove('open');
+          btn.setAttribute('aria-expanded', 'false');
+        }
+      });
+      window.updateDashSalesTopBtnLabel();
+    })();
     if ($('dashSalesResetBtn')) {
       $('dashSalesResetBtn').addEventListener('click', () => {
         if (window._dashSalesSelDepos) window._dashSalesSelDepos.clear();
@@ -11510,6 +11621,9 @@
         if ($('dashSalesRitSearch')) $('dashSalesRitSearch').value = '';
         dashSalesExcludedWbs = new Set(wbGroups.map(g => g.id));
         if ($('dashSalesLoadFilter')) $('dashSalesLoadFilter').value = '';
+        if ($('dashSalesTopFilter')) $('dashSalesTopFilter').value = '';
+        if ($('dashSalesTopCustom')) $('dashSalesTopCustom').value = '';
+        if (typeof window.updateDashSalesTopBtnLabel === 'function') window.updateDashSalesTopBtnLabel();
         dashSalesDefaultRouteMode = false;
         renderDashSalesByDepo();
         showToast('Filter LOG, JWK, Rute, Load & WB dikosongkan (tanggal tetap).');
